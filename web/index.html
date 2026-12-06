@@ -540,7 +540,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
     <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="pbar"><i></i></div></div>
    <div class="card"><h3>Radares</h3><p id="radTxt">Carregando radares…</p>
     <label class="tg"><input type="checkbox" id="radSnd" checked> Bipe no aviso</label><label class="tg"><input type="checkbox" id="rad3d" checked> Radar 3D no GPS</label><label class="tg"><input type="checkbox" id="alOn" checked> Alertas de lombada, curva, pedágio e limite</label></div>
-   <div class="card"><h3>Tela</h3><p>Depois do pôr do sol a tela fica mais escura sozinha; de dia volta ao brilho do Android.</p><label class="tg"><input type="checkbox" id="brOn" checked> Brilho acompanha a hora</label><label class="tg"><input type="checkbox" id="xvOn" checked> Visão de cima nos cruzamentos difíceis</label></div>
+   <div class="card"><h3>Tela</h3><p>Depois do pôr do sol a tela fica mais escura sozinha; de dia volta ao brilho do Android.</p><label class="tg"><input type="checkbox" id="brOn" checked> Brilho acompanha a hora</label></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -1690,7 +1690,6 @@ const BR={v:null};
 function autoBright(){if(S.park)return;let v=-1;
  if($('#brOn').checked){const[r,s]=sunTimes(),d=new Date(),hh=d.getHours()+d.getMinutes()/60;v=hh>=r+0.3&&hh<=s-0.3?-1:(hh>s-0.3&&hh<s+0.7)||(hh<r+0.3&&hh>r-0.7)?0.55:0.3}
  if(v!==BR.v){BR.v=v;try{NB&&NB.setBrightness&&NB.setBrightness(v)}catch(e){}}}
-{const x=$('#xvOn');x.checked=XVON=store.get('xvOn',true);x.onchange=()=>{XVON=x.checked;store.set('xvOn',x.checked)}}
 {const a=$('#alOn'),b=$('#brOn');a.checked=store.get('alOn',true);b.checked=store.get('brOn',true);a.onchange=()=>store.set('alOn',a.checked);b.onchange=()=>{store.set('brOn',b.checked);autoBright()}}
 setInterval(autoBright,60000);setTimeout(autoBright,3000);
 // ======== histórico de viagens: grava todo trajeto (com ou sem rota) a cada 2 s; termina após 3 min parado ========
@@ -1823,10 +1822,7 @@ function precompile(){if(!RT)return;const a=road.visible,b=show.visible,bg=scene
 // câmbio automático: no lugar da marcha sugerida, mostra o rumo da bússola (GPS)
 const RUMO=['N','NE','L','SE','S','SO','O','NO'];
 let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
-// conversão "difícil": tem faixas, é retorno, é fechada (> 110°) ou vem outra conversão logo depois (≤ 120 m)
-var XVON;function hardTurn(k){const st=RT.steps[k];if(!st)return false;if(st.hard!=null)return st.hard;const td=RT.cum[st.i];
- let h=!!st.lanes||/^u/.test(st.turn)||st.turn==='rb';if(!h){let a=frameAt(td+15).h-frameAt(td-15).h;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));h=a>1.92}
- if(!h){const n2=RT.steps[k+1];h=!!(n2&&n2.turn&&n2.turn!=='straight'&&RT.cum[n2.i]-td<=120)}return st.hard=h}
+
 // escreve no DOM só quando o texto muda (a cada 0,1 s eram ~25 escritas que refaziam o layout da tela)
 const TXE=new Map(),TXV=new Map();function tx(id,v,h){let e=TXE.get(id);if(!e){e=$(id);if(!e)return;TXE.set(id,e)}v=String(v);if(TXV.get(id)===v)return;TXV.set(id,v);if(h)e.innerHTML=v;else e.textContent=v};
 // vigia do app: "estou viva" a cada 2 s com o nº de quadros; se a página ou a GPU travarem, o app recria a tela
@@ -1865,13 +1861,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   {const zs=Math.max(0,Math.min(1,(S.speed-45)/50)),zt=nxt&&nxt.turn!=='straight'&&toTurn<220&&!S.arrived?-0.55*(1-toTurn/220):0;S.zm=(S.zm||0)+(zs+zt-(S.zm||0))*Math.min(1,dt*0.8)}
   const zd=15+9*S.zm,zh=Math.max(5.5,8+6*S.zm);cam.position.set(S.cp[0]-fx*(zd+28*fe),zh+34*fe,S.cp[1]-fz*(zd+28*fe));
   flowTex.offset.y=(flowTex.offset.y-dt*0.9)%1;
-  // visão do cruzamento: perto de uma conversão difícil a câmera sobe e mostra o cruzamento de cima até passar por ele
-  {let xt=0;if(XVON&&!RT.free&&!S.arrived&&nxt&&nxt.turn!=='straight'&&toTurn<110&&hardTurn(k+1)){xt=1;S.xvJ=RT.cum[nxt.i]}else if(S.xvJ!=null&&S.s<S.xvJ+12&&!S.arrived)xt=1;else S.xvJ=null;
-   S.xv=(S.xv||0)+(xt-(S.xv||0))*Math.min(1,dt*1.4)}
-  let lkx=S.cp[0]+fx*12,lkz=S.cp[1]+fz*12;
-  if(S.xv>0.01&&S.xvJ!=null){const J=frameAt(S.xvJ),e=S.xv*S.xv*(3-2*S.xv),mx=J.x*0.6+cx*0.4,mz=J.y*0.6+cz*0.4;
-   cam.position.set(cam.position.x+(mx-fx*16-cam.position.x)*e,cam.position.y+(58-cam.position.y)*e,cam.position.z+(mz-fz*16-cam.position.z)*e);lkx+=(mx-lkx)*e;lkz+=(mz-lkz)*e}
-  cam.lookAt(lkx,0,lkz);
+  cam.lookAt(S.cp[0]+fx*12,0,S.cp[1]+fz*12);
   BU.uCar.value.set(cx,cz);BU.uCam.value.set(cam.position.x,cam.position.z);pinsFrame(cx,cz,S.tt);if(rf%10===0){radarsFrame(cx,cz);fuelFrame()}
   pulse3d(S.tt);aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
   pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}

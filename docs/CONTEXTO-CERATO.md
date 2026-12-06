@@ -379,3 +379,7 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Histórico de viagens**: grava todo trajeto (com ou sem rota) a cada 2 s — começa acima de 8 km/h, termina após 3 min parado; ponto novo a cada 25 m, simplificado (Douglas-Peucker 6 m) ao salvar. `store 'viagens'` (últimas 40: início/fim, km, minutos andando, máxima, saída/chegada como "rua, cidade", trajeto). Viagem em andamento em `store 'trkCur'` (sobrevive à tela reaberta). Tela "Viagens" (`#tripSheet`): resumo de 7 e 30 dias, lista e mapa do trajeto (ruas dos tiles + linha vermelha, saída verde, chegada vermelha). Abre tocando em "Rodado hoje" no Início ou no botão do resumo de chegada.
 - **Corrigido:** `store 'hist'` guardava ao mesmo tempo km por dia (`[dia,km]`) e viagens (`{t,km}`): a virada do dia apagava as viagens. Agora `histDia` e `viagens` (migração automática).
 - **Placa de posto**: só até 1,5 km e escondida quando cai atrás dos cartões da tela (projeção na câmera).
+
+## 6c. v1.3.1: removida a visão de cima nos cruzamentos
+- A câmera que subia para uma vista de cima antes de curvas fortes/rotatórias (6a) ficou ruim no uso real e foi retirada a pedido do dono.
+- Saíram: a opção `xvOn` em Ajustes, a função `hardTurn` e o bloco de câmera `S.xv`. A câmera agora é sempre `cam.lookAt(S.cp + frente*12)`.
