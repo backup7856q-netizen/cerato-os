@@ -2,7 +2,7 @@
 
 Origem: pesquisa em launchers de central, Waze, Google Maps e Tesla (página "Ideias Cerato OS").
 
-## Fazer primeiro (22)
+## Fazer primeiro (23)
 
 **Início**
 - [ ] Sugestão de destino pelo horário (Casa à noite, Trabalho de manhã, com tempo calculado)
