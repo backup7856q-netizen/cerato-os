@@ -333,3 +333,9 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Curvas suaves:** as ruas do 3D usam 2 passadas de Chaikin em todas as qualidades (antes 1 no Básico/Leve).
 - **Tiles que falham** (`fetch` com erro) não ficam mais vazios até reabrir o app: depois de 4 s o tile é pedido de novo e o 3D é refeito.
 - Fotos de 14:02–14:03 (ruas sumindo perto do carro, carro no meio) eram da versão anterior à v1.1.1/v1.1.2; no simulador, a mesma rota (Rua das Nações → Fernando Ferrari → Av. João Corrêa) aparece com as ruas.
+
+## 5w. v1.1.4: ruas faltando no 3D (mesmas do mapa pequeno)
+
+- Causa real das ruas faltando (Rua das Nações, Rua Araranguá e outras perto da casa do dono): `buildRoads3D` tirava ruas repetidas entre tiles com a chave `x0,y0,nº de pontos`. Duas ruas diferentes saindo do mesmo cruzamento com o mesmo nº de pontos (comum em ruas retas de 2 pontos) tinham a mesma chave e a segunda era descartada. Só no tile de Três Coroas eram 35 ruas. O PiP não deduplica, por isso mostrava todas.
+- Chave nova: classe, nome, primeiro, último e ponto do meio, nº de pontos. Conferido desenhando o `roadMesh` visto de cima sobre as linhas do tile: agora batem.
+- Alerta de curva fechada só em vias com limite ≥ 60 km/h (não avisa esquina de bairro).

@@ -1095,7 +1095,7 @@ function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];con
  // cada trecho de rua entra em TODAS as células de 40 m por onde passa (antes só na do ponto do meio: prédio caía em cima de rua comprida)
  const addSeg=(ax,az,bx,bz,w)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/15)),done=new Set(),sg=[ax,az,bx,bz,w];for(let k=0;k<=n;k++){const key=gk(ax+(bx-ax)*k/n,az+(bz-az)*k/n,40);if(done.has(key))continue;done.add(key);(CG.get(key)||CG.set(key,[]).get(key)).push(sg)}};
  for(const key of tilesFor(vb,2)){const t=tile(key);if(!t){missing=true;continue}
-  for(const rd of t.r){const bb=rd.bb;if(bb[2]<vb[0]||bb[0]>vb[2]||bb[3]<vb[1]||bb[1]>vb[3])continue;const f0=rd.a,id=f0[0]+','+f0[1]+','+f0.length;if(seen.has(id))continue;seen.add(id);
+  for(const rd of t.r){const bb=rd.bb;if(bb[2]<vb[0]||bb[0]>vb[2]||bb[3]<vb[1]||bb[1]>vb[3])continue;const f0=rd.a,L0=f0.length,id=rd.c+','+rd.n+','+f0[0]+','+f0[1]+','+f0[L0-2]+','+f0[L0-1]+','+L0+','+f0[L0>>1&~1]+','+f0[(L0>>1&~1)+1];if(seen.has(id))continue;seen.add(id);
    const f=chaikin(f0,sm);ROADS.push([rd.c,f]);
    for(let i=0;i+3<f.length;i+=2){const ax=f[i],az=f[i+1],bx=f[i+2],bz=f[i+3],mx=(ax+bx)/2,mz=(az+bz)/2,L=Math.hypot(bx-ax,bz-az);
     addSeg(ax,az,bx,bz,RW[rd.c]/2+0.45);const k2=gk(mx,mz,160);DG.set(k2,(DG.get(k2)||0)+L)}}}
@@ -1519,7 +1519,7 @@ function curvesOf(R){const out=[],P=R.P,cum=R.cum,N=Math.floor(R.total/10);if(N<
  const turnS=R.steps.filter((st,k)=>k>0&&st.turn&&st.turn!=='straight').map(st=>cum[st.i]);
  let k=3;while(k<xy.length-3){let x=hd(xy[k],xy[k+3])-hd(xy[k-3],xy[k]);x=Math.atan2(Math.sin(x),Math.cos(x))*180/Math.PI;
   const s=k*10,g=R.seg[Math.min(xy[k][2],R.seg.length-1)];
-  if(Math.abs(x)>50&&g&&g.c<=3&&!turnS.some(t=>Math.abs(t-s)<60)){out.push({s:s-20,dir:x>0?'right':'left',a:Math.abs(x)});k+=8}else k++}
+  const li=R.lims[Math.min(xy[k][2],R.lims.length-1)];if(Math.abs(x)>50&&g&&g.c<=3&&li>=60&&!turnS.some(t=>Math.abs(t-s)<60)){out.push({s:s-20,dir:x>0?'right':'left',a:Math.abs(x)});k+=8}else k++}
  return out}
 // faixas: turn:lanes do trecho que chega no cruzamento da manobra (até 45 m e no mesmo rumo)
 function lanesOf(R){if(!LG)return;const P=R.P,cum=R.cum,l=ALR.l;
