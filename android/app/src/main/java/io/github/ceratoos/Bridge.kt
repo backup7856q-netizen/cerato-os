@@ -23,6 +23,20 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun safeMode() = act.reloadSafe(true)
     @JavascriptInterface fun safeOff() = act.reloadSafe(false)
     @JavascriptInterface fun isSafe(): Boolean = act.safe
+    @JavascriptInterface fun diagLog(): String = act.evLog()
+    @JavascriptInterface fun diagClear() = act.clearEvLog()
+
+    // Bipe dos alertas pelo sistema (ToneGenerator): toca por cima da música sem pedir o foco de áudio,
+    // então o Spotify NÃO pausa (o som pela página fazia o Android pausar a música).
+    private var tone: android.media.ToneGenerator? = null
+    @JavascriptInterface fun beep(n: Int) {
+        act.runOnUiThread {
+            try {
+                val tg = tone ?: android.media.ToneGenerator(AudioManager.STREAM_MUSIC, 85).also { tone = it }
+                for (k in 0 until n.coerceIn(1, 5)) act.window.decorView.postDelayed({ try { tg.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 140) } catch (_: Throwable) {} }, k * 220L)
+            } catch (_: Throwable) {}
+        }
+    }
 
     // ---------- Tela inicial ----------
     @JavascriptInterface fun isDefaultHome(): Boolean = act.isDefaultHome()

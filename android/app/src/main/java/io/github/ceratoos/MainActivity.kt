@@ -120,6 +120,7 @@ class MainActivity : ComponentActivity() {
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             try {
                 val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
+                logEv("erro no app: " + e.javaClass.simpleName + ": " + (e.message ?: "").take(160))
                 prefs.edit().putString("fatal", sw.toString().take(1500)).putBoolean("safe", true).commit()
             } catch (_: Throwable) {}
             prev?.uncaughtException(t, e)
@@ -149,6 +150,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         })
+        exitReasons()
         createWeb()
         askLocation()
         prefs.getString("fatal", null)?.let { f ->
@@ -213,7 +215,9 @@ class MainActivity : ComponentActivity() {
                 // o motor da página caiu (falta de memória ou GPU): recria em vez de ficar preto
                 crashes++
                 logErr("motor da página caiu (" + (if (d.didCrash()) "travou" else "sem memória") + "), vez " + crashes)
-                if (crashes >= 2 && !safe) safe = true
+                logEv("tela recarregada: motor da página " + (if (d.didCrash()) "travou" else "foi fechado pelo Android por falta de memória"))
+                // só liga o modo seguro (sem 3D) quando o motor TRAVA seguidamente; falta de memória só recarrega
+                if (d.didCrash() && crashes >= 2 && !safe) safe = true
                 main.post {
                     if (crashes >= 4) { root.removeView(v); webOrNull = null; showDiag("A tela da central caiu várias vezes seguidas.") }
                     else createWeb()
@@ -221,11 +225,53 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        // mantém o motor da página com prioridade alta mesmo com outro app (Spotify) na frente
+        try { w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false) } catch (_: Throwable) {}
         w.addJavascriptInterface(Bridge(this), "CeratoNative")
         w.loadUrl("https://appassets.androidplatform.net/assets/web/index.html" + if (safe) "?safe=1" else "")
         // se a página não avisar que abriu em 40 s, mostra o diagnóstico (com opção de continuar esperando)
         val myWeb = w
         main.postDelayed({ if (!ready && webOrNull === myWeb && diag == null) showDiag("A tela da central não terminou de abrir.") }, 40_000)
+    }
+
+    /** Registro permanente (últimos 30) do que fez o app fechar ou recarregar; aparece em Ajustes → Avançado. */
+    fun logEv(m: String, t: Long = System.currentTimeMillis()) {
+        try {
+            val a = org.json.JSONArray(prefs.getString("evlog", "[]"))
+            a.put(org.json.JSONObject().put("t", t).put("m", m))
+            val b = org.json.JSONArray(); for (i in maxOf(0, a.length() - 30) until a.length()) b.put(a.get(i))
+            prefs.edit().putString("evlog", b.toString()).commit()
+        } catch (_: Throwable) {}
+    }
+    fun evLog(): String = prefs.getString("evlog", "[]") ?: "[]"
+    fun clearEvLog() { prefs.edit().putString("evlog", "[]").apply() }
+
+    /** Android 11+: motivo das últimas vezes que o processo do app morreu (memória, erro, travou...). */
+    private fun exitReasons() {
+        if (Build.VERSION.SDK_INT < 30) return
+        try {
+            val am = getSystemService(android.app.ActivityManager::class.java)
+            val seen = prefs.getLong("exitSeen", 0L)
+            val list = am.getHistoricalProcessExitReasons(packageName, 0, 8).filter { it.timestamp > seen }.sortedBy { it.timestamp }
+            val txt = mapOf(1 to "o app saiu sozinho", 2 to "encerrado pelo sistema", 3 to "falta de memória", 4 to "erro no app",
+                5 to "erro nativo (WebView ou GPU)", 6 to "travou e não respondeu", 7 to "falha ao iniciar", 8 to "permissão mudou",
+                9 to "uso excessivo de recursos", 10 to "fechado pelo usuário", 11 to "parado pelo usuário", 12 to "dependência fechou",
+                13 to "outro motivo", 14 to "congelado pelo sistema", 15 to "app mudou", 16 to "atualização do app")
+            for (r in list) {
+                if (r.reason == 16) continue
+                val mem = if (r.pss > 0) " · usava " + (r.pss / 1024) + " MB" else ""
+                logEv("app fechou: " + (txt[r.reason] ?: ("motivo " + r.reason)) + (r.description?.let { " (" + it.take(80) + ")" } ?: "") + mem, r.timestamp)
+            }
+            if (list.isNotEmpty()) prefs.edit().putLong("exitSeen", list.last().timestamp).apply()
+        } catch (_: Throwable) {}
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= 15) { // TRIM_MEMORY_RUNNING_CRITICAL / COMPLETE: libera cache de mapa na página
+            logEv("Android avisou: memória quase acabando (nível $level)")
+            webOrNull?.evaluateJavascript("window.ceratoTrim&&ceratoTrim()", null)
+        }
     }
 
     fun logErr(m: String) {

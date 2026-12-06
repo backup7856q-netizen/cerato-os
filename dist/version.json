@@ -1,1 +1,1 @@
-{"version": "1.1.4", "apk": "dist/cerato-os.apk", "notes": "Corrige ruas que faltavam no GPS 3D (o 3D agora mostra as mesmas ruas do mapa pequeno) e alerta de curva só em estradas", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.1.5", "apk": "dist/cerato-os.apk", "notes": "Spotify não pausa mais (bipe pelo sistema), carro espera no cruzamento até o GPS mostrar o lado, registro de por que o app fechou, menos memória", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

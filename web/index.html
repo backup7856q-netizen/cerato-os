@@ -381,6 +381,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 #fuelBtn{position:absolute;right:374px;bottom:318px;width:58px;height:58px;display:grid;place-items:center;color:var(--ink)}#fuelBtn .sv{width:26px;height:26px}
 #pip.big~#fuelBtn{bottom:478px}#stage.nopip #fuelBtn{bottom:148px}#stage.arrived #fuelBtn{display:none}
 #stage.day[data-mode=drive] #alrt b{color:#17181b}
+.diagL{max-height:220px;overflow:auto;font-size:14px;color:var(--mut)}.diagL div{padding:5px 0;border-top:1px solid #ffffff0d}.diagL b{color:var(--ink);font-weight:600;margin-right:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #oilCard{position:absolute;left:24px;top:300px;width:300px;text-align:left;padding:16px 16px 14px;border-radius:16px;background:#101115e6;border:1px solid #ffffff12;color:var(--ink);display:block}
 #oilCard:active{background:#181a20}
@@ -531,7 +532,8 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
     <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div></div>
-   <details class="adv"><summary>Avançado <small>desempenho, prédios 3D e simulação</small></summary><div class="set">
+   <details class="adv"><summary>Avançado <small>desempenho, prédios 3D, simulação e diagnóstico</small></summary><div class="set">
+   <div class="card" style="grid-column:1/-1"><h3>Diagnóstico</h3><p>Quando o app fecha ou a tela recarrega sozinha, o motivo fica aqui (mande uma foto desta lista se acontecer).</p><div id="diagL" class="diagL"></div><button class="pbtn" data-act="diagClear" style="margin-top:10px">Limpar registro</button></div>
    <div class="card"><h3>Desempenho</h3><p>Básico: 3D simples a 30 qps, ideal para a York K1000 (2 GB). Leve: luz e sombras melhores. Alta: reflexos e tudo no máximo.</p><div class="seg" id="segQ"></div></div>
    <div class="card"><h3>Prédios 3D</h3><p>Prédios simples no centro das cidades, nunca em cima das ruas. Desligue se preferir só as ruas.</p><label class="tg"><input type="checkbox" id="bldOn" checked> Mostrar prédios no GPS 3D</label></div>
    <div class="card" style="grid-column:1/-1"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
@@ -634,7 +636,7 @@ function tile(key){let t=TC.get(key);if(t&&t.fail&&performance.now()-t.ft>4000){
  fetch(MAPA+key+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   t.r=d.r.map(([c,n,f])=>{const a=dec(f);return{c,n,a,p:pathOf(a),bb:bbOf(a)}});
   t.v=d.v.map(f=>pathOf(dec(f)));t.w=d.w.map(f=>pathOf(dec(f),true));t.ok=true;
-  if(TC.size>90){const old=[...TC.entries()].filter(e=>e[1].ok&&e[0]!=='t0').sort((a,b)=>a[1].u-b[1].u).slice(0,TC.size-70);for(const[k]of old)TC.delete(k)}
+  if(TC.size>40){const old=[...TC.entries()].filter(e=>e[1].ok&&e[0]!=='t0').sort((a,b)=>a[1].u-b[1].u).slice(0,TC.size-30);for(const[k]of old)TC.delete(k)}
   onTile&&onTile(key)}).catch(()=>{t.fail=true;t.ft=performance.now();setTimeout(()=>{S.r3dDirty=true},4500)});
  return null}
 function tilesFor(vb,l){const T=l===2?MM.T2:MM.T1,set=TSET[l],out=[];
@@ -845,9 +847,10 @@ function routeRadars(R){if(!RADARS.length)return[];const P=R.P,C=100,grid=new Ma
  return out.sort((a,b)=>a.s-b.s)}
 function renderTripDots(){const L=RT.radars||[];$('#tbDots').innerHTML=L.map(r=>`<i style="left:${(r.s/RT.total*100).toFixed(2)}%"></i>`).join('')}
 let AC=null;
-const acOn=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+// na central NUNCA usa o áudio da página: o WebView pede o foco de áudio e o Android pausa o Spotify
+const acOn=()=>{if(window.CeratoNative)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
 document.addEventListener('pointerdown',acOn,{capture:true,passive:true});
-function beep(n){if(!$('#radSnd').checked)return;try{acOn();
+function beep(n){if(!$('#radSnd').checked)return;if(window.CeratoNative){try{CeratoNative.beep&&CeratoNative.beep(n)}catch(e){}return}try{acOn();
  for(let k=0;k<n;k++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+k*0.2;o.type='sine';o.frequency.value=k%2?880:1175;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.22,t+0.02);g.gain.linearRampToValueAtTime(0,t+0.15);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.17)}}catch(e){}}
 // fora da rota (GPS real): radar à frente num cone de 25° em até 200 m
@@ -1388,8 +1391,14 @@ function reroute(){if(routing||RT.free)return;routing=true;makeRoute([G.x,G.y],R
 function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S.s-150)),b=Math.min(R.P.length-1,idxAt(S.s+600)+1);
  for(let i=a;i<b;i++){const p=R.P[i],q=R.P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1;let t=((G.x-p[0])*dx+(G.y-p[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
   const d=Math.hypot(G.x-p[0]-dx*t,G.y-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
- const hdOff=RT.free&&G.spd>8&&G.h!=null&&(()=>{let a=G.h-at(S.s).h;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>0.7})();
- if(best<(RT.free?22:45)&&!hdOff){offT=0;const tg=bs+G.spd/3.6*Math.min(2,(performance.now()-G.t)/1000),e=tg-S.s;S.s+=Math.abs(e)>60?e:e*Math.min(1,dt*1.3)}else{offT+=dt;if(RT.free){if(offT>0.8&&performance.now()-snapT>900){offT=0;freeAt(G.x,G.y,G.spd>4?G.h:null,best>300?3000:60,r=>{if(r)useFree(r,false)})}}else if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
+ // GPS andando para outro lado que a rota (ex.: seguiu reto onde a rota vira): não avança o carro pela rota
+ const hdOff=G.spd>8&&G.h!=null&&(()=>{let a=G.h-at(Math.max(S.s,bs)).h;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>(RT.free?0.7:0.9)})();
+ if(best<(RT.free?22:45)&&!hdOff){offT=0;
+  // o carro não "adivinha": prevê no máximo 1 s depois do último GPS, e para no cruzamento até o GPS mostrar o lado
+  let tg=bs+G.spd/3.6*Math.min(1,(performance.now()-G.t)/1000);
+  {const k=stepAt(idxAt(bs)),nx=RT.steps[k+1];if(nx&&nx.turn&&nx.turn!=='straight'){const ts=RT.cum[nx.i];if(ts>bs-4&&ts-bs<30)tg=Math.min(tg,Math.max(bs,ts-1))}}
+  tg=Math.min(RT.total,tg);const e=tg-S.s;
+  if(e<-25||e>60)S.s=tg;else if(e<0)S.s=Math.max(tg,S.s-Math.min(-e,dt*4));else S.s+=Math.min(e,Math.max(S.speed/3.6*dt*1.3,e*Math.min(1,dt*2)))}else{offT+=dt;if(RT.free){if(offT>0.8&&performance.now()-snapT>900){offT=0;freeAt(G.x,G.y,G.spd>4?G.h:null,best>300?3000:60,r=>{if(r)useFree(r,false)})}}else if(offT>(S.s<1?0.5:2.5)){offT=0;reroute()}}}
 window.ceratoHome=()=>{['#kp','#oilDlg','#favDlg','#where'].forEach(s=>{const e=$(s);if(e)e.hidden=true});sheet(null);if(S.mode!=='home')setMode('home');return true};
 window.ceratoBack=()=>{if(!$('#kp').hidden){$('#kp').hidden=true;return true}if(!$('#oilDlg').hidden){$('#oilDlg').hidden=true;return true}if(!$('#favDlg').hidden){$('#favDlg').hidden=true;return true}if(!$('#where').hidden){if(!$('#whRoutes').hidden)ACT.whereBack();else whereClose();return true}if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
 function setVol(v,user){S.vol=Math.max(0,Math.min(S.volMax,v));$('#volv').textContent=S.vol;if(NB)try{NB.setVolume(S.vol)}catch(e){}if(user&&duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}}
@@ -1423,7 +1432,7 @@ const ACT={
  mapImp:()=>{if(NB&&NB.mapaImportar)NB.mapaImportar();else toast('Só no APK: no simulador, coloque a pasta do mapa em web/mapa/')},
  mapDl:()=>{if(NB&&NB.mapaBaixar){$('#mapS').textContent='Conectando…';NB.mapaBaixar(MAPA_URL)}else toast('Só no APK')},
  music:()=>{if(NB&&NB.launchApp('com.spotify.music'))return;setMode('home');toast('Abra o Spotify na central: capa, música e controles aparecem aqui')},
- apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg])).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}" data-lbl="${esc(l)}">${p==='__settings'?'<i style="background:#2c2e36">A</i>':appIc(p,l)}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>sheet($('#setSheet').hidden?'setSheet':null),closeSheet:()=>sheet(null),
+ apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg])).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}" data-lbl="${esc(l)}">${p==='__settings'?'<i style="background:#2c2e36">A</i>':appIc(p,l)}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>{if($('#setSheet').hidden)renderDiag();sheet($('#setSheet').hidden?'setSheet':null)},closeSheet:()=>sheet(null),
  play:()=>{if(NB)return NB.mediaCmd('playpause');S.playing=!S.playing;renderTrack()},next:()=>{if(NB)return NB.mediaCmd('next');S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},prev:()=>{if(NB)return NB.mediaCmd('prev');S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  setHome:()=>{if(NB)NB.setDefaultHome();else toast('No APK: abre a escolha da tela inicial do Android')},
  ntfAccess:()=>{if(NB)NB.openNotifAccess();else toast('No APK: abre a permissão de acesso a notificações')},sysSettings:()=>{if(NB)NB.openSettings();else toast('No APK: abre os Ajustes do Android')},
@@ -1492,6 +1501,13 @@ setTimeout(notifCheck,1500);setInterval(notifCheck,3000);
  b.addEventListener('change',()=>{store.set('bld',b.checked);S.r3dDirty=true});r.addEventListener('change',()=>store.set('rad3d',r.checked))}
 
 
+window.ceratoTrim=()=>{try{const old=[...TC.entries()].filter(e=>e[1].ok&&e[0]!=='t0').sort((a,b)=>a[1].u-b[1].u);for(const[k]of old.slice(0,Math.max(0,old.length-12)))TC.delete(k);fTexC.clear()}catch(e){}};
+// diagnóstico: por que o app fechou ou recarregou (registrado pelo app nativo)
+function renderDiag(){const el=$('#diagL');if(!el)return;let L=[];try{L=JSON.parse(NB&&NB.diagLog?NB.diagLog():'[]')}catch(e){}
+ el.innerHTML=L.length?L.slice().reverse().map(x=>{const d=new Date(x.t);return`<div><b>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} ${hm(d)}</b> ${esc(x.m)}</div>`}).join(''):'<div>Nenhum fechamento registrado.</div>';
+ return L}
+setTimeout(()=>{const L=renderDiag()||[];const last=L[L.length-1],seen=store.get('evSeen',0);if(last&&last.t>seen&&Date.now()-last.t<6*3600e3){store.set('evSeen',last.t);toast('Última vez: '+last.m.slice(0,90))}},6000);
+ACT.diagClear=()=>{try{NB&&NB.diagClear&&NB.diagClear()}catch(e){}renderDiag();toast('Registro limpo')};
 // ======== versão 3: GPS (alertas, faixas, trecho, zoom, postos, brilho) ========
 // web/alertas.json (tools/mkalertas.py): lombadas b, pedágios p, postos f/n, faixas l/ls
 var ALR=null,LG=null;
@@ -1666,7 +1682,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  if(S.auto&&!RT.free&&nxt&&nxt.turn!=='straight'&&toTurn<140)target=Math.min(target,16+toTurn*0.28);
  if(S.auto&&!RT.free&&RT.total-S.s<150)target=Math.min(target,5+(RT.total-S.s)*0.25);
  if(S.arrived)target=0;
- if(RL){const fr=G.fix&&performance.now()-G.t<4000;S.speed+=((fr?G.spd:0)-S.speed)*Math.min(1,dt*2);if(fr){S.s=Math.min(RT.total,S.s+S.speed/3.6*dt);followGPS(dt)}}
+ if(RL){const fr=G.fix&&performance.now()-G.t<4000;S.speed+=((fr?G.spd:0)-S.speed)*Math.min(1,dt*2);if(fr)followGPS(dt)}
  else S.speed+=(target-S.speed)*Math.min(1,dt*(target>S.speed?0.45:1.1));if(S.speed<0.3&&target===0)S.speed=0;
  const ms=S.speed/3.6;if(!RL){S.s=Math.min(RT.total,S.s+ms*dt*K);S.trip+=ms*dt*K/1000}if(S.speed>2)drivingT+=dt*K;ntfAuto+=dt;if(S.auto&&ntfAuto>80){ntfAuto=0;notify()}S.vmax=Math.max(S.vmax,S.speed);if(typeof SEC!=='undefined'&&SEC&&S.speed>0.5)SEC.tm+=dt*K;if(TRIP&&!S.arrived){if(S.speed>0.5)TRIP.tm+=dt*K;TRIP.vmax=Math.max(TRIP.vmax,S.speed)}
  if(!RT.free&&!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];tripEnd();renderDests();
