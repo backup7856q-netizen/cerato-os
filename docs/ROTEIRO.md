@@ -19,23 +19,23 @@ Origem: pesquisa em launchers de central, Waze, Google Maps e Tesla (página "Id
 - [ ] Postos na rota (pinos no 3D e "posto mais perto")
 - [ ] Brilho que acompanha a hora (menos luz depois do pôr do sol)
 
-**Tirar / juntar**
-- [ ] Barra de baixo com 5 ícones (sai "Destinos")
-- [ ] Tirar o cartão "Modo livre" do Início
-- [ ] Juntar "Viagem atual" e "Rodado hoje"
-- [ ] Ícones no lugar do texto "Hotspot" na barra de cima
-- [ ] Ajustes avançados escondidos
-- [ ] Apagar o código antigo do Meu Carro
+**Tirar / juntar** (feito na v0.9.0)
+- [x] Barra de baixo com 5 ícones (sai "Destinos")
+- [x] Tirar o cartão "Modo livre" do Início
+- [x] Juntar "Viagem atual" e "Rodado hoje"
+- [x] Ícones no lugar do texto "Hotspot" na barra de cima
+- [x] Ajustes avançados escondidos
+- [x] Apagar o código antigo do Meu Carro
 
 **Visual**
-- [ ] Prédios transparentes perto da rota
-- [ ] Cartões de vidro
-- [ ] Ícones padronizados
-- [ ] Transições curtas (200 ms, voo da câmera ao abrir o GPS)
+- [x] Prédios transparentes perto da rota
+- [x] Cartões de vidro
+- [x] Ícones padronizados
+- [x] Transições curtas (200 ms, voo da câmera ao abrir o GPS)
 
 **Mais leve**
-- [ ] 3D mais lento com o carro parado no Início
-- [ ] Endereços carregados só ao usar a busca
+- [x] 3D mais lento com o carro parado no Início
+- [x] Endereços carregados só ao usar a busca
 
 ## Depois
 - Rota com brilho e setas andando

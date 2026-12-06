@@ -169,10 +169,6 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #rem{cursor:pointer}#rem b.late{color:#ff5a5f}#rem b.warn{color:#ffb020}
 #rem div{padding:8px 12px;border-radius:12px;background:#ffffff06;display:flex;justify-content:space-between;gap:10px}#rem b{color:#e8e8ec;font-weight:600}
 .grid{position:absolute;right:24px;top:56px;width:320px;height:576px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:10px}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#goNav{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;min-width:330px;text-align:left}
-#goNav b{font:600 20px/1.1 "Barlow Semi Condensed";display:block}#goNav small{color:var(--mut);font-size:13px;display:block}
-#goNav .cta{margin-left:auto;padding:10px 16px;border-radius:12px;background:var(--ac);color:#fff;font-weight:600}
 .card{background:var(--card);border:1px solid #ffffff0b;border-radius:20px;overflow:hidden;position:relative}
 .mapc{cursor:pointer}.mapc .lab{position:absolute;left:14px;top:12px;right:14px;display:flex;justify-content:space-between;z-index:2;font-weight:600;gap:10px}
 .mapc .lab span{color:var(--mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -226,7 +222,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .kpG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpG button{height:60px;border-radius:12px;background:#ffffff0d;font:500 28px "Barlow Semi Condensed"}.kpG button:active{background:#ffffff22}
 .kpA{display:flex;gap:8px;margin-top:12px}.kpA button{flex:1;height:54px}
 .mf input[readonly][data-kp]{cursor:pointer}
-#carSheet input[type=date]{cursor:pointer}#carSheet input[type=date]::-webkit-calendar-picker-indicator{display:none}
+
 /* MEU CARRO */
 .plate{display:inline-block;vertical-align:middle;margin-left:14px;font:600 15px/1 "Barlow Semi Condensed";letter-spacing:.14em;color:#111;background:#f2f2f2;border-radius:4px;padding:5px 10px 4px;border-top:5px solid #1f4fbf}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
@@ -263,7 +259,6 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 #rem{top:350px;gap:0}#rem div{background:none;border-radius:0;padding:10px 0;border-top:1px solid #ffffff0d}#rem div:last-child{border-bottom:1px solid #ffffff0d}#rem b{font-weight:500}
 .small h3{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6d6f78}.small .big{font-weight:400}
 .medc .src{text-transform:uppercase;letter-spacing:.06em;font-size:11px}.dotl{box-shadow:none;width:6px;height:6px}
-#goNav .cta{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px #ffffff2a}
 .dock{background:linear-gradient(#06060700,#060607 45%)}.dock .ic{color:#6d6f78}.dock .ic.on{background:none}.dock .ic.on::after{width:5px;height:5px;bottom:5px}
 #gear{background:none;padding:0;top:168px;left:34px;gap:8px;color:var(--mut)}#gear b{width:auto;height:auto;background:none!important;font-size:18px;color:var(--ink)}
 #spd{font-weight:300}#spdBox .u{letter-spacing:.06em}
@@ -338,6 +333,18 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .fdBox{width:460px;padding:22px;display:flex;flex-direction:column;gap:12px}.fdBox h3{margin:0;font-size:22px}.fdBox p{margin:-6px 0 0;color:var(--mut);font-size:14px}
 .fdBox .seg{display:flex;gap:8px}.fdBox .seg button{flex:1;padding:12px;border-radius:12px;font-weight:600}.fdBox .seg button.on{background:var(--ac);color:#fff}
 .fdBox small{color:#ffb020;font-size:13px;min-height:18px}
+/* v0.9: cartões de vidro, ícones padronizados, transições curtas */
+.card,.glass,.set .card{background:linear-gradient(180deg,#191b21eb,#0c0d10ee);box-shadow:inset 0 1px 0 #ffffff17,0 10px 28px #00000059}
+#stage.day[data-mode=drive] .glass{background:linear-gradient(180deg,#ffffffeb,#eef0f3ee);box-shadow:inset 0 1px 0 #fff,0 8px 22px #0000002e}
+.sv *{vector-effect:non-scaling-stroke}#navI .sv{stroke-width:3}
+#whereBtn .sv,.fav .sv{color:var(--ink)}
+.sheet:not([hidden]),#oilDlg:not([hidden]) .olBox,#favDlg:not([hidden])>*,#where:not([hidden])>*{animation:fin .2s ease-out}
+@keyframes fin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.adv{grid-column:1/-1;border-radius:20px;background:#ffffff06;padding:0 4px}
+.adv summary{cursor:pointer;list-style:none;padding:18px 18px;font:600 18px "Barlow Semi Condensed";color:var(--ink)}.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:'›';display:inline-block;margin-right:10px;transition:transform .2s}.adv[open] summary::before{transform:rotate(90deg)}
+.adv summary small{font:400 14px Barlow,sans-serif;color:var(--mut);margin-left:8px}.adv>.set{padding:0 14px 16px}
+.grid{grid-template-rows:minmax(0,1fr) auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #oilCard{position:absolute;left:24px;top:300px;width:300px;text-align:left;padding:16px 16px 14px;border-radius:16px;background:#101115e6;border:1px solid #ffffff12;color:var(--ink);display:block}
 #oilCard:active{background:#181a20}
@@ -373,7 +380,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   <div class="r"><span>24°</span>
    <svg class="sv" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
    <svg class="sv" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" class="fill"/></svg>
-   <span style="font-size:14px;color:var(--mut)">Hotspot</span></div>
+   <svg class="sv" viewBox="0 0 24 24" aria-label="GPS"><path d="M12 21s-6-5.3-6-10.5a6 6 0 0 1 12 0C18 15.7 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg></div>
  </div>
 
  <div class="drv">
@@ -414,17 +421,13 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
     <div class="ctl" style="margin:8px 0 0;justify-content:center;gap:18px"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
      <button class="pp" data-act="play" aria-label="Tocar ou pausar"><svg class="sv fill" viewBox="0 0 24 24"><path data-pp d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
      <button data-act="next" aria-label="Próxima"><svg class="sv fill" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM16 5h2v14h-2z"/></svg></button></div></div>
-   <div class="duo"><div class="card small"><h3>Viagem atual</h3><div class="big"><span id="trip">0,0</span> <small>km</small></div>
-    <div class="two"><span>Tempo <b id="ttime">0 min</b></span><span>Máx <b id="vmax">0</b> km/h</span></div></div>
-   <div class="card small"><h3>Três Coroas</h3><div class="big">24° <small>limpo</small></div><div class="two"><span>17° / 29°</span><span id="date"></span></div></div></div>
+   <div class="card small"><h3>Três Coroas</h3><div class="big">24° <small>limpo</small></div><div class="two"><span>17° / 29°</span><span id="date"></span></div></div>
   </div>
-  <button id="goNav" class="glass" data-act="drive"><div><b id="hmDest">Navegação</b><small id="hmEta">—</small><span class="hb"><i id="hmBar"></i></span></div><span class="cta">Abrir mapa ›</span></button>
  </div>
 
  <div class="dock">
   <button class="ic on" data-act="home" aria-label="Início"><svg class="sv" viewBox="0 0 24 24"><path d="M4 16l1.6-5.2A2 2 0 0 1 7.5 9.4h9a2 2 0 0 1 1.9 1.4L20 16v3H4zM4 16h16"/><circle cx="7.5" cy="16.5" r="1"/><circle cx="16.5" cy="16.5" r="1"/></svg></button>
   <button class="ic" data-act="drive" aria-label="Dirigir"><svg class="sv" viewBox="0 0 24 24"><path d="M3.5 17a9 9 0 1 1 17 0"/><path d="M12 15l4.5-5"/><circle cx="12" cy="15.5" r="1.4"/></svg></button>
-  <button class="ic" data-act="dest" aria-label="Destinos"><svg class="sv" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button>
   <button class="ic" data-act="music" aria-label="Música"><svg class="sv" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button>
   <button class="ic" data-act="apps" aria-label="Apps"><svg class="sv" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg></button>
   <button class="ic" data-act="settings" aria-label="Ajustes"><svg class="sv" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
@@ -471,56 +474,29 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
  <div id="kp" hidden><div class="kpBox glass"><p id="kpT">Km atual do carro</p><div id="kpV">0</div>
   <div class="kpG" id="kpG"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k=",">,</button><button>0</button><button data-k="del" aria-label="Apagar">⌫</button></div>
   <div class="kpA"><button class="pbtn" data-act="kpCancel">Cancelar</button><button class="btn" data-act="kpOk">OK</button></div></div></div>
- <div class="sheet" id="carSheet" hidden><h2>Meu carro <span class="plate" id="cPlate">PFD3G95</span></h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <div class="kpis">
-   <div class="kpi" data-act="odoEdit" style="cursor:pointer"><small>Odômetro</small><b id="kOdo">—</b><span>toque para acertar</span></div>
-   <div class="kpi"><small>Consumo médio</small><b id="kCons">—</b><span id="kConsS">registre 2 tanques cheios</span></div>
-   <div class="kpi"><small id="kGasT">Gasto no mês</small><b id="kGas">R$ 0,00</b><span id="kGasS">—</span></div>
-   <div class="kpi" id="kVenc"><small>Próximo vencimento</small><b id="kVen">—</b><span id="kVenS">informe as datas</span></div>
-  </div>
-  <div class="tabs" id="cTabs"><button data-tab="ov" class="on">Visão geral</button><button data-tab="ab">Abastecimentos</button><button data-tab="mn">Manutenção</button><button data-tab="dc">Documentos</button>
-   <button class="btn" data-act="abastecer">+ Abastecer</button></div>
-  <div class="pane" data-pane="ov">
-   <div class="card"><p class="cap"><span>Manutenção · por km ou data</span></p><div id="ovMan"></div></div>
-   <div class="card"><p class="cap"><span>Consumo por tanque · km/L</span><span id="ovAvg"></span></p><div class="chart" id="ovChart"></div></div>
-  </div>
-  <div class="pane" data-pane="ab" hidden>
-   <div class="card"><div class="mh"><h3>Abastecer</h3></div><p class="note" style="margin:0 0 10px">Preencha dois entre litros, valor e preço por litro. O terceiro sai sozinho.</p>
-    <div class="mf"><label>Data<input id="fD" type="date"></label><label>Km do painel<input readonly data-kp id="fKm" type="text" inputmode="numeric" autocomplete="off"></label>
-     <label>Litros<input readonly data-kp id="fL" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 35,2"></label><label>Valor pago (R$)<input readonly data-kp id="fV" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 210,00"></label>
-     <label>Preço por litro (R$)<input readonly data-kp id="fP" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 5,99"></label><label class="chk"><input id="fFull" type="checkbox" checked>Completei o tanque</label></div>
-    <div class="mbtns"><button class="btn" data-act="fuelAdd">Registrar abastecimento</button></div></div>
-   <div class="card"><div class="mh"><h3>Histórico</h3><b id="abTot" style="color:var(--mut)"></b></div><div id="abList"></div></div>
-  </div>
-  <div class="pane one" data-pane="mn" hidden>
-   <div class="card"><div class="mh"><h3>Quilometragem</h3><b id="mDiaT" style="color:var(--mut)"></b></div><p class="note" style="margin:0 0 10px">Ajuste uma vez com o número do painel. Depois o Cerato OS soma sozinho pelo GPS da central (sem OBD).</p>
-    <div class="mf"><label>Km atual do carro<input id="mOdo" type="text" inputmode="numeric" autocomplete="off" readonly data-kp></label><label>&nbsp;<span class="mbtns" style="margin:0"><button class="btn" data-act="odoSave">Salvar</button><button class="btn" style="background:#ffffff14" data-act="diaZero">Zerar hoje</button></span></label></div>
-    <p class="cap" style="margin-top:14px"><span>Km por dia</span></p><div id="kmHist"></div></div>
-   <div id="mnList" style="display:contents"></div>
-  </div>
-  <div class="pane one" data-pane="dc" hidden><div id="dcList" style="display:contents"></div></div>
- </div>
  <div class="sheet" id="setSheet" hidden><h2>Ajustes</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="set">
    <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Cerato</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
 
-   <div class="card"><h3>Desempenho</h3><p>Básico: 3D simples a 30 qps, ideal para a York K1000 (2 GB). Leve: luz e sombras melhores. Alta: reflexos e tudo no máximo.</p><div class="seg" id="segQ"></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Mapa do RS</h3><p id="mapTxt">Carregando…</p>
     <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="pbar"><i></i></div></div>
    <div class="card"><h3>Radares</h3><p id="radTxt">Carregando radares…</p>
     <label class="tg"><input type="checkbox" id="radSnd" checked> Bipe no aviso</label><label class="tg"><input type="checkbox" id="rad3d" checked> Radar 3D no GPS</label></div>
-   <div class="card"><h3>Prédios 3D</h3><p>Prédios simples no centro das cidades, nunca em cima das ruas. Desligue se preferir só as ruas.</p><label class="tg"><input type="checkbox" id="bldOn" checked> Mostrar prédios no GPS 3D</label></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
     <div class="ctrls"><label><input type="checkbox" id="duckOn" checked> Abaixar o volume nas notificações</label><button class="pbtn" data-act="ntfTest">Testar notificação</button><button class="pbtn" data-act="ntfAccess">Permitir música e notificações</button><button class="pbtn" data-act="sysSettings">Ajustes do Android</button></div></div>
+   <details class="adv"><summary>Avançado <small>desempenho, prédios 3D e simulação</small></summary><div class="set">
+   <div class="card"><h3>Desempenho</h3><p>Básico: 3D simples a 30 qps, ideal para a York K1000 (2 GB). Leve: luz e sombras melhores. Alta: reflexos e tudo no máximo.</p><div class="seg" id="segQ"></div></div>
+   <div class="card"><h3>Prédios 3D</h3><p>Prédios simples no centro das cidades, nunca em cima das ruas. Desligue se preferir só as ruas.</p><label class="tg"><input type="checkbox" id="bldOn" checked> Mostrar prédios no GPS 3D</label></div>
    <div class="card" style="grid-column:1/-1"><h3>Simulação</h3><p>Só existe no simulador. No carro, a velocidade vem do GPS.</p>
     <div class="ctrls"><label><input type="checkbox" id="auto" checked> Simular viagem (segue os limites)</label>
      <label>Velocidade <input type="range" id="spdR" min="0" max="120" value="50" disabled> <b id="spdRv">auto</b></label>
      <button class="pbtn" id="fs">Tela cheia do navegador</button></div>
     <p style="margin:12px 0 0;font-size:13px">Mapa: dados © colaboradores do OpenStreetMap (ODbL). Músicas, clima e dados do tanque são de exemplo. Teclas 1 e 2 trocam entre Início e Dirigir.</p></div>
+   </div></details>
   </div></div>
  <div id="radar" class="glass" role="alert"><div class="rs" id="radL">60</div><div><b>RADAR</b><div class="rd" id="radD">200 m</div><small id="radT">—</small></div></div>
 <div id="ntf" class="glass" role="status"><i id="ntfI"></i><div style="flex:1;min-width:0"><b id="ntfT"></b><span id="ntfB"></span><small id="ntfS"></small></div></div>
@@ -554,36 +530,12 @@ const d1=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDig
 const ddmm=dt=>dt?dt.slice(8,10)+'/'+dt.slice(5,7):'';
 const daysTo=dt=>dt?Math.round((new Date(dt+'T12:00')-new Date(dayKey()+'T12:00'))/864e5):null;
 const addDays=(dt,n)=>{const d=new Date(dt+'T12:00');d.setDate(d.getDate()+n);return dayKey(d)};
-// tanque do Cerato 2012 (1.6/2.0): 52 L
-const TANK=52;
-// itens de manutenção do Cerato SX3 (intervalos do manual, ajustáveis): [id, nome, a cada km, a cada dias]
-const MAN_DEF=[['oleo','Óleo e filtro do motor',5000,180],['freio','Fluido de freio',0,730],['rodizio','Rodízio dos pneus',10000,0],['arc','Filtro do ar-condicionado',10000,365],
- ['alinh','Alinhamento e balanceamento',10000,0],['filtroar','Filtro de ar do motor',10000,365],['velas','Velas de ignição',40000,0],['arref','Líquido de arrefecimento',40000,730],['atf','Fluido do câmbio automático',40000,0]];
-let MAN=store.get('manut',null);
-if(!MAN){MAN=MAN_DEF.map(([id,n,ev,evd])=>({id,n,ev,evd,at:0,dt:''}));
- if(CAR.oilAt!=null){MAN[0].at=CAR.oilAt;MAN[0].ev=CAR.oilEv||5000;MAN[0].dt=CAR.oilDt||''}if(CAR.tirAt!=null){MAN[2].at=CAR.tirAt;MAN[2].ev=CAR.tirEv||10000}}
-for(const[id,n,ev,evd]of MAN_DEF)if(!MAN.some(m=>m.id===id))MAN.push({id,n,ev,evd,at:0,dt:''});
-let DOCS=store.get('docs',null)||[['lic','Licenciamento'],['ipva','IPVA'],['seguro','Seguro'],['cnh','CNH do motorista']].map(([id,n])=>({id,n,dt:''}));
-let ABS=store.get('abast',[]);
-const saveCar=()=>{store.set('manut',MAN);store.set('docs',DOCS);store.set('abast',ABS);saveKm()};
-function manSt(m){if(!m.at&&!m.dt)return{f:0,t:'informe a última',c:''};let fk=-1,fd=-1,tk='',td='';
- if(m.ev){const r=m.at+m.ev-CAR.odo;fk=1-r/m.ev;tk=r>=0?'em '+kmTxt(r)+' km':'atrasado '+kmTxt(-r)+' km'}
- if(m.evd&&m.dt){const r=daysTo(addDays(m.dt,m.evd));fd=1-r/m.evd;td=r>=0?'em '+r+' dias':'atrasado '+(-r)+' dias'}
- const f=Math.max(fk,fd,0);return{f,t:(fd>fk?td:tk)||(m.evd&&!m.dt?'informe a data':'—'),c:f>=1?'l':f>=0.85?'w':''}}
-function docSt(d){const r=daysTo(d.dt);if(r==null)return{r:1e9,t:'informe a data',c:''};return{r,t:r<0?'venceu há '+(-r)+' dias':r===0?'vence hoje':'vence em '+r+' dias',c:r<0?'l':r<=30?'w':''}}
-// consumo de tanque cheio a tanque cheio
-function cons(){const A=ABS.slice().sort((a,b)=>a.km-b.km),o=[];let last=null,L=0;
- for(const a of A){if(last){L+=a.L;if(a.full){const d=a.km-last.km;if(d>0&&L>0)o.push({d:a.d,kml:d/L});last=a;L=0}}else if(a.full){last=a;L=0}}return o}
-function kml(){const c=cons();if(!c.length)return 0;const A=ABS.slice().sort((a,b)=>a.km-b.km),f=A.findIndex(a=>a.full),l=A.map(a=>a.full).lastIndexOf(true);
- let L=0;for(let i=f+1;i<=l;i++)L+=A[i].L;return L>0?(A[l].km-A[f].km)/L:0}
-const KML=()=>kml()||11;
-function nextDue(){let best=null;for(const d of DOCS){const s=docSt(d);if(d.dt&&(!best||s.r<best.r))best={n:d.n,dt:d.dt,r:s.r}}
- for(const m of MAN)if(m.evd&&m.dt){const due=addDays(m.dt,m.evd),r=daysTo(due);if(!best||r<best.r)best={n:m.n,dt:due,r}}return best}
+const isoTxt=v=>v?v.slice(8,10)+v.slice(5,7)+v.slice(0,4):'';
 // ---- troca de óleo: odômetro somado pelo GPS menos o km da próxima troca ----
 const OIL_TYPES=['5W30 sintético','5W30 semissintético','5W20 sintético','10W40 semissintético','15W40 mineral'];
 let OIL=store.get('oleo',null);
-if(!OIL){const m=MAN.find(x=>x.id==='oleo');OIL={dt:m&&m.dt||'',at:m&&m.at||0,next:m&&m.at?m.at+(m.ev||5000):0,tipo:''}}
-const saveOil=()=>{store.set('oleo',OIL);const m=MAN.find(x=>x.id==='oleo');if(m){m.at=OIL.at;m.dt=OIL.dt;if(OIL.next>OIL.at)m.ev=OIL.next-OIL.at;store.set('manut',MAN)}};
+if(!OIL){const m=(store.get('manut',[])||[]).find(x=>x.id==='oleo');OIL={dt:m&&m.dt||'',at:m&&m.at||0,next:m&&m.at?m.at+(m.ev||5000):0,tipo:''}}
+const saveOil=()=>store.set('oleo',OIL);
 function oilSt(){if(!OIL.next||!(OIL.next>OIL.at))return null;const rem=Math.round(OIL.next-CAR.odo),tot=OIL.next-OIL.at,pct=Math.max(0,Math.min(100,Math.round(rem/tot*100)));
  return{rem,pct,c:rem<=0?'late':rem<=500||pct<=10?'warn':''}}
 function renderRem(){const st=oilSt(),c=$('#oilCard');if(!c)return;
@@ -610,51 +562,6 @@ $('#oilDlg').addEventListener('click',e=>{if(e.target.id==='oilDlg')ACT.oilCance
 $('#olIn').addEventListener('change',e=>{const v=e.target.value.trim();if(v){OIL.tipo=v.slice(0,40);saveOil();renderRem()}});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-ol]');if(f){oilEdit(f.dataset.ol);return}
  const t=e.target.closest('[data-oltp]');if(t){if(t.dataset.oltp){OIL.tipo=OIL.tipo===t.dataset.oltp?'':t.dataset.oltp;saveOil();renderRem()}else{const i=$('#olIn');i.hidden=false;i.value=OIL_TYPES.includes(OIL.tipo)?'':OIL.tipo;i.focus()}}});
-function renderCar(){if($('#carSheet').hidden)return;
- $('#cPlate').textContent=PLATE;$('#kOdo').textContent=kmTxt(CAR.odo)+' km';
- const c=cons(),k=kml(),mo=dayKey().slice(0,7),gm=ABS.filter(a=>a.d.slice(0,7)===mo).reduce((s,a)=>s+a.v,0),tl=ABS.reduce((s,a)=>s+a.L,0),tv=ABS.reduce((s,a)=>s+a.v,0);
- $('#kCons').textContent=k?d1(k)+' km/L':'—';$('#kConsS').textContent=c.length?'último '+d1(c[c.length-1].kml):'registre 2 tanques cheios';
- $('#kGasT').textContent='Gasto em '+new Date().toLocaleDateString('pt-BR',{month:'long'});$('#kGas').textContent=brl(gm);
- $('#kGasS').textContent=k&&tl?brl(tv/tl/k)+' por km':tl?'preço médio '+brl(tv/tl)+'/L':'nenhum abastecimento';
- const nd=nextDue(),kv=$('#kVenc');kv.classList.toggle('warn',!!nd&&nd.r>=0&&nd.r<=30);kv.classList.toggle('late',!!nd&&nd.r<0);
- $('#kVen').textContent=nd?(nd.r<0?'venceu':nd.r===0?'hoje':nd.r+' dias'):'—';$('#kVenS').textContent=nd?nd.n+' · '+ddmm(nd.dt):'informe as datas';
- const tab=$('#cTabs .on').dataset.tab;
- if(tab==='ov'){
-  $('#ovMan').innerHTML=MAN.map(m=>[m,manSt(m)]).sort((a,b)=>b[1].f-a[1].f).slice(0,6).map(([m,st])=>`<div class="mi ${st.c}"><div><span>${esc(m.n)}</span><b>${st.t}</b></div><div class="mb"><i style="width:${Math.min(100,st.f*100)}%"></i></div></div>`).join('');
-  const C=c.slice(-6);$('#ovAvg').textContent=k?'— média '+d1(k):'';
-  if(!C.length){$('#ovChart').innerHTML='<p class="empty" style="width:100%">Registre abastecimentos com tanque cheio para ver o consumo de cada tanque.</p>'}
-  else{const lo=Math.min(...C.map(x=>x.kml))*0.85,hi=Math.max(...C.map(x=>x.kml)),H=v=>20+(v-lo)/((hi-lo)||1)*170;
-   $('#ovChart').innerHTML=C.map((x,i)=>`<div class="${i===C.length-1?'last':''}">${d1(x.kml)}<i style="height:${H(x.kml)}px"></i><span>${new Date(x.d+'T12:00').toLocaleDateString('pt-BR',{month:'short'}).replace('.','')}</span></div>`).join('')+(k?`<b class="avg" style="bottom:${H(k)+24}px"></b>`:'')}}
- else if(tab==='ab'){const A=ABS.slice().sort((a,b)=>b.km-a.km||b.d.localeCompare(a.d));
-  $('#abTot').textContent=A.length?A.length+' registros · '+brl(tv):'';
-  $('#abList').innerHTML=A.length?'<table class="fl"><tr><th>Data</th><th>Km</th><th>Litros</th><th>Valor</th><th>R$/L</th><th></th></tr>'+A.slice(0,40).map(a=>`<tr><td>${ddmm(a.d)}/${a.d.slice(2,4)}${a.full?'':' <small style="color:var(--mut)">parcial</small>'}</td><td>${kmTxt(a.km)}</td><td>${d1(a.L)}</td><td>${brl(a.v)}</td><td>${(a.v/a.L).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td><button data-act="fuelDel" data-id="${a.id}" aria-label="Apagar">✕</button></td></tr>`).join('')+'</table>':'<p class="empty">Nenhum abastecimento ainda.</p>'}
- else if(tab==='mn'){$('#mDiaT').textContent='hoje '+d1(DIA.km)+' km';
-  const H=[[DIA.d,DIA.km]].concat(HIST).slice(0,7).reverse(),mx=Math.max(1,...H.map(h=>h[1]));
-  $('#kmHist').innerHTML=H.map(([d,k])=>`<div><span>${d1(k)}</span><i style="height:${Math.max(2,k/mx*80)}px"></i><span>${d===DIA.d?'hoje':ddmm(d)}</span></div>`).join('');
-  if(!$('#mnList').children.length||$('#mnList').dataset.n!=MAN.length){$('#mnList').dataset.n=MAN.length;
-   $('#mnList').innerHTML=MAN.map((m,i)=>`<div class="card"><div class="mh"><h3>${esc(m.n)}</h3><b data-mst="${i}"></b></div><div class="mf mrow">
-    <label>Última (km)<input data-m="${i}" data-k="at" type="text" inputmode="numeric" readonly data-kp></label><label>Data<input data-m="${i}" data-k="dt" type="date"></label>
-    <label>A cada (km)<input data-m="${i}" data-k="ev" type="text" inputmode="numeric" readonly data-kp></label><label>A cada (dias)<input data-m="${i}" data-k="evd" type="text" inputmode="numeric" readonly data-kp></label></div>
-    <div class="mbtns"><button class="btn" style="background:#ffffff14" data-act="manNow" data-i="${i}">Fiz agora</button></div></div>`).join('')}
-  $$('#mnList [data-m]').forEach(el=>{if(el===document.activeElement)return;const m=MAN[el.dataset.m],k=el.dataset.k;el.value=k==='dt'?(m.dt||''):m[k]?kmTxt(m[k]):''});
-  $$('#mnList [data-mst]').forEach(b=>{const st=manSt(MAN[b.dataset.mst]);b.textContent=st.t;b.className=st.c})}
- else if(tab==='dc'){if(!$('#dcList').children.length)$('#dcList').innerHTML=DOCS.map((d,i)=>`<div class="card"><div class="mh"><h3>${esc(d.n)}</h3><b data-dst="${i}"></b></div><div class="mf"><label>Vencimento<input data-doc="${i}" type="date"></label></div><p class="note">Avisa 30 dias antes de vencer.</p></div>`).join('');
-  $$('#dcList [data-doc]').forEach(el=>{if(el!==document.activeElement)el.value=DOCS[el.dataset.doc].dt||''});
-  $$('#dcList [data-dst]').forEach(b=>{const st=docSt(DOCS[b.dataset.dst]);b.textContent=st.t;b.className=st.c})}}
-function carTab(t){$('#carSheet').scrollTop=0;$$('#cTabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('#carSheet .pane').forEach(p=>p.hidden=p.dataset.pane!==t);
- if(t==='mn'){$('#mOdo').value=$('#mOdo').dataset.v=kmTxt(CAR.odo)}if(t==='ab'){$('#fD').value=dayKey();$('#fKm').value=kmTxt(CAR.odo);['#fL','#fV','#fP'].forEach(i=>{$(i).value='';$(i).dataset.calc=''})}renderCar()}
-function fuelCalc(){const L=decNum($('#fL').value),V=decNum($('#fV').value),P=decNum($('#fP').value);
- const out={L,V,P};if(L&&V&&!P)out.P=V/L;else if(L&&P&&!V)out.V=L*P;else if(V&&P&&!L)out.L=V/P;
- $('#fP').placeholder=(!P&&out.P)?'= '+out.P.toFixed(2).replace('.',','):'ex.: 5,99';$('#fV').placeholder=(!V&&out.V)?'= '+out.V.toFixed(2).replace('.',','):'ex.: 210,00';$('#fL').placeholder=(!L&&out.L)?'= '+out.L.toFixed(2).replace('.',','):'ex.: 35,2';return out}
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#carSheet [data-pane=ab]'))fuelCalc()});
-document.addEventListener('change',e=>{const t=e.target;
- if(t.dataset.m!=null){const m=MAN[t.dataset.m],k=t.dataset.k;if(k==='dt')m.dt=t.value;else{const n=kmNum(t.value);m[k]=n!=null&&n>=0?n:0}saveCar();renderCar();renderRem()}
- else if(t.dataset.doc!=null){DOCS[t.dataset.doc].dt=t.value;saveCar();renderCar();renderRem()}});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#cTabs [data-tab]');if(b)carTab(b.dataset.tab)});
-function dueCheck(){const k='dueAviso',t=dayKey();if(store.get(k,'')===t)return;const late=MAN.filter(m=>manSt(m).f>=1),nd=nextDue();
- let msg='';if(late.length)msg=late[0].n+(late.length>1?' e mais '+(late.length-1):'')+': manutenção vencida';else if(nd&&nd.r<=30)msg=nd.n+(nd.r<0?' venceu':' vence em '+nd.r+' dias');
- if(msg){store.set(k,t);toast(msg)}}
-setTimeout(dueCheck,9000);
 // Qualidade: basico (central fraca, padrão no Android), leve, alta.
 const Q=(()=>{if(window.CERATO_SAFE)return'basico';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return(window.CeratoNative||/Android/i.test(navigator.userAgent))?'basico':'alta'})(),LITE=Q!=='alta',BASIC=Q==='basico';
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
@@ -918,7 +825,6 @@ function updRadar(lim){const L=RT.radars||[];let nx=null,d=1e9;
  else if(S.radarOn){S.radarOn=null;el.classList.remove('on','over')}
  // barra de progresso da viagem
  const pct=Math.max(0,Math.min(1,S.s/(RT.total||1)));$('#tbF').style.width=(pct*100).toFixed(1)+'%';$('#tbCar').style.left=(pct*100).toFixed(1)+'%';
- $('#hmBar').style.width=(pct*100).toFixed(1)+'%';
  $('#tbPct').textContent=Math.round(pct*100)+'%';$('#tbDone').textContent=fmtD(S.s)+' feitos';$('#tbLeft').textContent='faltam '+fmtD(Math.max(0,RT.total-S.s));
  const dots=$('#tbDots').children;let nr=null;for(let i=0;i<L.length;i++){const past=L[i].s<S.s-12;if(dots[i])dots[i].classList.toggle('past',past);if(!past&&!nr)nr=L[i]}
  $('#tbRad').textContent=!RADARS.length?'':nr?'Próximo radar: '+nr.lim+' km/h em '+fmtD(Math.max(0,nr.s-S.s))+' · '+L.length+' na rota':L.length?'Sem mais radares até o destino':'Nenhum radar na rota'}
@@ -1130,7 +1036,11 @@ const bGeo=(()=>{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,0.5,0);const
  for(let i=0;i<p.count;i++)c.push(0,0,0);g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})();
 function bldColors(){const p=bGeo.attributes.position,n=bGeo.attributes.normal,c=bGeo.attributes.color,[t,s0,s1]=T.b;
  for(let i=0;i<p.count;i++){const top=n.getY(i)>0.5,v=Math.pow(top?t:s0+p.getY(i)*(s1-s0),2.2);c.setXYZ(i,v,v,Math.min(1,v*T.tint))}c.needsUpdate=true}
-const bMat=new THREE.MeshBasicMaterial({vertexColors:true});
+const bMat=new THREE.MeshBasicMaterial({vertexColors:true}),BU={uCar:{value:new THREE.Vector2(1e6,1e6)},uCam:{value:new THREE.Vector2(1e6,1e6)}};
+// prédios "transparentes" entre a câmera e o carro (retícula: sem ordenar nada, leve em GPU fraca)
+bMat.onBeforeCompile=s=>{s.uniforms.uCar=BU.uCar;s.uniforms.uCam=BU.uCam;
+ s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvec4 bw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;\n#endif\nvWp=(modelMatrix*bw).xyz;');
+ s.fragmentShader='uniform vec2 uCar;uniform vec2 uCam;varying vec3 vWp;\n'+s.fragmentShader.replace('void main() {','void main() {\nvec2 sg=uCar-uCam;float tq=clamp(dot(vWp.xz-uCam,sg)/max(dot(sg,sg),1.0),0.0,1.4);float dq=length(vWp.xz-uCam-sg*tq);\nif(dq<26.0&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0)<1.0)discard;')};
 let bMesh=null;const MAXB=BASIC?180:LITE?300:550;
 function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];const vb=[me.x-RAD,me.y-RAD,me.x+RAD,me.y+RAD],seen=new Set();
  const pos=[],col=[],cc=new THREE.Color(),cap=LITE?6:10,sm=LITE?1:2,ROADS=[];
@@ -1254,7 +1164,7 @@ function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout
 function sheet(id){S.sheetOpen=!!id;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
-function setMode(m){S.mode=m;stage.dataset.mode=m;sheet(null);
+function setMode(m){if(m==='drive'&&S.mode!=='drive')S.fly=1;S.mode=m;stage.dataset.mode=m;sheet(null);
  $$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===(m==='home'?'home':'drive')));
  road.visible=m==='drive';show.visible=m==='home';
  scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?T.fog[0]:600;FOG.far=m==='drive'?T.fog[1]:1200;FOG.color.set(m==='drive'?T.bg:0x060607)}
@@ -1451,22 +1361,10 @@ const ACT={
  oilCancel:()=>{const i=$('#olIn');i.hidden=true;i.blur();$('#oilDlg').hidden=true},
  oil:()=>{$('#oilDlg').hidden=false;$('#olTp').dataset.k='\u0000';renderOil()},oilClose:()=>{const i=$('#olIn');if(!i.hidden&&i.value.trim()){OIL.tipo=i.value.trim().slice(0,40);saveOil();renderRem()}i.hidden=true;i.blur();$('#oilDlg').hidden=true},
  oilNow:()=>{if(!(CAR.odo>0))return toast('Primeiro informe o km atual do carro');const iv=OIL.next>OIL.at&&OIL.at?OIL.next-OIL.at:5000;OIL.at=Math.round(CAR.odo);OIL.dt=dayKey();OIL.next=OIL.at+iv;saveOil();renderRem();toast('Troca registrada no km '+kmTxt(OIL.at)+' · próxima no km '+kmTxt(OIL.next))},
- odoEdit:()=>kpOpen('Km atual do carro (painel)',CAR.odo>0?Math.round(CAR.odo):'',false,v=>{const n=kmNum(v);if(n==null)return;CAR.odo=n;saveKm();renderRem();renderCar();if($('#mOdo'))$('#mOdo').value=$('#mOdo').dataset.v=kmTxt(n);toast('Odômetro acertado: '+kmTxt(n)+' km')}),
+ odoEdit:()=>kpOpen('Km atual do carro (painel)',CAR.odo>0?Math.round(CAR.odo):'',false,v=>{const n=kmNum(v);if(n==null)return;CAR.odo=n;saveKm();renderRem();toast('Odômetro acertado: '+kmTxt(n)+' km')}),
  kpOk:()=>{if(performance.now()-(KP.t||0)<450)return;$('#kp').hidden=true;const f=KP.ok;KP.ok=null;f&&f(KP.v)},kpCancel:()=>{if(performance.now()-(KP.t||0)<450)return;$('#kp').hidden=true;KP.ok=null},
  musicHelp:()=>{sheet('musicSheet');notifCheck()},
  appInfo:()=>{if(NB&&NB.openAppInfo)NB.openAppInfo();else toast('No APK: abre as informações do app')},
- car:()=>{const open=$('#carSheet').hidden;sheet(open?'carSheet':null);if(open)carTab('ov')},
- abastecer:()=>{if($('#carSheet').hidden)sheet('carSheet');carTab('ab');setTimeout(()=>$('#fL').focus(),50)},
- fuelAdd:()=>{const c=fuelCalc(),km=kmNum($('#fKm').value)||Math.round(CAR.odo),d=$('#fD').value||dayKey();
-  if(!c.L||!c.V){toast('Preencha dois entre litros, valor e preço por litro');return}
-  if(c.L>TANK+8){toast('Mais de '+TANK+' L? O tanque do Cerato tem '+TANK+' L');return}
-  const full=$('#fFull').checked;ABS.push({id:Date.now(),d,km,L:+c.L.toFixed(2),v:+c.V.toFixed(2),full});
-  if(km>CAR.odo+1)CAR.odo=km;S.fuel=full?1:Math.min(1,S.fuel+c.L/TANK);store.set('fuel',S.fuel);saveCar();carTab('ab');renderRem();
-  toast('Abastecimento registrado: '+d1(c.L)+' L · '+brl(c.V))},
- fuelDel:e=>{const id=+e.dataset.id;ABS=ABS.filter(a=>a.id!==id);saveCar();renderCar()},
- odoSave:()=>{const n=kmNum($('#mOdo').value);if(n!=null&&n>=0&&$('#mOdo').value!==$('#mOdo').dataset.v){CAR.odo=n;saveKm();$('#mOdo').dataset.v=$('#mOdo').value=kmTxt(n);renderCar();renderRem();toast('Odômetro acertado: '+kmTxt(n)+' km')}},
- manNow:e=>{const m=MAN[+e.dataset.i];m.at=Math.round(CAR.odo);m.dt=dayKey();saveCar();renderCar();renderRem();toast(m.n+' registrado no km '+kmTxt(m.at))},
- diaZero:()=>{DIA.km=0;saveKm();renderCar();toast('Km de hoje zerado')},
  updGo:()=>{$('#updAv').hidden=true;S.updFlow=true;if(NB&&NB.checkUpdate){toast('Baixando a atualização…');NB.checkUpdate()}},
  updLater:()=>{$('#updAv').hidden=true;store.set('updSkip',S.updV+'|'+dayKey())},
  home:()=>setMode('home'),drive:()=>setMode('drive'),
@@ -1533,18 +1431,6 @@ function kpShow(){const v=KP.v;let t=v;if(KP.date){const d=(v+'DDMMAAAA'.slice(v
 $('#kpG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(performance.now()-(KP.t||0)<450)return;const k=b.dataset.k||b.textContent;
  if(KP.fresh&&k!=='del'){KP.v='';}KP.fresh=false;
  if(k==='del')KP.v=KP.v.slice(0,-1);else if(k===','){if(KP.dec&&!KP.v.includes(','))KP.v=(KP.v||'0')+','}else if(KP.date){if(KP.v.length<8)KP.v+=k}else if(KP.v.replace(',','').length<9)KP.v=(KP.v==='0'?'':KP.v)+k;kpShow()});
-// campos do Meu carro abrem o teclado próprio já no toque (pointerdown): não dependem do teclado nem do seletor de data do Android
-const KPSEL='#carSheet input[inputmode=numeric],#carSheet input[inputmode=decimal],#carSheet input[type=date]';
-const isoTxt=v=>v?v.slice(8,10)+v.slice(5,7)+v.slice(0,4):'';
-function kpField(el){const lab=(el.closest('label')||{}).childNodes,title=lab&&lab[0]&&lab[0].textContent?lab[0].textContent.trim():'Valor';
- if(el.type==='date'){kpOpen(title,isoTxt(el.value||dayKey()),'date',v=>{if(!v){el.value='';}else{if(v.length!==8)return toast('Data incompleta: dia, mês e ano');const d=+v.slice(0,2),m=+v.slice(2,4),y=+v.slice(4);
-   const t=new Date(y,m-1,d);if(t.getDate()!==d||t.getMonth()!==m-1||y<1990||y>2100)return toast('Data inválida');el.value=y+'-'+v.slice(2,4)+'-'+v.slice(0,2)}
-   el.dispatchEvent(new Event('change',{bubbles:true}))});return}
- const dec=el.inputMode==='decimal',cur=dec?el.value:String(kmNum(el.value)==null?'':kmNum(el.value));
- kpOpen(title,cur,dec,v=>{el.value=dec?v:(v?(+v).toLocaleString('pt-BR'):'');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.id==='mOdo')ACT.odoSave()})}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(KPSEL);if(!el||!$('#kp').hidden)return;e.preventDefault();el.blur();KP.t=performance.now();kpField(el)},true);
-document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest(KPSEL);if(!el)return;e.preventDefault();el.blur();if(performance.now()-(KP.t||0)>700&&$('#kp').hidden){KP.t=performance.now();kpField(el)}},true);
-document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(KPSEL))e.target.blur()},true);
 // ---- música: precisa do Acesso a notificações; aviso + passo a passo + leitura de reserva ----
 let NST=null;
 function notifCheck(){if(!NB||!NB.notifStatus)return;let st;try{st=JSON.parse(NB.notifStatus())}catch(e){return}const was=NST;NST=st;
@@ -1581,7 +1467,6 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  if(RL){const fr=G.fix&&performance.now()-G.t<4000;S.speed+=((fr?G.spd:0)-S.speed)*Math.min(1,dt*2);if(fr){S.s=Math.min(RT.total,S.s+S.speed/3.6*dt);followGPS(dt)}}
  else S.speed+=(target-S.speed)*Math.min(1,dt*(target>S.speed?0.45:1.1));if(S.speed<0.3&&target===0)S.speed=0;
  const ms=S.speed/3.6;if(!RL){S.s=Math.min(RT.total,S.s+ms*dt*K);S.trip+=ms*dt*K/1000}if(S.speed>2)drivingT+=dt*K;ntfAuto+=dt;if(S.auto&&ntfAuto>80){ntfAuto=0;notify()}S.vmax=Math.max(S.vmax,S.speed);
- S.fuel=Math.max(0.03,S.fuel-ms*dt*K/1000/(TANK*KML()));
  if(!RT.free&&!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];renderDests();
   if(real())setTimeout(()=>{if(S.arrived&&!RT.free)goFree('Modo livre: o mapa segue você')},20000)}
  if(RT.free&&RT.total-S.s<700&&performance.now()-snapT>2500){const a=at(S.s);freeAt(a.x,a.y,S.hd,25,r=>{if(r)useFree(r,false)})}
@@ -1591,11 +1476,12 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch),kc=Math.min(1,dt*6);if(!S.cp||Math.hypot(S.cp[0]-cx,S.cp[1]-cz)>40)S.cp=[cx,cz];S.cp[0]+=(cx-S.cp[0])*kc;S.cp[1]+=(cz-S.cp[1])*kc;
   if(cam.fov!==44){cam.fov=44;cam.updateProjectionMatrix()}
-  cam.position.set(S.cp[0]-fx*15,8,S.cp[1]-fz*15);cam.lookAt(S.cp[0]+fx*12,0,S.cp[1]+fz*12);
-  pinsFrame(cx,cz,S.tt);if(rf%10===0)radarsFrame(cx,cz);
+  if(S.fly>0)S.fly=Math.max(0,S.fly-dt*2.2);const fe=S.fly?S.fly*S.fly*(3-2*S.fly):0;
+  cam.position.set(S.cp[0]-fx*(15+28*fe),8+34*fe,S.cp[1]-fz*(15+28*fe));cam.lookAt(S.cp[0]+fx*12,0,S.cp[1]+fz*12);
+  BU.uCar.value.set(cx,cz);BU.uCam.value.set(cam.position.x,cam.position.z);pinsFrame(cx,cz,S.tt);if(rf%10===0)radarsFrame(cx,cz);
   pulse3d(S.tt);aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
   pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
- }else{if(cam.fov!==36){cam.fov=36;cam.updateProjectionMatrix()}if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
+ }else{if(cam.fov!==36){cam.fov=36;cam.updateProjectionMatrix()}if(!drag)S.yaw+=dt*(S.speed<2?0.05:0.12);cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
   updRadar(lim);
@@ -1610,19 +1496,16 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   $('#pipSt').textContent=RT.seg[me.i].nm;
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(RT.eta?RT.eta*rem/RT.total/60:rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
   if(!RT.free){$('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0]}
-  if(RT.free){$('#hmDest').textContent='Modo livre';$('#hmEta').textContent=RT.seg[me.i].nm+' · limite '+lim+' km/h'}
-  else{$('#hmEta').textContent=S.arrived?'Você chegou':mins+' min · '+fmtD(rem)+' · '+RT.seg[me.i].nm;$('#hmDest').textContent='Rota para '+RT.dest[0]}
   $('#stName').textContent=RT.seg[me.i].nm;
   if(RT.free||S.arrived){$('#wbT').textContent='Para onde?';$('#wbS').textContent='Buscar endereço ou cidade'}else{$('#wbT').textContent=RT.dest[0];$('#wbS').textContent=fmtMin(RT.eta?RT.eta*Math.max(0,RT.total-S.s)/RT.total:0)+' · '+fmtD(Math.max(0,RT.total-S.s))+' · trocar ou recalcular'}
   if(!S.native)$('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';
-  $('#trip').textContent=S.trip.toFixed(1).replace('.',',');$('#today').innerHTML=DIA.km.toFixed(1).replace('.',',')+'<small>km</small>';
+  $('#today').innerHTML=DIA.km.toFixed(1).replace('.',',')+'<small>km</small>';
   $('#spdH').innerHTML=Math.round(S.speed)+'<small>km/h</small>';
-  $('#ttime').textContent=Math.round(drivingT/60)+' min';$('#vmax').textContent=Math.round(S.vmax);
-  renderRem();if(!$('#carSheet').hidden&&document.activeElement.tagName!=='INPUT'&&(S.rcT=(S.rcT||0)+1)%10===0)renderCar();
+  renderRem();
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
  }
- rf++;const skip=LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
+ rf++;const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
  requestAnimationFrame(frame)}
 
 loadMapPack().then(()=>new Promise((ok,no)=>{

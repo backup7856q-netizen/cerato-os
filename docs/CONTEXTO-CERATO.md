@@ -290,3 +290,11 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Pinos dos lugares salvos no 3D:** placa flutuante (`Sprite`, sem teste de profundidade) com a gota vermelha, o ícone (casa, maleta, pino) e o nome; tamanho cresce com a distância para continuar legível; visíveis até 6 km; anel no chão pulsando.
 - **Radares no 3D:** além do radar grande a 300 m, até 8 placas de velocidade com câmera (`radarsFrame`) para os radares a até 1,5 km, em qualquer direção (funciona no modo livre). Respeita "Radar 3D no GPS" nos Ajustes.
 - **Óleo:** botão X (`oilCancel`) e toque fora fecham sem mexer em nada.
+
+## 5q. v0.9.0: limpeza e visual (versão 1 do ROTEIRO.md)
+
+- **Tirar/juntar:** dock com 5 ícones (saiu "Destinos"; a busca continua no "Para onde?" do Dirigir); saíram o cartão "Modo livre/Navegação" (`#goNav`) e o "Viagem atual" do Início (o clima ocupa o lugar; "Rodado hoje" fica nos dados do carro); "Hotspot" virou ícone; Desempenho, Prédios 3D e Simulação ficam dentro de "Avançado" (`<details class="adv">`) nos Ajustes.
+- **Meu Carro apagado:** `#carSheet`, `MAN/DOCS/ABS/TANK/KML`, `renderCar`, `fuelCalc`, `dueCheck`, teclado dos campos e o consumo de `S.fuel`. O óleo migra direto de `store 'manut'` se ainda não houver `store 'oleo'`.
+- **Visual:** cartões de vidro (degradê + brilho de 1 px no topo + sombra; sem `backdrop-filter`, pesado na central); ícones com traço fixo (`vector-effect:non-scaling-stroke`) e vermelho só em alerta; folhas e pop-ups entram em 200 ms; ao abrir o GPS a câmera desce do alto (`S.fly`, ~0,5 s).
+- **Prédios transparentes:** `bMat.onBeforeCompile` descarta metade dos pixels (retícula) dos prédios a menos de 26 m da linha câmera→carro; não precisa ordenar transparência.
+- **Mais leve:** no Início com o carro parado (< 2 km/h) desenha 1 de cada 4 quadros (~15 qps) e o giro do carro fica mais lento. Endereços (`loadAddr`) já só carregam ao digitar número na busca.
