@@ -85,6 +85,28 @@ class Bridge(private val act: MainActivity) {
         return arr.toString()
     }
 
+    /** Ícone do app em PNG (data URL), para os atalhos do Início. "" se não achar. */
+    @JavascriptInterface fun appIcon(pkg: String): String = try {
+        val d = act.packageManager.getApplicationIcon(pkg)
+        val n = 96
+        val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(bmp)
+        d.setBounds(0, 0, n, n); d.draw(c)
+        val out = java.io.ByteArrayOutputStream()
+        bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        bmp.recycle()
+        "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+    } catch (e: Throwable) { "" }
+
+    /** Brilho da tela só nesta janela (0..1); valor < 0 devolve ao brilho do sistema. */
+    @JavascriptInterface fun setBrightness(v: Float) {
+        act.runOnUiThread {
+            val lp = act.window.attributes
+            lp.screenBrightness = if (v < 0f) android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE else v.coerceIn(0.02f, 1f)
+            act.window.attributes = lp
+        }
+    }
+
     @JavascriptInterface fun launchApp(pkg: String): Boolean {
         val i = act.packageManager.getLaunchIntentForPackage(pkg) ?: return false
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

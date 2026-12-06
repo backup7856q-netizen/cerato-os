@@ -298,3 +298,11 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Visual:** cartões de vidro (degradê + brilho de 1 px no topo + sombra; sem `backdrop-filter`, pesado na central); ícones com traço fixo (`vector-effect:non-scaling-stroke`) e vermelho só em alerta; folhas e pop-ups entram em 200 ms; ao abrir o GPS a câmera desce do alto (`S.fly`, ~0,5 s).
 - **Prédios transparentes:** `bMat.onBeforeCompile` descarta metade dos pixels (retícula) dos prédios a menos de 26 m da linha câmera→carro; não precisa ordenar transparência.
 - **Mais leve:** no Início com o carro parado (< 2 km/h) desenha 1 de cada 4 quadros (~15 qps) e o giro do carro fica mais lento. Endereços (`loadAddr`) já só carregam ao digitar número na busca.
+
+## 5r. v1.0.0: Início inteligente (versão 2 do ROTEIRO.md)
+
+- **Sugestão de destino pelo horário** (`#sugg`, `suggest()`): 5h–11h sugere Trabalho, depois Casa; pula o lugar onde o carro já está (< 400 m). Usa os lugares salvos `casa`/`trab`. Tempo e distância vêm de uma rota real (`makeRoute`, modo rápido) refeita a cada 10 min ou ao andar 300 m; tocar inicia a rota direto (reaproveita a já calculada).
+- **Atalhos de apps** (`#apps4`, `store 'atalhos'`): 4 quadrados, padrão Waze, Maps, Spotify, YT Music. Segurar abre a lista de apps em modo "escolher" (`S.pick`). Ícones reais pelo novo `CeratoNative.appIcon(pkg)` (PNG 96 px em data URL; sem ele, inicial colorida). A lista de Apps também ganhou os ícones.
+- **Modo estacionado** (`#park`): relógio grande, data, clima e óleo em fundo preto; entra sozinho após 3 min sem toque no Início com o carro parado, ou tocando no relógio da barra de cima. Sai com um toque ou quando passa de 8 km/h. Baixa o brilho da janela (`CeratoNative.setBrightness(0.08)`, volta com -1), não desenha o 3D e desloca o relógio aos poucos para não marcar a tela.
+- **Resumo ao chegar** (`tripStart/tripEnd`): distância, tempo ao volante, média e radares da rota no painel "Você chegou"; histórico em `store 'hist'` (últimas 200 viagens) com o total dos últimos 7 dias.
+- **Abertura:** `#load` com silhueta do Cerato que acende lanterna e faróis, barra de progresso; some em 0,5 s e no 3D os faróis piscam e acendem (`S.ign`, `headMat.emissiveIntensity`).

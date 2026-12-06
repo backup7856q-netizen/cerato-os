@@ -4,12 +4,12 @@ Origem: pesquisa em launchers de central, Waze, Google Maps e Tesla (página "Id
 
 ## Fazer primeiro (23)
 
-**Início**
-- [ ] Sugestão de destino pelo horário (Casa à noite, Trabalho de manhã, com tempo calculado)
-- [ ] Atalhos de apps no Início (4 quadrados editáveis)
-- [ ] Modo estacionado (relógio grande, pouca luz)
-- [ ] Resumo ao chegar (distância, tempo, média, radares; histórico da semana)
-- [ ] Animação ao ligar (Cerato 3D acende os faróis enquanto o mapa carrega)
+**Início** (feito na v1.0.0)
+- [x] Sugestão de destino pelo horário (Casa à noite, Trabalho de manhã, com tempo calculado)
+- [x] Atalhos de apps no Início (4 quadrados editáveis)
+- [x] Modo estacionado (relógio grande, pouca luz)
+- [x] Resumo ao chegar (distância, tempo, média, radares; histórico da semana)
+- [x] Animação ao ligar (Cerato 3D acende os faróis enquanto o mapa carrega)
 
 **GPS**
 - [ ] Alertas estilo Waze: lombada, curva fechada, pedágio adiante, limite que cai

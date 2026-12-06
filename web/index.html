@@ -345,6 +345,31 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .adv summary::before{content:'›';display:inline-block;margin-right:10px;transition:transform .2s}.adv[open] summary::before{transform:rotate(90deg)}
 .adv summary small{font:400 14px Barlow,sans-serif;color:var(--mut);margin-left:8px}.adv>.set{padding:0 14px 16px}
 .grid{grid-template-rows:minmax(0,1fr) auto}
+/* v1.0 (versão 2): início inteligente */
+#load .bt{display:flex;flex-direction:column;align-items:center}
+.btCar{width:300px;height:112px;margin-bottom:14px}.btB{fill:#15161b;stroke:#2a2c33;stroke-width:1.5}.btW{fill:#0b0c0f}.btT{fill:#060607;stroke:#2a2c33;stroke-width:2}
+.btH{fill:#fff;opacity:.15;animation:btH 2.4s ease-out .3s forwards}.btL{fill:#ff2a2a;opacity:.1;animation:btL 2.4s ease-out .5s forwards}
+@keyframes btH{0%{opacity:.15}12%{opacity:1;filter:drop-shadow(0 0 10px #fff)}22%{opacity:.3}40%,100%{opacity:1;filter:drop-shadow(0 0 14px #dfeaff)}}
+@keyframes btL{0%{opacity:.1}30%,100%{opacity:1;filter:drop-shadow(0 0 8px #ff2a2a)}}
+#load b{font:300 34px "Barlow Semi Condensed";letter-spacing:.3em;color:var(--ink);margin-bottom:6px}#load span{font-size:14px}
+.btP{display:block;width:180px;height:3px;border-radius:3px;background:#ffffff12;margin-top:18px;overflow:hidden}.btP i{display:block;height:100%;width:40%;background:var(--ac);animation:btP 1.4s ease-in-out infinite}
+@keyframes btP{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+#load.out{opacity:0;transition:opacity .5s;pointer-events:none}
+#hmLeft{position:absolute;left:24px;top:438px;width:300px;pointer-events:auto}
+#sugg{display:flex;align-items:center;width:100%;padding:10px 14px;border-radius:16px;background:linear-gradient(180deg,#191b21eb,#0c0d10ee);box-shadow:inset 0 1px 0 #ffffff17;color:var(--ink);text-align:left;margin-bottom:10px}
+#sugg[hidden]{display:none}#sugg i{width:36px;height:36px;border-radius:10px;background:#ffffff0d;flex:none;margin-right:12px;display:grid;place-items:center}#sugg i .sv{width:20px;height:20px}
+#sugg div{flex:1;min-width:0}#sugg small{display:block;font-size:12px;color:var(--mut)}#sugg b{display:block;font:600 19px/1.15 "Barlow Semi Condensed";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sugg em{font-style:normal;font:500 17px "Barlow Semi Condensed";color:var(--ink);padding:8px 12px;border-radius:10px;background:#ffffff0d;white-space:nowrap}
+#apps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px}
+#apps4 button{height:74px;border-radius:14px;background:#ffffff08;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:0 4px}
+#apps4 button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+.aic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font:600 18px Barlow,sans-serif;color:#fff;background:#2c2e36;flex:none}img.aic{background:none;object-fit:contain}
+#appsSheet.pick h2::after{content:' · escolha o app do atalho';color:var(--mut);font-weight:400;font-size:18px}
+#park{position:absolute;top:0;right:0;bottom:0;left:0;z-index:30;background:#000;display:grid;place-items:center;color:#8d8f97;animation:fin .6s}#park[hidden]{display:none}
+#pkIn{text-align:center;transition:transform 2s}#pkClock{font:200 190px/1 "Barlow Semi Condensed";letter-spacing:-4px;color:#b9bbc2}
+#pkDate{font:400 24px "Barlow Semi Condensed";margin-top:6px}#pkInfo{font-size:17px;margin-top:18px;color:#6d6f78}#park small{display:block;margin-top:40px;font-size:13px;color:#3e4048}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 8px}.sum div{padding:6px 0}.sum b{display:block;font:500 28px "Barlow Semi Condensed";color:var(--ink)}.sum span{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6d6f78}
+#arrive .dests{max-height:230px;overflow:auto}#arrWk{display:block;color:var(--mut);font-size:14px;margin-bottom:14px}#arrWk:empty,.sum:empty{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 #oilCard{position:absolute;left:24px;top:300px;width:300px;text-align:left;padding:16px 16px 14px;border-radius:16px;background:#101115e6;border:1px solid #ffffff12;color:var(--ink);display:block}
 #oilCard:active{background:#181a20}
@@ -371,7 +396,9 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 </head>
 <body>
 <div id="unit"><div id="wrap"><div id="stage" data-mode="home">
- <div id="load">Carregando mapa e 3D…</div>
+ <div id="load"><div class="bt"><svg viewBox="0 0 240 90" class="btCar"><path class="btB" d="M20 62c0-10 6-15 18-17l26-4c10-11 22-19 40-20h34c16 1 28 9 38 19l30 5c10 2 14 8 14 17v6H20z"/><path class="btW" d="M74 41c9-9 18-14 30-14h30c12 0 22 6 30 14z"/>
+  <circle cx="62" cy="68" r="12" class="btT"/><circle cx="178" cy="68" r="12" class="btT"/><path class="btH" d="M206 50l14 3v6l-16-1z"/><path class="btL" d="M22 52l12-2v7l-12 1z"/></svg>
+  <b>CERATO OS</b><span id="loadT">Carregando mapa e 3D…</span><i class="btP"><i></i></i></div></div>
  <div id="view"></div>
 
  <div class="bar">
@@ -404,7 +431,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
    <div class="zoom"><button data-act="zin" aria-label="Aproximar">+</button><button data-act="zout" aria-label="Afastar">−</button></div></div>
   <button id="whereBtn" class="glass" data-act="dest"><svg class="sv" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><div><b id="wbT">Para onde?</b><small id="wbS">Buscar endereço ou cidade</small></div></button>
   <button id="pipOpen" class="glass" data-act="pipOpen"><span class="dotl"></span>Abrir mapa</button>
-  <div id="arrive" class="glass"><h3 id="arrT">Você chegou</h3><p>Escolha o próximo destino</p><div class="dests" data-dests></div></div>
+  <div id="arrive" class="glass"><h3 id="arrT">Você chegou</h3><div id="arrSum" class="sum"></div><small id="arrWk"></small><p>Escolha o próximo destino</p><div class="dests" data-dests></div></div>
  </div>
 
  <div class="hm">
@@ -415,6 +442,8 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   </div>
   <button id="oilCard" data-act="oil"><div class="oh"><span>Troca de óleo</span><b id="oilPct">—</b></div><div class="ob"><i id="oilBar"></i></div>
    <div id="oilTxt">Toque para registrar a última troca</div><small id="oilSub">Odômetro —</small></button>
+  <div id="hmLeft"><button id="sugg" data-act="sugg" hidden><i id="sgI"></i><div><small id="sgK">Indo para casa?</small><b id="sgT">Casa</b></div><em id="sgE">—</em></button>
+   <div id="apps4"></div></div>
   <div class="grid">
    <div class="card medc"><div class="art" data-art></div><div class="src"><span class="dotl"></span><span data-src>Spotify</span></div><button class="acc" data-act="musicHelp"><svg class="sv" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Liberar nome e capa da música ›</button>
     <div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div><div class="tm"><span data-c>0:00</span><span data-d>0:00</span></div>
@@ -500,6 +529,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   </div></div>
  <div id="radar" class="glass" role="alert"><div class="rs" id="radL">60</div><div><b>RADAR</b><div class="rd" id="radD">200 m</div><small id="radT">—</small></div></div>
 <div id="ntf" class="glass" role="status"><i id="ntfI"></i><div style="flex:1;min-width:0"><b id="ntfT"></b><span id="ntfB"></span><small id="ntfS"></small></div></div>
+ <div id="park" hidden><div id="pkIn"><div id="pkClock">--:--</div><div id="pkDate"></div><div id="pkInfo"></div><small>Toque para voltar</small></div></div>
  <div id="toast"></div>
 </div></div></div>
 
@@ -1141,7 +1171,7 @@ function place3d(nx,d){const ok=nx&&d<=300&&d>-15&&!S.arrived&&$('#rad3d').check
  R3.g.visible=true}
 function pulse3d(t){if(!R3.g.visible)return;const k=0.5+0.5*Math.sin(t*7);R3.flash.material.opacity=0.25+0.75*k;R3.ring.scale.setScalar(1+0.25*k);R3.ring.material.opacity=0.25+0.45*(1-k)}
 const chevMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,toneMapped:false});let chevMesh=null;
-function startDrive(){stage.classList.toggle('free',!!RT.free);buildRoads3D();rebuildAhead();S.ch=S.hd;renderTripDots()}
+function startDrive(){stage.classList.toggle('free',!!RT.free);if(typeof tripStart==='function')tripStart();else S.tripLater=1;buildRoads3D();rebuildAhead();S.ch=S.hd;renderTripDots()}
 function setCarColor(name){const c=CARS.find(c=>c[0]===name)||CARS[0];bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
 function setAccent(hex){S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex);pathMat.color.set(hex).convertSRGBToLinear();if(typeof pinMat!=='undefined')pinMat.color.set(hex).convertSRGBToLinear()}
 const roV=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});roV.observe(view);
@@ -1161,7 +1191,7 @@ const resetPip=()=>Object.assign(pip.style,{left:'',top:'',right:'',bottom:''});
 
 const toastEl=$('#toast');let tT;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2400)}
-function sheet(id){S.sheetOpen=!!id;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
+function sheet(id){if(id!=='appsSheet'&&S.pick!=null){S.pick=null;$('#appsSheet').classList.remove('pick')}S.sheetOpen=!!id;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
 function setMode(m){if(m==='drive'&&S.mode!=='drive')S.fly=1;S.mode=m;stage.dataset.mode=m;sheet(null);
@@ -1376,21 +1406,21 @@ const ACT={
  mapImp:()=>{if(NB&&NB.mapaImportar)NB.mapaImportar();else toast('Só no APK: no simulador, coloque a pasta do mapa em web/mapa/')},
  mapDl:()=>{if(NB&&NB.mapaBaixar){$('#mapS').textContent='Conectando…';NB.mapaBaixar(MAPA_URL)}else toast('Só no APK')},
  music:()=>{if(NB&&NB.launchApp('com.spotify.music'))return;setMode('home');toast('Abra o Spotify na central: capa, música e controles aparecem aqui')},
- apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg])).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}"><i style="background:#2c2e36">${esc((l||'?')[0])}</i>${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>sheet($('#setSheet').hidden?'setSheet':null),closeSheet:()=>sheet(null),
+ apps:()=>{if(NB&&$('#appsSheet').hidden){try{const L=JSON.parse(NB.listApps());$('#appsAll').innerHTML=[['Ajustes do Android','__settings']].concat(L.map(a=>[a.label,a.pkg])).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}" data-lbl="${esc(l)}">${p==='__settings'?'<i style="background:#2c2e36">A</i>':appIc(p,l)}${esc(l)}</button>`).join('')}catch(e){}}sheet($('#appsSheet').hidden?'appsSheet':null)},settings:()=>sheet($('#setSheet').hidden?'setSheet':null),closeSheet:()=>sheet(null),
  play:()=>{if(NB)return NB.mediaCmd('playpause');S.playing=!S.playing;renderTrack()},next:()=>{if(NB)return NB.mediaCmd('next');S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()},prev:()=>{if(NB)return NB.mediaCmd('prev');S.track=(S.track+TR.length-1)%TR.length;S.pos=0;renderTrack()},
  setHome:()=>{if(NB)NB.setDefaultHome();else toast('No APK: abre a escolha da tela inicial do Android')},
  ntfAccess:()=>{if(NB)NB.openNotifAccess();else toast('No APK: abre a permissão de acesso a notificações')},sysSettings:()=>{if(NB)NB.openSettings();else toast('No APK: abre os Ajustes do Android')},
  pipBig:()=>{S.big=!S.big;pip.classList.toggle('big',S.big);resetPip()},pipClose:()=>{S.pip=false;stage.classList.add('nopip')},pipOpen:()=>{S.pip=true;stage.classList.remove('nopip')},
  zin:()=>S.zoom=Math.min(2,S.zoom*1.3),zout:()=>S.zoom=Math.max(0.03,S.zoom/1.3),
  vup:()=>setVol(S.vol+1,true),vdown:()=>setVol(S.vol-1,true),ntfTest:()=>notify(),
- fuel:()=>ACT.abastecer(),
  upd:()=>{if(NB){$('#updS').textContent='Consultando o GitHub…';NB.checkUpdate();return}const bar=$('#updBar i'),st=$('#updS');st.textContent='Consultando releases no GitHub…';bar.style.width='0';let p=0;
   setTimeout(()=>{st.textContent='Nova versão v0.2.1 · baixando 6,8 MB';const iv=setInterval(()=>{p+=7;bar.style.width=Math.min(p,100)+'%';
    if(p>=100){clearInterval(iv);st.textContent='Pronto. Toque para instalar (simulado)';$('#updTxt').textContent='Baixada: v0.2.1 · canal estável'}},120)},900)}
 };
 stage.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act]){ACT[b.dataset.act](b);return}
  const pg=e.target.closest('.prog');if(pg&&pg.querySelector('[data-p]')&&S.media&&S.media.seek&&NB&&NB.mediaSeek){const r=pg.getBoundingClientRect(),f=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),sec=f*(S.media.dur||0);NB.mediaSeek(sec);S.media.pos=sec;S.media.t=performance.now();return}
- const pk=e.target.closest('[data-pkg]');if(pk&&NB){pk.dataset.pkg==='__settings'?NB.openSettings():NB.launchApp(pk.dataset.pkg);return}
+ const pk=e.target.closest('[data-pkg]');if(pk&&S.pick!=null&&pk.dataset.pkg!=='__settings'){APPS4[S.pick]={l:pk.dataset.lbl||pk.textContent.trim(),p:pk.dataset.pkg};store.set('atalhos',APPS4);S.pick=null;$('#appsSheet').classList.remove('pick');renderApps4();sheet(null);toast('Atalho trocado');return}
+ if(pk&&NB){pk.dataset.pkg==='__settings'?NB.openSettings():NB.launchApp(pk.dataset.pkg);return}
  const d=e.target.closest('[data-dest]');if(d){goTo(+d.dataset.dest);return}
  const fdel=e.target.closest('[data-favdel]');if(fdel){const f=FAVS.find(q=>q.id==fdel.dataset.favdel);if(f){FAVS=FAVS.filter(q=>q!==f);saveFavs();toast(f.n+' apagado')}return}
  const fv=e.target.closest('[data-fav]');if(fv){if(W.edit)return;const f=FAVS.find(q=>q.id==fv.dataset.fav);if(f)planTo(favDest(f));return}
@@ -1443,6 +1473,61 @@ setTimeout(notifCheck,1500);setInterval(notifCheck,3000);
 
 {const b=$('#bldOn'),r=$('#rad3d');b.checked=store.get('bld',true);r.checked=store.get('rad3d',true);
  b.addEventListener('change',()=>{store.set('bld',b.checked);S.r3dDirty=true});r.addEventListener('change',()=>store.set('rad3d',r.checked))}
+
+// ======== versão 2: início inteligente ========
+// atalhos de apps (4 quadrados; segurar para trocar)
+const SC_DEF=[['Waze','com.waze'],['Maps','com.google.android.apps.maps'],['Spotify','com.spotify.music'],['YT Music','com.google.android.apps.youtube.music']];
+let APPS4=store.get('atalhos',null);if(!Array.isArray(APPS4)||APPS4.length!==4)APPS4=SC_DEF.map(a=>({l:a[0],p:a[1]}));
+const ICONS={};const appIc=(p,l)=>{if(!(p in ICONS)){ICONS[p]='';try{if(NB&&NB.appIcon)ICONS[p]=NB.appIcon(p)||''}catch(e){}}
+ return ICONS[p]?`<img class="aic" src="${ICONS[p]}" alt="">`:`<i class="aic" style="background:hsl(${[...p].reduce((a,c)=>a+c.charCodeAt(0),0)%360},28%,26%)">${esc((l||'?')[0])}</i>`};
+function renderApps4(){$('#apps4').innerHTML=APPS4.map((a,i)=>`<button data-sc="${i}" aria-label="${esc(a.l)}">${appIc(a.p,a.l)}<span>${esc(a.l)}</span></button>`).join('')}
+S.pick=null;
+function pickApp(i){S.pick=i;$('#appsSheet').classList.add('pick');if(!$('#appsSheet').hidden)sheet(null);ACT.apps();if(!NB){$('#appsAll').innerHTML=SC_DEF.concat([['Deezer','com.deezer.android.app'],['YouTube','com.google.android.youtube']]).map(([l,p])=>`<button class="app" data-pkg="${esc(p)}" data-lbl="${esc(l)}">${appIc(p,l)}${esc(l)}</button>`).join('')}}
+$('#apps4').addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(!b||b.dataset.lp)return;const a=APPS4[+b.dataset.sc];
+ if(NB&&NB.launchApp(a.p))return;toast(NB?a.l+' não está instalado: segure para trocar':'Abre '+a.l+' na central · segure para trocar o atalho')});
+longPress($('#apps4'),e=>{const b=e.target.closest&&e.target.closest('[data-sc]');if(!b)return;b.dataset.lp=1;setTimeout(()=>delete b.dataset.lp,600);pickApp(+b.dataset.sc)});
+renderApps4();
+// sugestão de destino pelo horário: manhã → trabalho, tarde/noite → casa (pula o lugar onde você já está)
+const SG={f:null,r:null,at:null,t:0};
+const ICO=k=>`<svg class="sv" viewBox="0 0 24 24"><path d="${FAVI[k]||FAVI.pin}"/></svg>`;
+function suggPick(){const hr=new Date().getHours(),here=here_(),casa=FAVS.find(f=>f.k==='casa'),trab=FAVS.find(f=>f.k==='trab');
+ const order=hr>=5&&hr<11?[trab,casa]:hr>=11&&hr<15?[casa,trab]:[casa,trab];
+ for(const f of order)if(f&&Math.hypot(f.x-here.x,f.y-here.y)>400)return f;return null}
+function suggest(force){const el=$('#sugg'),f=suggPick(),here=here_();if(!f){el.hidden=true;SG.f=null;return}
+ const hr=new Date().getHours();
+ $('#sgK').textContent=f.k==='casa'?(hr>=18||hr<5?'Boa noite! Indo para casa?':'Indo para casa?'):f.k==='trab'?(hr<11&&hr>=5?'Bom dia! Indo ao trabalho?':'Indo ao trabalho?'):'Indo para '+f.n+'?';
+ $('#sgT').textContent=f.n;$('#sgI').innerHTML=ICO(f.k);el.hidden=false;
+ const moved=!SG.at||Math.hypot(SG.at[0]-here.x,SG.at[1]-here.y)>300;
+ if(SG.f!==f||moved||force||performance.now()-SG.t>600000){SG.f=f;SG.r=null;SG.at=[here.x,here.y];SG.t=performance.now();
+  const d=Math.hypot(f.x-here.x,f.y-here.y)*1.3;$('#sgE').textContent='~'+fmtMin(d/1000/42*3600);
+  if(RWK)makeRoute([here.x,here.y],favDest(f),r=>{if(SG.f!==f||!r)return;SG.r=r;$('#sgE').textContent=fmtMin(r.eta)+' · '+fmtD(r.total)},'fast')}}
+function startRoute(r,t){RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');S.dest=t;sheet(null);setMode('drive');addRecent(t);
+ toast('Rota para '+t[0]+': '+fmtD(r.total)+' · '+fmtMin(r.eta))}
+ACT.sugg=()=>{const f=SG.f;if(!f)return;const t=favDest(f),here=here_();
+ if(SG.r&&SG.at&&Math.hypot(SG.at[0]-here.x,SG.at[1]-here.y)<150){startRoute(SG.r,t);return}
+ toast('Calculando rota para '+f.n+'…');makeRoute([here.x,here.y],t,(r,err)=>{if(!r||r.total<50){toast(err==='fora'?'Fora da área do mapa':!r?'Não achei caminho até '+f.n:'Você já está em '+f.n);return}startRoute(r,t)},'fast')};
+// modo estacionado: relógio grande e tela escura (3 min parado sem tocar no Início, ou toque no relógio)
+const PK={idle:performance.now(),drift:0};
+document.addEventListener('pointerdown',()=>{PK.idle=performance.now()},{capture:true,passive:true});
+function parkOn(){if(S.park)return;S.park=true;$('#park').hidden=false;parkTick();try{NB&&NB.setBrightness&&NB.setBrightness(0.08)}catch(e){}}
+function parkOff(){if(!S.park)return;S.park=false;$('#park').hidden=true;PK.idle=performance.now();try{NB&&NB.setBrightness&&NB.setBrightness(-1)}catch(e){}}
+function parkTick(){const d=new Date();$('#pkClock').textContent=hm(d);{const ds=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('#pkDate').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
+ const st=oilSt();$('#pkInfo').textContent=['24° em Três Coroas',st?(st.rem>0?'óleo: faltam '+kmTxt(st.rem)+' km':'troca de óleo vencida'):''].filter(Boolean).join(' · ');
+ PK.drift=(PK.drift+1)%8;const a=PK.drift*Math.PI/4;$('#pkIn').style.transform='translate('+Math.round(Math.cos(a)*28)+'px,'+Math.round(Math.sin(a)*18)+'px)'}
+$('#park').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();parkOff()});
+$('#clock').addEventListener('click',()=>{if(S.mode==='home')parkOn()});$('#clock').style.cursor='pointer';$('#clock').style.pointerEvents='auto';
+setInterval(()=>{if(S.park){if(S.speed>8)parkOff();else parkTick();return}
+ const busy=S.sheetOpen||!$('#oilDlg').hidden||!$('#kp').hidden||!$('#favDlg').hidden;
+ if(S.mode==='home'&&S.speed<2&&!busy&&performance.now()-PK.idle>180000)parkOn();
+ if(S.mode==='home')suggest()},20000);
+// resumo ao chegar + histórico da semana
+var TRIP=null;
+function tripStart(){TRIP=RT&&!RT.free?{tm:0,vmax:0,km:RT.total/1000,dest:RT.dest?RT.dest[0]:'',rad:(RT.radars||[]).length}:null}
+function tripEnd(){if(!TRIP)return;const T_=TRIP;TRIP=null;const min=Math.max(1,Math.round(T_.tm/60)),avg=T_.tm>30?T_.km/(T_.tm/3600):0;
+ const H=(store.get('hist',[])||[]).concat([{t:Date.now(),km:+T_.km.toFixed(2),min,dest:T_.dest}]).slice(-200);store.set('hist',H);
+ const wk=H.filter(x=>Date.now()-x.t<7*864e5),wkm=wk.reduce((a,x)=>a+x.km,0),wmin=wk.reduce((a,x)=>a+x.min,0);
+ $('#arrSum').innerHTML=[[fmtD(T_.km*1000),'distância'],[fmtMin(min*60),'tempo'],[avg?Math.round(avg)+' km/h':'—','média'],[T_.rad,T_.rad===1?'radar':'radares']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#arrWk').textContent='Últimos 7 dias: '+wkm.toFixed(1).replace('.',',')+' km em '+wk.length+(wk.length===1?' viagem':' viagens')+' · '+fmtMin(wmin*60)+' ao volante'}
 window.ceratoDebug={S,R3,get cam(){return cam},get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
@@ -1466,8 +1551,8 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  if(S.arrived)target=0;
  if(RL){const fr=G.fix&&performance.now()-G.t<4000;S.speed+=((fr?G.spd:0)-S.speed)*Math.min(1,dt*2);if(fr){S.s=Math.min(RT.total,S.s+S.speed/3.6*dt);followGPS(dt)}}
  else S.speed+=(target-S.speed)*Math.min(1,dt*(target>S.speed?0.45:1.1));if(S.speed<0.3&&target===0)S.speed=0;
- const ms=S.speed/3.6;if(!RL){S.s=Math.min(RT.total,S.s+ms*dt*K);S.trip+=ms*dt*K/1000}if(S.speed>2)drivingT+=dt*K;ntfAuto+=dt;if(S.auto&&ntfAuto>80){ntfAuto=0;notify()}S.vmax=Math.max(S.vmax,S.speed);
- if(!RT.free&&!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];renderDests();
+ const ms=S.speed/3.6;if(!RL){S.s=Math.min(RT.total,S.s+ms*dt*K);S.trip+=ms*dt*K/1000}if(S.speed>2)drivingT+=dt*K;ntfAuto+=dt;if(S.auto&&ntfAuto>80){ntfAuto=0;notify()}S.vmax=Math.max(S.vmax,S.speed);if(TRIP&&!S.arrived){if(S.speed>0.5)TRIP.tm+=dt*K;TRIP.vmax=Math.max(TRIP.vmax,S.speed)}
+ if(!RT.free&&!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];tripEnd();renderDests();
   if(real())setTimeout(()=>{if(S.arrived&&!RT.free)goFree('Modo livre: o mapa segue você')},20000)}
  if(RT.free&&RT.total-S.s<700&&performance.now()-snapT>2500){const a=at(S.s);freeAt(a.x,a.y,S.hd,25,r=>{if(r)useFree(r,false)})}
  const fc=frameAt(S.s);let dh=fc.h-S.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));S.hd+=dh*Math.min(1,dt*3.2);
@@ -1482,6 +1567,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   pulse3d(S.tt);aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
   pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
  }else{if(cam.fov!==36){cam.fov=36;cam.updateProjectionMatrix()}if(!drag)S.yaw+=dt*(S.speed<2?0.05:0.12);cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
+ if(S.ign!=null&&S.ign<1.6){S.ign+=dt;const g=S.ign;headMat.emissiveIntensity=g<0.25?g*6:g<0.45?0.3:g<1.2?0.3+(g-0.45)*1.6:0.9+Math.max(0,1.6-g)*0.8;if(S.ign>=1.6)headMat.emissiveIntensity=0.9}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
   updRadar(lim);
@@ -1505,7 +1591,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
   $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
  }
- rf++;const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
+ rf++;if(S.park){requestAnimationFrame(frame);return}const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
  requestAnimationFrame(frame)}
 
 loadMapPack().then(()=>new Promise((ok,no)=>{
@@ -1525,13 +1611,13 @@ function flexGapFix(){const t=document.createElement('div');t.style.cssText='dis
  const fix=()=>{for(const el of document.querySelectorAll('#stage *')){const cs=getComputedStyle(el);if(cs.display!=='flex'&&cs.display!=='inline-flex')continue;const g=cs.columnGap,rg=cs.rowGap;const col=cs.flexDirection.startsWith('column');const v=parseFloat(col?(rg&&rg!=='normal'?rg:g):(g&&g!=='normal'?g:rg));if(!(v>0))continue;
   let first=true;for(const c of el.children){if(getComputedStyle(c).position==='absolute'||c.hidden)continue;if(first){first=false;continue}if(c.dataset.gf)continue;const cc=getComputedStyle(c);if(col){if(parseFloat(cc.marginTop)===0)c.style.marginTop=v+'px'}else if(parseFloat(cc.marginLeft)===0&&cc.marginLeft!=='auto')c.style.marginLeft=v+'px';c.dataset.gf=1}}};
  fix();let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(fix,250)}).observe(document.getElementById('stage'),{childList:true,subtree:true})}
-function bootDone(){const l=$('#load');if(l)l.remove();try{if(NB&&NB.isDefaultHome&&!NB.isDefaultHome()&&!store.get('askedHome',false)){store.set('askedHome',true);setTimeout(()=>{toast('Escolha Cerato OS como tela inicial e toque em Sempre');NB.setDefaultHome()},4000)}}catch(e){}renderRem();{const st=oilSt();if(st&&st.c&&store.get('oilWarn','')!==dayKey()){store.set('oilWarn',dayKey());setTimeout(()=>toast(st.rem>0?'Troca de óleo chegando: faltam '+kmTxt(st.rem)+' km':'Troca de óleo vencida há '+kmTxt(-st.rem)+' km'),2500)}}
+function bootDone(){const l=$('#load');if(l){l.classList.add('out');setTimeout(()=>l.remove(),600)}S.ign=0;if(S.tripLater)tripStart();setTimeout(()=>{try{suggest(true)}catch(e){}},1500);try{if(NB&&NB.isDefaultHome&&!NB.isDefaultHome()&&!store.get('askedHome',false)){store.set('askedHome',true);setTimeout(()=>{toast('Escolha Cerato OS como tela inicial e toque em Sempre');NB.setDefaultHome()},4000)}}catch(e){}renderRem();{const st=oilSt();if(st&&st.c&&store.get('oilWarn','')!==dayKey()){store.set('oilWarn',dayKey());setTimeout(()=>toast(st.rem>0?'Troca de óleo chegando: faltam '+kmTxt(st.rem)+' km':'Troca de óleo vencida há '+kmTxt(-st.rem)+' km'),2500)}}
  flexGapFix();window.__ready=true;const b=$('#bootErr');if(b)b.remove();try{NB&&NB.ready&&NB.ready()}catch(e){}
  if(window.CERATO_SAFE||window.NO3D){const c=document.createElement('button');c.className='btn';c.style.cssText='position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:8;padding:6px 14px;font-size:14px;background:#2a0b0d;color:#ffd7d9;border-radius:10px';
   c.textContent=window.CERATO_SAFE?'Modo seguro: 3D desligado · toque para voltar ao normal':'3D indisponível nesta central';stage.appendChild(c);
   c.onclick=()=>{if(window.CERATO_SAFE&&NB&&NB.safeOff)NB.safeOff();else c.remove()};if(!S.big)ACT.pipBig()}}
 function bootFail(m){const l=$('#load');if(l)l.innerHTML='<div style="text-align:center;max-width:640px;line-height:1.5">'+m+'<br><br><button class="btn" onclick="location.reload()">Tentar de novo</button> '+(NB&&NB.safeMode?'<button class="btn" onclick="CeratoNative.safeMode()">Modo seguro</button>':'')+'</div>';try{NB&&NB.bootFailed&&NB.bootFailed(m)}catch(e){}}
-setTimeout(()=>{if(!window.__ready&&$('#load'))$('#load').textContent='Carregando mapa e 3D… (está demorando mais que o normal)'},15000);
+setTimeout(()=>{if(!window.__ready&&$('#load'))$('#loadT').textContent='Carregando mapa e 3D… (está demorando mais que o normal)'},15000);
 }
 </script>
 </body>

@@ -1,1 +1,1 @@
-{"version": "0.9.0", "apk": "dist/cerato-os.apk", "notes": "Início mais limpo, barra com 5 ícones, Ajustes avançados escondidos, cartões de vidro, prédios transparentes perto do carro e app mais leve parado", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.0.0", "apk": "dist/cerato-os.apk", "notes": "Sugestão de destino pelo horário, 4 atalhos de apps no Início, modo estacionado, resumo ao chegar e nova abertura com os faróis acendendo", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
