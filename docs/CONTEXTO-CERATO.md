@@ -233,6 +233,14 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Meu carro:** os campos abrem o teclado próprio já no `pointerdown` (não dependem do clique em campo somente leitura nem do teclado do Android); as datas também usam o teclado próprio (DD/MM/AAAA, valida a data). O primeiro número digitado substitui o valor anterior; toques nos primeiros 450 ms depois de abrir o teclado são ignorados (clique fantasma da tela de toque caía no botão embaixo).
 - **Radar no modo livre:** já funcionava pela rota virtual (testado: placa a 185 m, radar 3D a ~300 m, aviso de velocidade acima). Reforços: cada radar tem `id` e não bipa de novo quando a rua do modo livre é refeita; o áudio do bipe é destravado no primeiro toque na tela (`AudioContext.resume`).
 
+## 5k. v0.6.0: "Para onde" dentro do GPS, com 3 rotas
+
+- Saiu a tela separada `#destSheet`. No Dirigir há a caixa `#whereBtn` acima do mini-mapa ("Para onde?" ou o destino atual com tempo e distância restantes). O botão do dock e a caixa abrem o pop-up `#where`: busca à esquerda (mesma `#q` e lista `data-dests`) e mapa à direita (`#whMap`, `drawMap` com `o.alts`/`o.sel`).
+- Ao escolher um lugar, `planTo(t)` calcula 3 rotas a partir do GPS (`makeRoute(..., mode)`): **mais rápida** (tempo), **sem pedágio** (tempo + 5 h de penalidade em aresta com pedágio) e **mais curta** (distância). Cada cartão mostra tempo, distância, número de praças de pedágio e "mesmo caminho da mais rápida" quando coincidem. A selecionada fica vermelha no mapa, as outras cinza. "Iniciar rota" (`whereGo`) aplica e fecha.
+- Com rota ativa, o pop-up mostra "Destino atual" com **Recalcular** (refaz as 3 opções a partir de onde o carro está) e **Encerrar** (volta ao modo livre). "‹ Trocar destino" volta para a busca. O voltar do Android fecha o pop-up.
+- **Pedágios:** `web/pedagios.json` (`tools/mkpedagios.py`: 54 praças `barrier=toll_booth` + nós das vias `toll=yes`, 1.465 pontos, 20 KB, vai no APK). O worker marca (`setTolls`) as arestas de classe ≤ 2 que passam a até 25 m de um ponto; enviado 6 s depois de abrir para não atrasar o início. A rota devolve `toll` (praças no caminho) e `time` agora é sempre o tempo real, também na mais curta.
+- Exemplo testado, Três Coroas → Osório: mais rápida 92,4 km / 1 h 11 / 2 pedágios; sem pedágio 96,5 km / 1 h 24; mais curta 84,2 km / 1 h 38 / 1 pedágio.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid

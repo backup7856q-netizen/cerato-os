@@ -1,1 +1,1 @@
-{"version": "0.5.2", "apk": "dist/cerato-os.apk", "notes": "Busca de endereço com número (ex.: Júlio de Castilhos 2580), campos do Meu carro funcionando no toque (teclado próprio também para datas), alerta de radar reforçado no modo livre", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.6.0", "apk": "dist/cerato-os.apk", "notes": "Para onde dentro do GPS: busca num pop-up com 3 rotas desenhadas (mais rápida, sem pedágio, mais curta); dá para voltar e trocar, recalcular ou encerrar", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
