@@ -1,1 +1,1 @@
-{"version": "0.5.0", "apk": "dist/cerato-os.apk", "notes": "GPS 3D estilo Tesla (dia e noite), abre sempre na posição real do GPS e segue o carro pelas ruas em modo livre, sem destino", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.5.1", "apk": "dist/cerato-os.apk", "notes": "GPS 3D estilo Tesla sempre no tema escuro, com rota vermelha; abre na posição real do GPS e segue o carro em modo livre", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

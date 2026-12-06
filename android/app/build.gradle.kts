@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.ceratoos"
         minSdk = 24
         targetSdk = 34
-        versionCode = 8
-        versionName = "0.5.0"
+        versionCode = 9
+        versionName = "0.5.1"
         buildConfigField("String", "UPDATE_REPO", "\"backup7856q-netizen/cerato-os\"")
         buildConfigField("String", "UPDATE_BRANCH", "\"main\"")
     }

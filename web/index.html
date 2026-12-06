@@ -403,8 +403,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
  </div>
  <div class="sheet" id="setSheet" hidden><h2>Ajustes</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="set">
-   <div class="card"><h3>Visual do GPS 3D</h3><p>Dia: claro como o da Tesla. Noite: escuro. Automático troca sozinho às 6h e às 18h30.</p><div class="seg" id="segTh"></div></div>
-   <div class="card"><h3>Cor de destaque</h3><p>Dock, alertas e anel do carro. A rota é sempre azul.</p><div class="sw" id="swAc"></div></div>
+   <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Cerato</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
    <div class="card"><h3>Meu carro</h3><p>Odômetro pelo GPS, abastecimentos e consumo, manutenção e documentos.</p><button class="btn" data-act="car">Abrir</button></div>
@@ -767,7 +766,7 @@ const MPAL={n:{bg:'#0a0b0e',w:'#0e1c2a',v:'#12263a',done:'#4a4c55',lab:'#0a0b0e'
 function drawMap(cv,o){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!MM||!RT)return;const dpr=Math.min(devicePixelRatio,LITE?1:2);
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
- const c=cv.getContext('2d'),M=o.rot&&thDay?MPAL.d:MPAL.n,RTE=o.rot?'#2a64f0':S.accent;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=M.bg;c.fillRect(0,0,w,h);
+ const c=cv.getContext('2d'),M=o.rot&&thDay?MPAL.d:MPAL.n,RTE=S.accent;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=M.bg;c.fillRect(0,0,w,h);
  const me=at(S.s);let z=o.zoom,cx=w/2,cy=h*o.cy,mx=me.x,my=me.y,rot=o.rot?S.hd:0;
  if(o.fit){let a=1e9,b=1e9,A=-1e9,B=-1e9;for(const p of RT.P){a=Math.min(a,p[0]);A=Math.max(A,p[0]);b=Math.min(b,p[1]);B=Math.max(B,p[1])}
   const pad=Math.max(900,(A-a+B-b)*0.08);z=Math.min(w/(A-a+pad),(h-110)/(B-b+pad*0.7));mx=(a+A)/2;my=(b+B)/2;cy=h/2-14}
@@ -1014,7 +1013,7 @@ function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];con
 // faixa da rota à frente (como o caminho azul da Tesla), tracejado central e linhas de borda
 const pathTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.55,'rgba(255,255,255,.92)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})();
-const pathMat=new THREE.MeshBasicMaterial({color:ROUTE,map:pathTex,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false});pathMat.color.convertSRGBToLinear();
+const pathMat=new THREE.MeshBasicMaterial({color:S.accent,map:pathTex,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false});pathMat.color.convertSRGBToLinear();
 const lineMat=new THREE.MeshBasicMaterial({color:0x8a8c94,side:THREE.DoubleSide}),dashMat=new THREE.MeshBasicMaterial({color:0x6a6c74,side:THREE.DoubleSide});
 let glowMesh=null,lineMesh=null,dashMesh=null;
 // média móvel ao longo da rota: tira os "bicos" das curvas do traçado do OSM (carro e faixa andam em curva suave)
@@ -1063,7 +1062,7 @@ function pulse3d(t){if(!R3.g.visible)return;const k=0.5+0.5*Math.sin(t*7);R3.fla
 const chevMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,toneMapped:false});let chevMesh=null;
 function startDrive(){stage.classList.toggle('free',!!RT.free);buildRoads3D();rebuildAhead();S.ch=S.hd;renderTripDots()}
 function setCarColor(name){const c=CARS.find(c=>c[0]===name)||CARS[0];bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
-function setAccent(hex){S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex)}
+function setAccent(hex){S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex);pathMat.color.set(hex).convertSRGBToLinear()}
 const roV=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});roV.observe(view);
 let drag=null;
 view.addEventListener('pointerdown',e=>{if(S.mode!=='home')return;drag={x:e.clientX,y:S.yaw};view.setPointerCapture(e.pointerId);view.style.cursor='grabbing'});
@@ -1089,12 +1088,11 @@ function setMode(m){S.mode=m;stage.dataset.mode=m;sheet(null);
  road.visible=m==='drive';show.visible=m==='home';
  scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?T.fog[0]:600;FOG.far=m==='drive'?T.fog[1]:1200;FOG.color.set(m==='drive'?T.bg:0x060607)}
 // tema do GPS 3D: Automático (dia 6h–18h30), Dia ou Noite
-const THN=['Automático','Dia','Noite'];let thMode=store.get('tema3d','Automático'),thDay=null;
-function applyTheme(force){const h=new Date(),hh=h.getHours()+h.getMinutes()/60,day=thMode==='Dia'||(thMode==='Automático'&&hh>=6&&hh<18.5);if(day===thDay&&!force)return;thDay=day;
+// sistema sempre escuro: cinza, branco e vermelho
+const thDay=false;
+function applyTheme(){const day=false;
  T=day?TH.day:TH.night;stage.classList.toggle('day',day);BGD.set(T.bg);gnd.material.color.set(T.bg);bldColors();if(S.mode==='drive'){FOG.near=T.fog[0];FOG.far=T.fog[1];FOG.color.set(T.bg)}S.r3dDirty=true}
-$('#segTh').innerHTML=THN.map(n=>`<button data-v="${n}" class="${n===thMode?'on':''}">${n}</button>`).join('');
-$('#segTh').onclick=e=>{const b=e.target.closest('button');if(!b)return;thMode=b.dataset.v;store.set('tema3d',thMode);$$('#segTh button').forEach(x=>x.classList.toggle('on',x===b));applyTheme(true)};
-applyTheme(true);setInterval(()=>applyTheme(),60000);
+applyTheme();
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 const hm=x=>String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');

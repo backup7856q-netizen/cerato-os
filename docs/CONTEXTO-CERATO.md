@@ -222,6 +222,11 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Correção antiga encontrada:** `precompile()` podia rodar antes da rota existir (ao carregar o modelo do carro), quebrar no meio e deixar o fundo da estrada na tela Início. Agora restaura tudo no `finally`.
 - Modo Básico: ~30 mil triângulos e 18 chamadas de desenho no Dirigir.
 
+## 5i. v0.5.1: sempre escuro, rota vermelha
+
+- Pedido do dono: o sistema fica sempre no tema escuro (cinza, branco e vermelho). Saíram o tema Dia e a opção "Visual do GPS 3D"; `applyTheme()` usa só `TH.night` (o CSS `.day` continua no arquivo, sem uso).
+- A rota volta a usar a cor de destaque (vermelho por padrão), no 3D e no mini-mapa. O resto do visual estilo Tesla da v0.5.0 continua igual.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid
