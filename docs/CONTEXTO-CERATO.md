@@ -259,3 +259,11 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
    físico, tela dividida.
 6. Ícone do app (hoje igual ao da Argo).
 7. ~~Mover para um repositório só do Cerato~~: feito na v0.3.2 (`backup7856q-netizen/cerato-os`). O branch `cerato` antigo do `argo-launcher` pode ser apagado pelo dono.
+
+## 5m. v0.7.1: tela preta na central (K4811, "Android 15")
+
+- Sintoma: APK instalado e definido como tela inicial, tudo preto. Causas encontradas no código: (1) um `??` (precisa Chrome 80) derrubava o script inteiro em WebView antigo, e a camada `#load` (fundo quase preto, z 20) ficava para sempre; (2) `inset:` no CSS (Chrome 87): sem ele `#unit` e `#wrap` ficam com tamanho zero e a tela inteira some. Agora: todo `inset` virou top/right/bottom/left, o script passa no parser ES2017 (acorn) e há polyfill de `flatMap`/`flat`/`padStart`. O `gap` do flex (Chrome 84) só perde espaçamento.
+- Script ES5 no `<head>` mostra qualquer erro numa faixa vermelha (antes de abrir) e manda para o nativo (`CeratoNative.jsError`).
+- Sem WebGL (ou `?safe=1`), `R` vira um stub (Proxy) e o resto funciona; o mini-mapa abre grande. Faixa "Modo seguro · toque para voltar ao normal".
+- Nativo: `createWeb()` recria o WebView; `onRenderProcessGone` recria (2 quedas → modo seguro, 4 → diagnóstico); se a página não chamar `CeratoNative.ready()` em 40 s, ou falhar o mapa (`bootFailed`), aparece a tela nativa de diagnóstico: versão, Android, modelo, versão do WebView, últimos erros, e botões Tentar de novo / Modo seguro / Continuar esperando / Configurações do Android / Trocar tela inicial / Atualizar WebView. Tirado o `LAYER_TYPE_HARDWARE` forçado.
+- Manifest ganhou a categoria HOME + DEFAULT (o Android passa a oferecer a Cerato OS como tela inicial).

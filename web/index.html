@@ -3,6 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Proteção para WebView antigo das centrais: recursos que faltam e erros visíveis (nunca tela preta). ES5 de propósito. */
+(function(){
+ if(!Array.prototype.flatMap)Array.prototype.flatMap=function(f,t){var r=[];for(var i=0;i<this.length;i++){var v=f.call(t,this[i],i,this);if(Array.isArray(v))for(var j=0;j<v.length;j++)r.push(v[j]);else r.push(v)}return r};
+ if(!Array.prototype.flat)Array.prototype.flat=function(){return this.flatMap(function(v){return v})};
+ if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);c=c||' ';while(s.length<n)s=c+s;return s.slice(-Math.max(n,String(this).length))};
+ window.CERATO_SAFE=/[?&]safe=1/.test(location.search);
+ window.__errs=[];
+ function show(m){
+  try{window.__errs.push(m);if(window.CeratoNative&&CeratoNative.jsError)CeratoNative.jsError(String(m).slice(0,600))}catch(e){}
+  if(window.__ready)return;
+  var b=document.getElementById('bootErr');
+  if(!b&&document.body){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#2a0b0d;color:#ffd7d9;font:14px sans-serif;padding:10px 14px;max-height:40%;overflow:auto;white-space:pre-wrap';document.body.appendChild(b)}
+  if(b)b.textContent+=(b.textContent?'\n':'')+'Erro: '+m;
+ }
+ window.ceratoErr=show;
+ window.addEventListener('error',function(e){show((e.message||'erro')+(e.filename?' ('+String(e.filename).split('/').pop()+':'+e.lineno+')':''))});
+ window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('promessa: '+(r&&r.message?r.message:r))});
+})();
+</script>
 <title>Cerato OS — simulador</title>
 <style>
 /* VOICE: painel de carro à noite, calmo e preciso, nada que distraia o motorista.
@@ -25,20 +45,20 @@ button:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radiu
 .page{max-width:1380px;margin:auto;padding:20px max(3vw,12px) 32px}
 h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:600;text-wrap:balance}
 .sub{color:var(--mut);margin:0 0 14px;max-width:75ch}
-#unit{position:fixed;inset:0;background:#000}
-#wrap{position:absolute;inset:0;overflow:hidden}
+#unit{position:fixed;top:0;right:0;bottom:0;left:0;background:#000}
+#wrap{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;user-select:none;-webkit-user-select:none;
  background:radial-gradient(120% 90% at 20% 30%,#17181d 0%,#0a0a0c 55%,#060607 100%)}
 .sv{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fill{fill:currentColor;stroke:none}
-.bar{position:absolute;inset:0 0 auto 0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:500 17px "Barlow Semi Condensed";color:#cfd0d6;z-index:5}
+.bar{position:absolute;top:0;right:0;bottom:auto;left:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font:500 17px "Barlow Semi Condensed";color:#cfd0d6;z-index:5}
 .bar .l,.bar .r{display:flex;gap:14px;align-items:center;width:300px}.bar .r{justify-content:flex-end}.bar .sv{width:18px;height:18px}
 #clock{font-weight:600;color:#fff;font-size:19px}
 .gps{display:flex;align-items:center;gap:6px}.gps i{width:7px;height:7px;border-radius:50%;background:#3ccf6e}
 #view{position:absolute;left:0;top:0;width:1280px;height:720px;z-index:1;touch-action:none}
 #view canvas{display:block;width:100%!important;height:100%!important}
 #stage[data-mode=home] #view{left:0;top:44px;width:1280px;height:604px;cursor:grab}
-.dock{position:absolute;inset:auto 0 0 0;height:72px;display:flex;align-items:center;gap:6px;padding:0 18px;z-index:6;background:linear-gradient(#0b0b0e00,#0b0b0ee6 35%)}
+.dock{position:absolute;top:auto;right:0;bottom:0;left:0;height:72px;display:flex;align-items:center;gap:6px;padding:0 18px;z-index:6;background:linear-gradient(#0b0b0e00,#0b0b0ee6 35%)}
 .dock .ic{width:64px;height:56px;border-radius:14px;display:grid;place-items:center;color:#9a9ca5;position:relative}
 .dock .ic .sv{width:26px;height:26px}
 .dock .ic.on{color:#fff;background:#ffffff0d}.dock .ic.on::after{content:"";position:absolute;bottom:4px;width:18px;height:3px;border-radius:3px;background:var(--ac)}
@@ -46,7 +66,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .vol{display:flex;align-items:center;gap:6px;color:#cfd0d6;font:600 18px "Barlow Semi Condensed"}
 .vol button{width:48px;height:48px;border-radius:12px;display:grid;place-items:center}.vol button:active{background:#ffffff14}
 #volv{width:28px;text-align:center}
-.drv,.hm{position:absolute;inset:0;z-index:3;pointer-events:none;transition:opacity .2s}
+.drv,.hm{position:absolute;top:0;right:0;bottom:0;left:0;z-index:3;pointer-events:none;transition:opacity .2s}
 .drv>*,.hm>*{pointer-events:auto}
 #stage[data-mode=home] .drv,#stage[data-mode=drive] .hm{opacity:0;visibility:hidden}
 #spdBox{position:absolute;left:28px;top:56px;display:flex;align-items:flex-end;gap:16px}
@@ -104,7 +124,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #etaT{font:600 28px/1 "Barlow Semi Condensed";display:block}#eta span{color:#cfd0d6;font-size:15px;display:block}#eta small{color:var(--mut);font-size:14px}
 .player{display:flex;align-items:center;gap:14px}
 .art{border-radius:12px;flex:none;position:relative;overflow:hidden}
-.art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,#ffffff30,transparent 45%)}
+.art::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 70% 30%,#ffffff30,transparent 45%)}
 .pt{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pa{color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prog{height:4px;border-radius:4px;background:#ffffff1a;margin-top:-2px;overflow:hidden;border:10px solid transparent;border-left:0;border-right:0;background-clip:padding-box;box-sizing:content-box;cursor:pointer}.prog i{display:block;height:100%;background:var(--ac);width:0}
@@ -114,7 +134,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #mini .art{width:64px;height:64px}
 #pip{position:absolute;right:24px;bottom:88px;width:420px;height:280px;overflow:hidden;padding:0;transition:width .3s,height .3s}
 #pip.big{width:620px;height:430px}
-#pip .ph{position:absolute;inset:0 0 auto 0;height:44px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;z-index:2;background:linear-gradient(#0d0e12f0,#0d0e1200);cursor:move;touch-action:none;font-weight:600;font-size:15px}
+#pip .ph{position:absolute;top:0;right:0;bottom:auto;left:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;z-index:2;background:linear-gradient(#0d0e12f0,#0d0e1200);cursor:move;touch-action:none;font-weight:600;font-size:15px}
 #pip .ph .sp{flex:1}#pip .ph button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center}#pip .ph .sv{width:20px;height:20px}
 .dotl{width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac);flex:none}
 #pipC,#homeMap{display:block;width:100%;height:100%}
@@ -192,7 +212,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .ctrls input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}
 .pbtn{padding:10px 16px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff14;min-height:44px}
 .note{color:#6d6f78;font-size:13px;margin:6px 0 0}
-#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:20;background:#060607}
+#load{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--mut);z-index:20;background:#060607}
 /* ACESSO À MÚSICA + TECLADO NUMÉRICO */
 input,select,textarea{-webkit-user-select:text;user-select:text}
 .acc{display:none;align-items:center;gap:8px;margin:6px 0 4px;padding:8px 12px;border-radius:10px;background:#ffb0201a;color:#ffb020;font-size:14px;font-weight:600;text-align:left}
@@ -200,7 +220,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .steps{display:grid;gap:12px;max-width:820px}.step{display:flex;gap:16px;align-items:center;padding:16px 18px}.step>i{width:36px;height:36px;border-radius:50%;background:#ffffff12;display:grid;place-items:center;font:600 18px "Barlow Semi Condensed";font-style:normal;flex:none}
 .step div{flex:1}.step b{display:block;font-size:17px}.step span{color:var(--mut);font-size:14px}.step.ok>i{background:#3ccf6e;color:#06210f}
 #mst{margin-top:14px;font-size:15px;color:var(--mut)}#mst b{color:var(--ink)}
-#kp{position:absolute;inset:0;z-index:12;background:#000000b3;display:grid;place-items:center}#kp[hidden]{display:none}
+#kp{position:absolute;top:0;right:0;bottom:0;left:0;z-index:12;background:#000000b3;display:grid;place-items:center}#kp[hidden]{display:none}
 .kpBox{width:420px;padding:18px 20px}.kpBox p{margin:0;color:var(--mut);font-size:14px}
 #kpV{font:300 52px/1.2 "Barlow Semi Condensed";text-align:right;padding:6px 4px 10px;border-bottom:1px solid #ffffff14;margin-bottom:12px;min-height:72px;white-space:nowrap;overflow:hidden}
 .kpG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpG button{height:60px;border-radius:12px;background:#ffffff0d;font:500 28px "Barlow Semi Condensed"}.kpG button:active{background:#ffffff22}
@@ -286,7 +306,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 #whereBtn .sv{width:22px;height:22px;color:var(--ac);flex:none}#whereBtn div{flex:1;min-width:0}
 #whereBtn b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#whereBtn small{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pip.big~#whereBtn{bottom:478px}#stage.nopip #whereBtn{bottom:148px}#stage.arrived #whereBtn{display:none}
-#where{position:absolute;inset:44px 0 72px 0;z-index:9;background:#000000a6;display:grid;place-items:center}#where[hidden]{display:none}
+#where{position:absolute;top:44px;right:0;bottom:72px;left:0;z-index:9;background:#000000a6;display:grid;place-items:center}#where[hidden]{display:none}
 .wp{width:1220px;height:584px;display:flex;overflow:hidden;padding:0;background:#0b0c0f}
 .wl{width:500px;flex:none;display:flex;flex-direction:column;padding:18px 20px;gap:12px;min-height:0}
 .wh{display:flex;align-items:center;justify-content:space-between}.wh h2{margin:0;font-size:24px;font-weight:600}
@@ -314,7 +334,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .fav .sv{width:22px;height:22px;color:var(--ac);flex:none}.fav div{min-width:0}.fav b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fav span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fav.empty{opacity:.65}.fav.edit{background:#ffffff14}
 .fav .del{position:absolute;top:-6px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;display:none;place-items:center;font-size:14px;font-weight:700}.fav.edit .del{display:grid}
-#favDlg{position:absolute;inset:0;z-index:11;background:#000000b3;display:grid;place-items:center}#favDlg[hidden]{display:none}
+#favDlg{position:absolute;top:0;right:0;bottom:0;left:0;z-index:11;background:#000000b3;display:grid;place-items:center}#favDlg[hidden]{display:none}
 .fdBox{width:460px;padding:22px;display:flex;flex-direction:column;gap:12px}.fdBox h3{margin:0;font-size:22px}.fdBox p{margin:-6px 0 0;color:var(--mut);font-size:14px}
 .fdBox .seg{display:flex;gap:8px}.fdBox .seg button{flex:1;padding:12px;border-radius:12px;font-weight:600}.fdBox .seg button.on{background:var(--ac);color:#fff}
 .fdBox small{color:#ffb020;font-size:13px;min-height:18px}
@@ -583,7 +603,7 @@ function dueCheck(){const k='dueAviso',t=dayKey();if(store.get(k,'')===t)return;
  if(msg){store.set(k,t);toast(msg)}}
 setTimeout(dueCheck,9000);
 // Qualidade: basico (central fraca, padrão no Android), leve, alta.
-const Q=(()=>{const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return(window.CeratoNative||/Android/i.test(navigator.userAgent))?'basico':'alta'})(),LITE=Q!=='alta',BASIC=Q==='basico';
+const Q=(()=>{if(window.CERATO_SAFE)return'basico';const q=store.get('quality',null);if(q==='basico'||q==='leve'||q==='alta')return q;return(window.CeratoNative||/Android/i.test(navigator.userAgent))?'basico':'alta'})(),LITE=Q!=='alta',BASIC=Q==='basico';
 const ACC=[['Vermelho','#e3262f'],['Rubi','#b0123c'],['Laranja','#ff6a1a'],['Gelo','#d9e2ea']];
 const CARS=[['Branco','#d9dbde'],['Preto','#0b0b0d'],['Vermelho','#8f0c14'],['Cinza','#4a4d53'],['Prata','#a3a7ad']];
 const S={mode:'home',speed:0,auto:true,manual:50,pip:true,big:false,zoom:0.42,playing:true,track:0,pos:38,vol:12,
@@ -898,7 +918,10 @@ const view=$('#view');
 const LAMB=o=>{const c={};for(const k of ['color','emissive','emissiveIntensity','transparent','opacity','side','map'])if(o[k]!==undefined)c[k]=o[k];return new THREE.MeshLambertMaterial(c)};
 const SM=o=>BASIC?LAMB(o):new THREE.MeshStandardMaterial(o);
 const PM=o=>{if(BASIC)return LAMB(o);if(!LITE)return new THREE.MeshPhysicalMaterial(o);const c=Object.assign({},o);delete c.clearcoat;delete c.clearcoatRoughness;return SM(c)};
-const R=new THREE.WebGLRenderer({antialias:!BASIC,alpha:true,powerPreference:'high-performance'});
+const R=(()=>{if(!window.CERATO_SAFE)try{return new THREE.WebGLRenderer({antialias:!BASIC,alpha:true,powerPreference:'high-performance'})}catch(e){window.ceratoErr&&ceratoErr('3D indisponível: '+e.message)}
+ // sem WebGL (ou modo seguro): o resto da central funciona, só o desenho 3D fica parado
+ window.NO3D=true;const cvs=document.createElement('canvas'),nop=function(){return stub};
+ const stub=new Proxy(nop,{get(t,k){if(k==='domElement')return cvs;if(k===Symbol.toPrimitive)return()=>0;if(k==='then')return undefined;return stub},set(){return true},apply(){return stub},construct(){return stub}});return stub})();
 const setPR=()=>R.setPixelRatio(LITE?Math.min(1,(devicePixelRatio||1)*SC):Math.min(devicePixelRatio,2));setPR();new ResizeObserver(()=>{setPR();const w=view.clientWidth,h=view.clientHeight;if(w&&h)R.setSize(w,h,false)}).observe(wrap);R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
 view.appendChild(R.domElement);
 const scene=new THREE.Scene();
@@ -1434,7 +1457,7 @@ function kpField(el){const lab=(el.closest('label')||{}).childNodes,title=lab&&l
  if(el.type==='date'){kpOpen(title,isoTxt(el.value||dayKey()),'date',v=>{if(!v){el.value='';}else{if(v.length!==8)return toast('Data incompleta: dia, mês e ano');const d=+v.slice(0,2),m=+v.slice(2,4),y=+v.slice(4);
    const t=new Date(y,m-1,d);if(t.getDate()!==d||t.getMonth()!==m-1||y<1990||y>2100)return toast('Data inválida');el.value=y+'-'+v.slice(2,4)+'-'+v.slice(0,2)}
    el.dispatchEvent(new Event('change',{bubbles:true}))});return}
- const dec=el.inputMode==='decimal',cur=dec?el.value:String(kmNum(el.value)??'');
+ const dec=el.inputMode==='decimal',cur=dec?el.value:String(kmNum(el.value)==null?'':kmNum(el.value));
  kpOpen(title,cur,dec,v=>{el.value=dec?v:(v?(+v).toLocaleString('pt-BR'):'');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.id==='mOdo')ACT.odoSave()})}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(KPSEL);if(!el||!$('#kp').hidden)return;e.preventDefault();el.blur();KP.t=performance.now();kpField(el)},true);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest(KPSEL);if(!el)return;e.preventDefault();el.blur();if(performance.now()-(KP.t||0)>700&&$('#kp').hidden){KP.t=performance.now();kpField(el)}},true);
@@ -1530,8 +1553,14 @@ loadMapPack().then(()=>new Promise((ok,no)=>{
  if(!p)try{const g=JSON.parse(NB.gpsStatus());if(g.lat!=null){const[x,y]=geo(g.lat,g.lon);p={x,y,h:null}}}catch(e){}
  if(!p&&lp)p=lp;if(p&&p.h==null&&lp&&Math.hypot(p.x-lp.x,p.y-lp.y)<60)p.h=lp.h;if(!p)p={x:a[2],y:a[3],h:null};
  const tryF=mx=>freeAt(p.x,p.y,p.h,mx,r=>r?ok([r,null]):mx<3000?tryF(mx*4):demo());tryF(150)})).then(([r,d])=>{
- RT=r;S.dest=d;if(r.free){S.s=r.s0;S.hd=frameAt(S.s).h}else S.hd=at(0).h;startDrive();renderDests();renderMapCard();precompile();$('#load').remove();requestAnimationFrame(frame);
-}).catch(e=>{$('#load').textContent='Não consegui carregar o mapa ('+e.message+').'});
+ RT=r;S.dest=d;if(r.free){S.s=r.s0;S.hd=frameAt(S.s).h}else S.hd=at(0).h;startDrive();renderDests();renderMapCard();try{precompile()}catch(e){ceratoErr&&ceratoErr('precompile: '+e.message)}bootDone();requestAnimationFrame(frame);
+}).catch(e=>{bootFail('Não consegui carregar o mapa ('+e.message+').')});
+function bootDone(){const l=$('#load');if(l)l.remove();window.__ready=true;const b=$('#bootErr');if(b)b.remove();try{NB&&NB.ready&&NB.ready()}catch(e){}
+ if(window.CERATO_SAFE||window.NO3D){const c=document.createElement('button');c.className='btn';c.style.cssText='position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:8;padding:6px 14px;font-size:14px;background:#2a0b0d;color:#ffd7d9;border-radius:10px';
+  c.textContent=window.CERATO_SAFE?'Modo seguro: 3D desligado · toque para voltar ao normal':'3D indisponível nesta central';stage.appendChild(c);
+  c.onclick=()=>{if(window.CERATO_SAFE&&NB&&NB.safeOff)NB.safeOff();else c.remove()};if(!S.big)ACT.pipBig()}}
+function bootFail(m){const l=$('#load');if(l)l.innerHTML='<div style="text-align:center;max-width:640px;line-height:1.5">'+m+'<br><br><button class="btn" onclick="location.reload()">Tentar de novo</button> '+(NB&&NB.safeMode?'<button class="btn" onclick="CeratoNative.safeMode()">Modo seguro</button>':'')+'</div>';try{NB&&NB.bootFailed&&NB.bootFailed(m)}catch(e){}}
+setTimeout(()=>{if(!window.__ready&&$('#load'))$('#load').textContent='Carregando mapa e 3D… (está demorando mais que o normal)'},15000);
 }
 </script>
 </body>

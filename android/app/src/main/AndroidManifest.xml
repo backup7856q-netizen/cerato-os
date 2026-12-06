@@ -34,11 +34,15 @@
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|smallestScreenSize|density"
             android:windowSoftInputMode="adjustNothing">
-            <!-- Modo de teste: abre como aplicativo normal (ícone na gaveta).
-                 Para virar tela inicial, adicione a categoria HOME + DEFAULT (ver docs/instalar.md). -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Tela inicial da central (o Android pergunta qual usar; escolha Cerato OS "Sempre"). -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 

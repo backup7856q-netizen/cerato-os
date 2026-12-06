@@ -1,1 +1,1 @@
-{"version": "0.7.0", "apk": "dist/cerato-os.apk", "notes": "Lugares salvos por latitude e longitude: segure a tela do GPS para salvar Casa, Trabalho ou outro ponto; eles aparecem no Para onde, nos mapas e no 3D", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.7.1", "apk": "dist/cerato-os.apk", "notes": "Correção da tela preta em centrais com WebView antigo, tela de diagnóstico e modo seguro sem 3D", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

@@ -16,6 +16,14 @@ class Bridge(private val act: MainActivity) {
 
     @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
 
+    // ---------- Partida da tela (diagnóstico) ----------
+    @JavascriptInterface fun ready() = act.onPageReady()
+    @JavascriptInterface fun jsError(m: String) = act.logErr(m)
+    @JavascriptInterface fun bootFailed(m: String) = act.onBootFailed(m)
+    @JavascriptInterface fun safeMode() = act.reloadSafe(true)
+    @JavascriptInterface fun safeOff() = act.reloadSafe(false)
+    @JavascriptInterface fun isSafe(): Boolean = act.safe
+
     // ---------- Tela inicial ----------
     @JavascriptInterface fun isDefaultHome(): Boolean = act.isDefaultHome()
     @JavascriptInterface fun setDefaultHome() { act.runOnUiThread { act.requestHome() } }
