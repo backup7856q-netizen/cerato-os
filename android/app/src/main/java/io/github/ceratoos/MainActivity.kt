@@ -64,6 +64,13 @@ class MainActivity : ComponentActivity() {
     private lateinit var audio: AudioManager
     private val main = Handler(Looper.getMainLooper())
     private var pageReady = false
+    // vigia: a página manda um "estou viva" a cada 2 s com o nº de quadros desenhados
+    @Volatile private var beatT = 0L
+    @Volatile private var beatRf = -1
+    @Volatile private var rfT = 0L
+    private var resumed = false
+    private var backWait = 0
+    private var backDone = 0
     private var locStarted = false
 
     /** Pacote de mapa do RS (files/mapa/). */
@@ -143,8 +150,12 @@ class MainActivity : ComponentActivity() {
             override fun handleOnBackPressed() {
                 if (diag != null) { hideDiag(); return }
                 val w = webOrNull ?: return
+                // se a página não responder ao Voltar em 4 s, está travada: recria a tela
+                val myWeb = w; val ask = ++backWait
+                main.postDelayed({ if (backDone < ask && webOrNull === myWeb && ready) recover("Voltar sem resposta") }, 4000)
                 // Fecha painéis / volta ao Início; se já estiver no Início, sai do app.
                 w.evaluateJavascript("window.ceratoBack?ceratoBack():false") { r ->
+                    backDone = maxOf(backDone, ask)
                     // sendo a tela inicial, não há para onde voltar: fica no Início
                     if (r != "true" && !isDefaultHome()) moveTaskToBack(true)
                 }
@@ -163,7 +174,14 @@ class MainActivity : ComponentActivity() {
     /** Cria o WebView e carrega a central. Se o Android não tiver WebView, mostra a tela de diagnóstico. */
     @SuppressLint("SetJavaScriptEnabled")
     private fun createWeb() {
-        pageReady = false; ready = false
+        pageReady = false; ready = false; beatT = 0L; backDone = backWait
+        if (splash == null && webOrNull != null) {
+            splash = TextView(this).apply {
+                text = "Cerato OS\nreabrindo a tela…"; textSize = 22f; setTextColor(0xFF9A9CA5.toInt()); gravity = Gravity.CENTER
+                setBackgroundColor(0xFF000000.toInt())
+            }
+            root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
         webOrNull?.let { root.removeView(it); try { it.destroy() } catch (_: Exception) {} }
         webOrNull = null
         val w = try { WebView(this) } catch (e: Throwable) {
@@ -232,6 +250,39 @@ class MainActivity : ComponentActivity() {
         // se a página não avisar que abriu em 40 s, mostra o diagnóstico (com opção de continuar esperando)
         val myWeb = w
         main.postDelayed({ if (!ready && webOrNull === myWeb && diag == null) showDiag("A tela da central não terminou de abrir.") }, 40_000)
+    }
+
+    /** Chamado pela página a cada 2 s (Bridge.alive). */
+    fun onBeat(rf: Int) {
+        val now = android.os.SystemClock.uptimeMillis()
+        beatT = now
+        if (rf != beatRf) { beatRf = rf; rfT = now }
+    }
+
+    /** Vigia: se a página parar de responder (JS travado) ou de desenhar (GPU travada), recria a tela sozinho
+     *  em vez de ficar preto e preso. Só confere com o app na frente e a página já aberta. */
+    private val watchdog = object : Runnable {
+        override fun run() {
+            main.postDelayed(this, 3000)
+            if (!resumed || !ready || diag != null || webOrNull == null || beatT == 0L) return
+            val now = android.os.SystemClock.uptimeMillis()
+            val why = when {
+                now - beatT > 12_000 -> "a tela parou de responder"
+                now - rfT > 12_000 -> "a tela parou de desenhar (GPU)"
+                else -> null
+            } ?: return
+            recover(why)
+        }
+    }
+
+    fun recover(why: String) = main.post {
+        if (webOrNull == null || diag != null) return@post
+        crashes++
+        logErr("vigia: $why, vez $crashes")
+        logEv("tela recarregada sozinha: $why")
+        beatT = 0L; backDone = backWait
+        if (crashes >= 4) { webOrNull?.let { root.removeView(it); try { it.destroy() } catch (_: Exception) {} }; webOrNull = null; showDiag("A tela da central travou várias vezes seguidas.") }
+        else createWeb()
     }
 
     /** Registro permanente (últimos 30) do que fez o app fechar ou recarregar; aparece em Ajustes → Avançado. */
@@ -409,10 +460,13 @@ class MainActivity : ComponentActivity() {
         startLocation()
         webOrNull?.onResume()
         webOrNull?.resumeTimers()
+        resumed = true; beatT = 0L  // dá tempo para a página voltar a mandar sinal
+        main.removeCallbacks(watchdog); main.postDelayed(watchdog, 3000)
     }
 
     override fun onPause() {
         super.onPause()
+        resumed = false; main.removeCallbacks(watchdog)
         // Em segundo plano a tela 3D para de desenhar (economiza a central).
         webOrNull?.onPause()
         webOrNull?.pauseTimers()
@@ -423,7 +477,12 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         // botão da casinha da central: volta para o Início da Cerato OS
         if (intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN) {
-            if (diag == null) webOrNull?.evaluateJavascript("window.ceratoHome&&ceratoHome()", null)
+            if (diag == null) {
+                val myWeb = webOrNull ?: return
+                var ok = false
+                myWeb.evaluateJavascript("window.ceratoHome&&ceratoHome();1") { ok = true }
+                main.postDelayed({ if (!ok && webOrNull === myWeb && ready) recover("Início sem resposta") }, 4000)
+            }
         }
 
     }

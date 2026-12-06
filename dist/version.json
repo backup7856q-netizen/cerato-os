@@ -1,1 +1,1 @@
-{"version": "1.1.5", "apk": "dist/cerato-os.apk", "notes": "Spotify não pausa mais (bipe pelo sistema), carro espera no cruzamento até o GPS mostrar o lado, registro de por que o app fechou, menos memória", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.1.6", "apk": "dist/cerato-os.apk", "notes": "Tela não fica mais presa no preto: o app percebe quando a tela trava e reabre sozinho, e retoma a rota; mais leve", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

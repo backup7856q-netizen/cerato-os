@@ -1044,7 +1044,7 @@ function plateTex(txt){const c=document.createElement('canvas');c.width=800;c.he
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 const gl=THREE.GLTFLoader&&new THREE.GLTFLoader();
 if(gl&&THREE.DRACOLoader&&!BASIC){const dl=new THREE.DRACOLoader();dl.setDecoderPath('draco/');dl.setDecoderConfig({type:window.CeratoNative?'wasm':'js'});gl.setDRACOLoader(dl)}
-let CARJ=null;const loadGLB=(ok)=>fetch('cerato-model.json').then(r=>r.json()).then(j=>{CARJ=j;const b=atob(j.data),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
+let CARJ=null;const loadGLB=(ok)=>fetch('cerato-model.json').then(r=>r.json()).then(j=>{CARJ=j;const b=atob(j.data);j.data=null,u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);gl.parse(u.buffer,'',ok,()=>{})}).catch(()=>{});
 if(gl)loadGLB(g=>{
  const m=g.scene;m.traverse(o=>{if(!o.isMesh)return;const n=o.material&&o.material.name;
   const nr=o.geometry.getAttribute('normal');if(!nr||n==='Carro_Pneu')o.geometry.computeVertexNormals();if(MATMAP[n])o.material=MATMAP[n];else if(o.material){if(BASIC)o.material=new THREE.MeshLambertMaterial({color:o.material.color});else o.material.envMapIntensity=0.8}});
@@ -1661,7 +1661,7 @@ function tripEnd(){if(!TRIP)return;const T_=TRIP;TRIP=null;const min=Math.max(1,
  const wk=H.filter(x=>Date.now()-x.t<7*864e5),wkm=wk.reduce((a,x)=>a+x.km,0),wmin=wk.reduce((a,x)=>a+x.min,0);
  $('#arrSum').innerHTML=[[fmtD(T_.km*1000),'distância'],[fmtMin(min*60),'tempo'],[avg?Math.round(avg)+' km/h':'—','média'],[T_.rad,T_.rad===1?'radar':'radares']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#arrWk').textContent='Últimos 7 dias: '+wkm.toFixed(1).replace('.',',')+' km em '+wk.length+(wk.length===1?' viagem':' viagens')+' · '+fmtMin(wmin*60)+' ao volante'}
-window.ceratoDebug={X:{get ALR(){return ALR},here_:()=>here_(),makeRoute:(a,b,c,d)=>makeRoute(a,b,c,d),startRoute:(r,t)=>startRoute(r,t)},S,R3,get cam(){return cam},get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.ceratoDebug={V3:{get T(){return T},bldColors:()=>bldColors(),gnd,FOG,lineMat,dashMat,pathMat,bMat,scene},X:{get ALR(){return ALR},here_:()=>here_(),makeRoute:(a,b,c,d)=>makeRoute(a,b,c,d),startRoute:(r,t)=>startRoute(r,t)},S,R3,get cam(){return cam},get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
@@ -1676,6 +1676,22 @@ function precompile(){if(!RT)return;const a=road.visible,b=show.visible,bg=scene
 // câmbio automático: no lugar da marcha sugerida, mostra o rumo da bússola (GPS)
 const RUMO=['N','NE','L','SE','S','SO','O','NO'];
 let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
+// escreve no DOM só quando o texto muda (a cada 0,1 s eram ~25 escritas que refaziam o layout da tela)
+const TXE=new Map(),TXV=new Map();function tx(id,v,h){let e=TXE.get(id);if(!e){e=$(id);if(!e)return;TXE.set(id,e)}v=String(v);if(TXV.get(id)===v)return;TXV.set(id,v);if(h)e.innerHTML=v;else e.textContent=v};
+// vigia do app: "estou viva" a cada 2 s com o nº de quadros; se a página ou a GPU travarem, o app recria a tela
+let navK='';
+if(NB&&NB.alive)setInterval(()=>{try{NB.alive(rf|0)}catch(e){}
+ // rota em andamento fica guardada: se a tela for reaberta (vigia/memória), a rota é retomada
+ try{const on=RT&&!RT.free&&!S.arrived&&RT.dest,k=on?RT.dest[0]+'|'+Math.round(RT.total):'';if(k!==navK||(on&&rf%600<120)){navK=k;store.set('nav',on?{d:RT.dest,t:Date.now()}:null)}}catch(e){}},2000);
+// retoma a rota depois de a tela ser reaberta (até 20 min), quando o GPS tiver posição
+function navResume(){const n=store.get('nav',null);if(!n||!n.d||Date.now()-n.t>20*60000||!NB)return;let tries=0;
+ const go=()=>{if(RT&&!RT.free)return;if(!(G.fix&&performance.now()-G.t<5000)){if(++tries<30)setTimeout(go,1000);return}
+  makeRoute([G.x,G.y],n.d,r=>{if(r&&r.total>=50&&(!RT||RT.free)){startRoute(r,n.d);toast('Rota retomada: '+n.d[0])}})};setTimeout(go,1500)}
+// GPU perdeu o 3D (falta de memória de vídeo): espera voltar 3 s; se não voltar, o app reabre a tela
+if(!window.NO3D){const cv=R.domElement;let lostT=0;
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();clearTimeout(lostT);try{NB&&NB.ev&&NB.ev('3D perdeu a GPU (memória de vídeo)')}catch(_){}
+  lostT=setTimeout(()=>{if(NB&&NB.reloadPage)NB.reloadPage('3D não voltou depois de perder a GPU');else location.reload()},3000)},false);
+ cv.addEventListener('webglcontextrestored',()=>{clearTimeout(lostT);S.r3dDirty=true},false)}
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  const me=at(S.s),k=stepAt(me.i),nxt=RT.steps[k+1],toTurn=(nxt?RT.cum[nxt.i]:RT.total)-S.s,lim=RT.lims[me.i];
  const RL=real(),K=RL?1:SIMK;let target=S.auto?lim+6*Math.sin(S.tt*0.21)-3:S.manual;
@@ -1705,25 +1721,25 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
   updRadar(lim);updAlert(lim,me,nxt,toTurn);
-  const v=Math.round(S.speed);$('#spd').textContent=v;$('#limv').textContent=lim;$('#spdBox').classList.toggle('over',v>lim+3);
-  {const deg=((S.hd*180/Math.PI)%360+360)%360;$('#gearv').textContent=RUMO[Math.round(deg/45)%8];$('#gearT').textContent='Rumo '+Math.round(deg)+'°'}
-  const td=nxt?nxt.turn:'end';$('#navP').setAttribute('d',ICON[td]);$('#navD').textContent=fmtD(toTurn);
-  $('#navS').textContent=nxt?TURNTXT[td]+nxt.nm:RT.dest?'Chegada: '+RT.dest[0]:'';
+  const v=Math.round(S.speed);tx('#spd',v);tx('#limv',lim);$('#spdBox').classList.toggle('over',v>lim+3);
+  {const deg=((S.hd*180/Math.PI)%360+360)%360;tx('#gearv',RUMO[Math.round(deg/45)%8]);tx('#gearT','Rumo '+Math.round(deg)+'°')}
+  const td=nxt?nxt.turn:'end';$('#navP').setAttribute('d',ICON[td]);tx('#navD',fmtD(toTurn));
+  tx('#navS',nxt?TURNTXT[td]+nxt.nm:RT.dest?'Chegada: '+RT.dest[0]:'');
   const real=!nxt||td!=='straight',near=real&&toTurn<400&&!S.arrived;const nav=$('#nav');
   nav.classList.toggle('far',!near);nav.classList.toggle('near',near);nav.classList.toggle('now',near&&toTurn<120);
   renderLanes(nxt,near);$('#navBar i').style.width=near?Math.round((1-toTurn/400)*100)+'%':'0';
-  $('#navN').textContent='Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h';
-  $('#pipSt').textContent=RT.seg[me.i].nm;
+  tx('#navN','Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h');
+  tx('#pipSt',RT.seg[me.i].nm);
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(RT.eta?RT.eta*rem/RT.total/60:rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
-  if(!RT.free){$('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0]}
-  $('#stName').textContent=RT.seg[me.i].nm;
-  if(RT.free||S.arrived){$('#wbT').textContent='Para onde?';$('#wbS').textContent='Buscar endereço ou cidade'}else{$('#wbT').textContent=RT.dest[0];$('#wbS').textContent=fmtMin(RT.eta?RT.eta*Math.max(0,RT.total-S.s)/RT.total:0)+' · '+fmtD(Math.max(0,RT.total-S.s))+' · trocar ou recalcular'}
-  if(!S.native)$('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';
-  $('#today').innerHTML=DIA.km.toFixed(1).replace('.',',')+'<small>km</small>';
-  $('#spdH').innerHTML=Math.round(S.speed)+'<small>km/h</small>';
+  if(!RT.free){tx('#etaT',hm(dd));tx('#etaR',S.arrived?'Chegou':mins+' min · '+fmtD(rem));tx('#etaDest','Destino: '+RT.dest[0])}
+  tx('#stName',RT.seg[me.i].nm);
+  if(RT.free||S.arrived){tx('#wbT','Para onde?');tx('#wbS','Buscar endereço ou cidade')}else{tx('#wbT',RT.dest[0]);tx('#wbS',fmtMin(RT.eta?RT.eta*Math.max(0,RT.total-S.s)/RT.total:0)+' · '+fmtD(Math.max(0,RT.total-S.s))+' · trocar ou recalcular')}
+  if(!S.native)tx('#alt',Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m');
+  tx('#today',DIA.km.toFixed(1).replace('.',',')+'<small>km</small>',1);
+  tx('#spdH',Math.round(S.speed)+'<small>km/h</small>',1);
   renderRem();
-  const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;$$('[data-p]').forEach(p=>p.style.width=(du?cu/du*100:0)+'%');$$('[data-c]').forEach(e=>e.textContent=fmtT(cu));
-  $('#clock').textContent=hm(new Date());$('#date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'});
+  const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;{const pw=(du?Math.round(cu/du*1000)/10:0)+'%',pc=fmtT(cu);if(pw!==TXV.get('@p')){TXV.set('@p',pw);$$('[data-p]').forEach(p=>p.style.width=pw)}if(pc!==TXV.get('@c')){TXV.set('@c',pc);$$('[data-c]').forEach(e=>e.textContent=pc)}}
+  tx('#clock',hm(new Date()));tx('#date',new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'}));
  }
  rf++;if(S.park){requestAnimationFrame(frame);return}const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
  requestAnimationFrame(frame)}
@@ -1745,7 +1761,7 @@ function flexGapFix(){const t=document.createElement('div');t.style.cssText='dis
  const fix=()=>{for(const el of document.querySelectorAll('#stage *')){const cs=getComputedStyle(el);if(cs.display!=='flex'&&cs.display!=='inline-flex')continue;const g=cs.columnGap,rg=cs.rowGap;const col=cs.flexDirection.startsWith('column');const v=parseFloat(col?(rg&&rg!=='normal'?rg:g):(g&&g!=='normal'?g:rg));if(!(v>0))continue;
   let first=true;for(const c of el.children){if(getComputedStyle(c).position==='absolute'||c.hidden)continue;if(first){first=false;continue}if(c.dataset.gf)continue;const cc=getComputedStyle(c);if(col){if(parseFloat(cc.marginTop)===0)c.style.marginTop=v+'px'}else if(parseFloat(cc.marginLeft)===0&&cc.marginLeft!=='auto')c.style.marginLeft=v+'px';c.dataset.gf=1}}};
  fix();let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(fix,250)}).observe(document.getElementById('stage'),{childList:true,subtree:true})}
-function bootDone(){const l=$('#load');if(l){l.classList.add('out');setTimeout(()=>l.remove(),600)}S.ign=0;if(S.tripLater)tripStart();setTimeout(()=>{try{suggest(true)}catch(e){}},1500);try{if(NB&&NB.isDefaultHome&&!NB.isDefaultHome()&&!store.get('askedHome',false)){store.set('askedHome',true);setTimeout(()=>{toast('Escolha Cerato OS como tela inicial e toque em Sempre');NB.setDefaultHome()},4000)}}catch(e){}renderRem();{const st=oilSt();if(st&&st.c&&store.get('oilWarn','')!==dayKey()){store.set('oilWarn',dayKey());setTimeout(()=>toast(st.rem>0?'Troca de óleo chegando: faltam '+kmTxt(st.rem)+' km':'Troca de óleo vencida há '+kmTxt(-st.rem)+' km'),2500)}}
+function bootDone(){try{navResume()}catch(e){}const l=$('#load');if(l){l.classList.add('out');setTimeout(()=>l.remove(),600)}S.ign=0;if(S.tripLater)tripStart();setTimeout(()=>{try{suggest(true)}catch(e){}},1500);try{if(NB&&NB.isDefaultHome&&!NB.isDefaultHome()&&!store.get('askedHome',false)){store.set('askedHome',true);setTimeout(()=>{toast('Escolha Cerato OS como tela inicial e toque em Sempre');NB.setDefaultHome()},4000)}}catch(e){}renderRem();{const st=oilSt();if(st&&st.c&&store.get('oilWarn','')!==dayKey()){store.set('oilWarn',dayKey());setTimeout(()=>toast(st.rem>0?'Troca de óleo chegando: faltam '+kmTxt(st.rem)+' km':'Troca de óleo vencida há '+kmTxt(-st.rem)+' km'),2500)}}
  flexGapFix();window.__ready=true;const b=$('#bootErr');if(b)b.remove();try{NB&&NB.ready&&NB.ready()}catch(e){}
  if(window.CERATO_SAFE||window.NO3D){const c=document.createElement('button');c.className='btn';c.style.cssText='position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:8;padding:6px 14px;font-size:14px;background:#2a0b0d;color:#ffd7d9;border-radius:10px';
   c.textContent=window.CERATO_SAFE?'Modo seguro: 3D desligado · toque para voltar ao normal':'3D indisponível nesta central';stage.appendChild(c);

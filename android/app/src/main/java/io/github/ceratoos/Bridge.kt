@@ -25,6 +25,9 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun isSafe(): Boolean = act.safe
     @JavascriptInterface fun diagLog(): String = act.evLog()
     @JavascriptInterface fun diagClear() = act.clearEvLog()
+    @JavascriptInterface fun alive(rf: Int) = act.onBeat(rf)
+    @JavascriptInterface fun ev(m: String) = act.logEv(m.take(200))
+    @JavascriptInterface fun reloadPage(why: String) = act.recover(why.take(120))
 
     // Bipe dos alertas pelo sistema (ToneGenerator): toca por cima da música sem pedir o foco de áudio,
     // então o Spotify NÃO pausa (o som pela página fazia o Android pausar a música).
