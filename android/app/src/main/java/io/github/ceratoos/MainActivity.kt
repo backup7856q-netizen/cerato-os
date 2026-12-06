@@ -54,6 +54,8 @@ class MainActivity : ComponentActivity() {
     private var diag: View? = null
     private var ready = false
     private var crashes = 0
+    private var splash: TextView? = null
+    private var blackChecks = 0
     private val errs = ArrayDeque<String>()
     private val prefs by lazy { getSharedPreferences("cerato", MODE_PRIVATE) }
     var safe: Boolean
@@ -113,8 +115,27 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         immersive()
 
-        root = FrameLayout(this).apply { setBackgroundColor(0xFF000000.toInt()) }
+        // erro fatal do app: guarda o motivo para mostrar na próxima abertura (em vez de só tela preta)
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            try {
+                val sw = java.io.StringWriter(); e.printStackTrace(java.io.PrintWriter(sw))
+                prefs.edit().putString("fatal", sw.toString().take(1500)).putBoolean("safe", true).commit()
+            } catch (_: Throwable) {}
+            prev?.uncaughtException(t, e)
+        }
+        root = TapRoot(this) { showDiag("Diagnóstico aberto pelo atalho (5 toques no canto).") }.apply { setBackgroundColor(0xFF000000.toInt()) }
         setContentView(root)
+        splash = TextView(this).apply {
+            text = "Cerato OS " + BuildConfig.VERSION_NAME + "\niniciando…" + (if (safe) "\n(modo seguro, sem 3D)" else "")
+            textSize = 22f; setTextColor(0xFF9A9CA5.toInt()); gravity = Gravity.CENTER
+            setBackgroundColor(0xFF000000.toInt())
+        }
+        root.addView(splash, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // a última abertura não chegou ao fim: abre no modo seguro desta vez
+        val failedBoots = prefs.getInt("failedBoots", 0)
+        if (failedBoots >= 1 && !safe) { safe = true; logErr("a abertura anterior não terminou: modo seguro ligado") }
+        prefs.edit().putInt("failedBoots", failedBoots + 1).apply()
         Bus.sink = { type, data -> push(type, data) }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -129,6 +150,11 @@ class MainActivity : ComponentActivity() {
         })
         createWeb()
         askLocation()
+        prefs.getString("fatal", null)?.let { f ->
+            prefs.edit().remove("fatal").apply()
+            logErr(f)
+            main.postDelayed({ showDiag("O app fechou com erro na última vez (detalhes abaixo). Foi ligado o modo seguro.") }, 300)
+        }
     }
 
     /** Cria o WebView e carrega a central. Se o Android não tiver WebView, mostra a tela de diagnóstico. */
@@ -206,7 +232,39 @@ class MainActivity : ComponentActivity() {
         android.util.Log.w("CeratoOS", m)
     }
 
-    fun onPageReady() = main.post { ready = true; crashes = 0; hideDiag() }
+    fun onPageReady() = main.post {
+        ready = true; crashes = 0; hideDiag()
+        prefs.edit().putInt("failedBoots", 0).apply()
+        splash?.let { root.removeView(it) }; splash = null
+        main.postDelayed({ checkBlack() }, 2500)
+    }
+
+    /** Confere se a tela realmente aparece: algumas centrais montam a página mas a GPU desenha tudo preto. */
+    private fun checkBlack() {
+        if (Build.VERSION.SDK_INT < 26 || diag != null || webOrNull == null) return
+        val w = window.decorView.width; val hh = window.decorView.height
+        if (w <= 0 || hh <= 0) return
+        val bmp = android.graphics.Bitmap.createBitmap(w / 4, hh / 4, android.graphics.Bitmap.Config.ARGB_8888)
+        try {
+            android.view.PixelCopy.request(window, bmp, { res ->
+                if (res != android.view.PixelCopy.SUCCESS) return@request
+                var lit = 0
+                val px = IntArray(bmp.width * bmp.height); bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+                for (c in px) { val l = ((c shr 16) and 255) + ((c shr 8) and 255) + (c and 255); if (l > 240) lit++ }
+                if (lit * 1000 < px.size) onBlack() else blackChecks = 0
+            }, main)
+        } catch (e: Throwable) { logErr("PixelCopy: " + e.message) }
+    }
+
+    private fun onBlack() {
+        blackChecks++
+        logErr("a página abriu mas a tela ficou preta (tentativa " + blackChecks + ")")
+        when (blackChecks) {
+            1 -> { if (!safe) { safe = true; createWeb() } else { webOrNull?.setLayerType(View.LAYER_TYPE_SOFTWARE, null); main.postDelayed({ checkBlack() }, 2500) } }
+            2 -> { webOrNull?.setLayerType(View.LAYER_TYPE_SOFTWARE, null); main.postDelayed({ checkBlack() }, 2500) }
+            else -> showDiag("A página abriu, mas a central desenha a tela toda preta.")
+        }
+    }
     fun onBootFailed(m: String) = main.post { logErr(m); showDiag(m) }
     fun reloadSafe(on: Boolean) = main.post { safe = on; hideDiag(); createWeb() }
 
@@ -404,5 +462,23 @@ class MainActivity : ComponentActivity() {
         } catch (_: Exception) {
         }
         locStarted = false
+    }
+}
+
+
+/** Raiz da tela: 5 toques rápidos no canto superior esquerdo abrem o diagnóstico (saída de emergência). */
+class TapRoot(ctx: Context, private val onSecret: () -> Unit) : FrameLayout(ctx) {
+    private var n = 0
+    private var t0 = 0L
+    override fun onInterceptTouchEvent(e: android.view.MotionEvent): Boolean {
+        if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            val lim = 140 * resources.displayMetrics.density
+            if (e.x < lim && e.y < lim) {
+                val now = System.currentTimeMillis()
+                if (now - t0 > 3000) { n = 0; t0 = now }
+                if (++n >= 5) { n = 0; post { onSecret() } }
+            }
+        }
+        return false
     }
 }

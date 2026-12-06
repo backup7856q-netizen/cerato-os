@@ -1,1 +1,1 @@
-{"version": "0.7.1", "apk": "dist/cerato-os.apk", "notes": "Correção da tela preta em centrais com WebView antigo, tela de diagnóstico e modo seguro sem 3D", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.7.2", "apk": "dist/cerato-os.apk", "notes": "Mais proteção contra tela preta: modo seguro automático, conferência da tela e diagnóstico com 5 toques no canto", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

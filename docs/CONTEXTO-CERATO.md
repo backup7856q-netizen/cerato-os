@@ -267,3 +267,11 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - Sem WebGL (ou `?safe=1`), `R` vira um stub (Proxy) e o resto funciona; o mini-mapa abre grande. Faixa "Modo seguro · toque para voltar ao normal".
 - Nativo: `createWeb()` recria o WebView; `onRenderProcessGone` recria (2 quedas → modo seguro, 4 → diagnóstico); se a página não chamar `CeratoNative.ready()` em 40 s, ou falhar o mapa (`bootFailed`), aparece a tela nativa de diagnóstico: versão, Android, modelo, versão do WebView, últimos erros, e botões Tentar de novo / Modo seguro / Continuar esperando / Configurações do Android / Trocar tela inicial / Atualizar WebView. Tirado o `LAYER_TYPE_HARDWARE` forçado.
 - Manifest ganhou a categoria HOME + DEFAULT (o Android passa a oferecer a Cerato OS como tela inicial).
+
+## 5n. v0.7.2: ainda preto na central (no celular abre normal)
+
+- Tela nativa "Cerato OS · iniciando…" por cima até a página chamar `ready()`: se ficar só ela, o problema é a página; se ficar preto sem ela, é o app/Android.
+- Erro fatal do app (`UncaughtExceptionHandler`) é salvo e mostrado no diagnóstico na abertura seguinte, já com modo seguro.
+- Se a abertura anterior não chegou ao `ready()` (`failedBoots`), abre direto no modo seguro.
+- Depois do `ready()`, `PixelCopy` confere se a tela tem algo aceso; se tudo preto (GPU da central não compõe o WebView): 1º modo seguro, 2º camada por software, 3º diagnóstico.
+- Saída de emergência: 5 toques rápidos no canto superior esquerdo abrem o diagnóstico.
