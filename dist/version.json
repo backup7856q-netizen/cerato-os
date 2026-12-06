@@ -1,1 +1,1 @@
-{"version": "0.8.0", "apk": "dist/cerato-os.apk", "notes": "Início simplificado com troca de óleo, player corrigido e Cerato OS como tela inicial (botão da casinha)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.8.1", "apk": "dist/cerato-os.apk", "notes": "Cerato novo em 3D, pinos dos lugares salvos e radares no GPS 3D, X para fechar a troca de óleo", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

@@ -348,7 +348,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 #oilCard.warn .ob i{background:#ffb020}#oilCard.warn #oilTxt,#oilCard.warn .oh b{color:#ffb020}
 #oilCard.late .ob i{background:var(--ac)}#oilCard.late #oilTxt,#oilCard.late .oh b{color:#ff5a5f}#oilCard.late{border-color:#e3262f66}
 #oilDlg{position:absolute;top:0;right:0;bottom:0;left:0;z-index:11;background:#000000b3;display:grid;place-items:center}#oilDlg[hidden]{display:none}
-.olBox{width:720px;padding:22px 24px}.olBox h3{margin:0 0 2px;font-size:24px}.olBox .olS{color:var(--mut);font-size:15px;margin:0 0 14px}
+.olBox{width:720px;padding:22px 24px;position:relative}.olX{position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#ffffff10}.olX:active{background:#ffffff22}.olBox h3{margin:0 0 2px;font-size:24px}.olBox .olS{color:var(--mut);font-size:15px;margin:0 0 14px}
 .olBox .olS b{color:var(--ink)}.olBox .olS.warn b{color:#ffb020}.olBox .olS.late b{color:#ff5a5f}
 .olG{display:grid;grid-template-columns:1fr 1fr;grid-gap:10px}
 .olF{display:block;text-align:left;padding:12px 14px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff12;color:var(--ink)}
@@ -455,7 +455,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   </div>
   <div class="wm"><canvas id="whMap"></canvas><span class="osm">© OpenStreetMap</span></div>
  </div></div>
- <div id="oilDlg" hidden><div class="olBox glass"><h3>Troca de óleo</h3><p class="olS" id="olS">—</p>
+ <div id="oilDlg" hidden><div class="olBox glass"><button class="x olX" data-act="oilCancel" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>Troca de óleo</h3><p class="olS" id="olS">—</p>
   <div class="olG">
    <button class="olF" data-ol="dt"><span>Data da troca</span><b id="olDt">—</b></button>
    <button class="olF" data-ol="at"><span>Km da troca</span><b id="olAt">—</b></button>
@@ -606,6 +606,7 @@ function oilEdit(k){
   else if(k==='at'){const iv=OIL.next>OIL.at&&OIL.at?OIL.next-OIL.at:5000;OIL.at=n;if(!OIL.next||OIL.next<=n)OIL.next=n+iv;if(CAR.odo<n){CAR.odo=n;saveKm()}saveOil()}
   else{if(n<=OIL.at)return toast('A próxima troca precisa ser depois do km da troca');OIL.next=n;saveOil()}
   renderRem()})}
+$('#oilDlg').addEventListener('click',e=>{if(e.target.id==='oilDlg')ACT.oilCancel()});
 $('#olIn').addEventListener('change',e=>{const v=e.target.value.trim();if(v){OIL.tipo=v.slice(0,40);saveOil();renderRem()}});
 document.addEventListener('click',e=>{const f=e.target.closest('[data-ol]');if(f){oilEdit(f.dataset.ol);return}
  const t=e.target.closest('[data-oltp]');if(t){if(t.dataset.oltp){OIL.tipo=OIL.tipo===t.dataset.oltp?'':t.dataset.oltp;saveOil();renderRem()}else{const i=$('#olIn');i.hidden=false;i.value=OIL_TYPES.includes(OIL.tipo)?'':OIL.tipo;i.focus()}}});
@@ -1321,13 +1322,39 @@ longPress(view,()=>{if(S.mode==='drive'&&RT){const[x,y]=carXY();favOpen(x,y,'Sal
 longPress($('#pipC'),()=>{if(RT){const[x,y]=carXY();favOpen(x,y,'Salvar onde o carro está')}});
 longPress($('#whMap'),e=>{const cv=$('#whMap'),T=cv._tf;if(!T)return;const r=cv.getBoundingClientRect(),ex=(e.clientX-r.left)/SC-T.cx,ey=(e.clientY-r.top)/SC-T.cy;
  const c=Math.cos(T.rot),sn=Math.sin(T.rot);favOpen(T.mx+(ex*c-ey*sn)/T.z,T.my+(ex*sn+ey*c)/T.z,'Salvar o ponto tocado')});
-// pinos no GPS 3D (até 2 km do carro)
-const PINS=new THREE.Group();road.add(PINS);const pinMat=new THREE.MeshBasicMaterial({color:S.accent,fog:false,toneMapped:false}),poleMat=new THREE.MeshBasicMaterial({color:0xe6e7ea,fog:false});
-function pins3D(){while(PINS.children.length)PINS.remove(PINS.children[0]);
- for(const f of FAVS){const g=new THREE.Group(),pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,3.6,8),poleMat);pole.position.y=1.8;g.add(pole);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.6,16,12),pinMat);head.position.y=4.1;g.add(head);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(1.2,1.6,32),pinMat);ring.rotation.x=-Math.PI/2;ring.position.y=0.07;g.add(ring);g.position.set(f.x,0,f.y);g.userData.f=f;PINS.add(g)}}
+// pinos no GPS 3D: placa flutuante (sempre de frente) com o ícone e o nome, visível até 6 km
+const PINS=new THREE.Group();road.add(PINS);const pinMat=new THREE.MeshBasicMaterial({color:S.accent,fog:false,toneMapped:false,transparent:true,opacity:0.85,depthWrite:false});
+function pinTex(f){const c=document.createElement('canvas');c.width=256;c.height=360;const x=c.getContext('2d');const ac=S.accent;
+ x.font='600 42px Barlow, sans-serif';const name=(f.n||'').slice(0,14),tw=Math.min(252,x.measureText(name).width+28);
+ x.fillStyle='#000000c0';x.beginPath();x.roundRect?x.roundRect(128-tw/2,4,tw,50,14):x.rect(128-tw/2,4,tw,50);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(name,128,30,240);
+ // gota
+ x.save();x.translate(128,170);x.shadowColor='#0008';x.shadowBlur=14;x.fillStyle=ac;x.beginPath();x.arc(0,0,78,Math.PI*0.82,Math.PI*0.18);x.lineTo(0,175);x.closePath();x.fill();x.restore();
+ x.lineWidth=7;x.strokeStyle='#fff';x.beginPath();x.arc(128,170,78,Math.PI*0.82,Math.PI*0.18);x.lineTo(128,345);x.closePath();x.stroke();
+ x.fillStyle='#fff';x.beginPath();x.arc(128,170,54,0,Math.PI*2);x.fill();
+ x.save();x.translate(128-48,170-48);x.scale(4,4);x.strokeStyle=ac;x.lineWidth=2;x.lineJoin='round';x.lineCap='round';x.stroke(FAVP[f.k]||FAVP.pin);x.restore();
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+function pins3D(){while(PINS.children.length){const g=PINS.children[0];g.traverse(o=>{if(o.material&&o.material.map)o.material.map.dispose()});PINS.remove(g)}
+ for(const f of FAVS){const g=new THREE.Group();
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:pinTex(f),fog:false,depthTest:false,toneMapped:false}));sp.center.set(0.5,0.02);sp.renderOrder=20;g.add(sp);g.userData.sp=sp;
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.6,2.3,40),pinMat);ring.rotation.x=-Math.PI/2;ring.position.y=0.07;g.add(ring);g.userData.ring=ring;
+  g.position.set(f.x,0,f.y);g.userData.f=f;PINS.add(g)}}
 pinMat.color.convertSRGBToLinear();pins3D();
+function pinsFrame(cx,cz,t){for(const g of PINS.children){const d=Math.hypot(g.position.x-cx,g.position.z-cz);g.visible=d<6000;if(!g.visible)continue;
+  const dc=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z),hh=Math.max(7,Math.min(70,dc*0.075));g.userData.sp.scale.set(hh*256/360,hh,1);
+  g.userData.sp.position.y=0.4+Math.sin(t*2+g.position.x)*0.25*hh/7;g.userData.ring.scale.setScalar(1+0.15*Math.sin(t*3))}}
+// radares próximos no GPS 3D (placa de velocidade com câmera), além do radar grande a 300 m
+const RSP=[];const rTexC=new Map();
+function radTex(lim){if(rTexC.has(lim))return rTexC.get(lim);const c=document.createElement('canvas');c.width=128;c.height=200;const x=c.getContext('2d');
+ x.fillStyle='#9a9ca3';x.fillRect(60,110,8,90);x.fillStyle='#1b1c20';x.beginPath();x.roundRect?x.roundRect(30,4,68,30,8):x.rect(30,4,68,30);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(54,19,8,0,7);x.fill();x.fillRect(70,13,18,12);
+ x.fillStyle='#fff';x.beginPath();x.arc(64,80,46,0,7);x.fill();x.lineWidth=10;x.strokeStyle='#e3262f';x.stroke();x.fillStyle='#111';x.font='700 40px Barlow, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(lim?String(lim):'!',64,82);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;rTexC.set(lim,t);return t}
+function radarsFrame(cx,cz){if(!$('#rad3d').checked||!RADARS.length){for(const s of RSP)s.visible=false;return}
+ const near=[];for(let i=0;i<RADARS.length;i++){const r=RADARS[i],d=Math.hypot(r[0]-cx,r[1]-cz);if(d<1500)near.push([d,i])}near.sort((a,b)=>a[0]-b[0]);
+ let n=0;for(const [d,i] of near){if(n>=8)break;if(R3.on&&R3.on.id===i&&R3.g.visible)continue;const r=RADARS[i];let s=RSP[n];
+  if(!s){s=new THREE.Sprite(new THREE.SpriteMaterial({fog:false,toneMapped:false,depthTest:false}));s.center.set(0.5,0);s.renderOrder=19;road.add(s);RSP.push(s)}
+  if(s.userData.lim!==(r[2]||0)){s.userData.lim=r[2]||0;s.material.map=radTex(r[2]||0);s.material.needsUpdate=true}
+  const dc=Math.hypot(r[0]-cam.position.x,r[1]-cam.position.z),hh=Math.max(5,Math.min(40,dc*0.065));s.scale.set(hh*128/200,hh,1);s.position.set(r[0],0,r[1]);s.visible=true;n++}
+ for(;n<RSP.length;n++)RSP[n].visible=false}
 // ---- Para onde (pop-up): busca, 3 rotas desenhadas, iniciar; dá para voltar e trocar ou recalcular ----
 const W={t:null,alts:[],sel:0,id:0};
 const RMODES=[['fast','Mais rápida'],['notoll','Sem pedágio'],['short','Mais curta']];
@@ -1421,6 +1448,7 @@ $('#ntf').addEventListener('click',()=>$('#ntf').classList.remove('on'));
 const ACT={
  endRoute:()=>{whereClose();goFree('Rota encerrada · o mapa segue você')},
  gpsFix:()=>{if(NB&&NB.openLocationSettings)NB.openLocationSettings()},
+ oilCancel:()=>{const i=$('#olIn');i.hidden=true;i.blur();$('#oilDlg').hidden=true},
  oil:()=>{$('#oilDlg').hidden=false;$('#olTp').dataset.k='\u0000';renderOil()},oilClose:()=>{const i=$('#olIn');if(!i.hidden&&i.value.trim()){OIL.tipo=i.value.trim().slice(0,40);saveOil();renderRem()}i.hidden=true;i.blur();$('#oilDlg').hidden=true},
  oilNow:()=>{if(!(CAR.odo>0))return toast('Primeiro informe o km atual do carro');const iv=OIL.next>OIL.at&&OIL.at?OIL.next-OIL.at:5000;OIL.at=Math.round(CAR.odo);OIL.dt=dayKey();OIL.next=OIL.at+iv;saveOil();renderRem();toast('Troca registrada no km '+kmTxt(OIL.at)+' · próxima no km '+kmTxt(OIL.next))},
  odoEdit:()=>kpOpen('Km atual do carro (painel)',CAR.odo>0?Math.round(CAR.odo):'',false,v=>{const n=kmNum(v);if(n==null)return;CAR.odo=n;saveKm();renderRem();renderCar();if($('#mOdo'))$('#mOdo').value=$('#mOdo').dataset.v=kmTxt(n);toast('Odômetro acertado: '+kmTxt(n)+' km')}),
@@ -1529,7 +1557,7 @@ setTimeout(notifCheck,1500);setInterval(notifCheck,3000);
 
 {const b=$('#bldOn'),r=$('#rad3d');b.checked=store.get('bld',true);r.checked=store.get('rad3d',true);
  b.addEventListener('change',()=>{store.set('bld',b.checked);S.r3dDirty=true});r.addEventListener('change',()=>store.set('rad3d',r.checked))}
-window.ceratoDebug={S,R3,get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.ceratoDebug={S,R3,get cam(){return cam},get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
@@ -1564,7 +1592,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch),kc=Math.min(1,dt*6);if(!S.cp||Math.hypot(S.cp[0]-cx,S.cp[1]-cz)>40)S.cp=[cx,cz];S.cp[0]+=(cx-S.cp[0])*kc;S.cp[1]+=(cz-S.cp[1])*kc;
   if(cam.fov!==44){cam.fov=44;cam.updateProjectionMatrix()}
   cam.position.set(S.cp[0]-fx*15,8,S.cp[1]-fz*15);cam.lookAt(S.cp[0]+fx*12,0,S.cp[1]+fz*12);
-  if(PINS.children.length&&rf%15===0)for(const g of PINS.children)g.visible=Math.hypot(g.position.x-cx,g.position.z-cz)<2000;
+  pinsFrame(cx,cz,S.tt);if(rf%10===0)radarsFrame(cx,cz);
   pulse3d(S.tt);aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
   pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
  }else{if(cam.fov!==36){cam.fov=36;cam.updateProjectionMatrix()}if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
