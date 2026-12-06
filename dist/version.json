@@ -1,1 +1,1 @@
-{"version": "1.0.0", "apk": "dist/cerato-os.apk", "notes": "Sugestão de destino pelo horário, 4 atalhos de apps no Início, modo estacionado, resumo ao chegar e nova abertura com os faróis acendendo", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.1.0", "apk": "dist/cerato-os.apk", "notes": "GPS: alertas de lombada, curva fechada, pedágio e limite que cai; faixas antes das conversões; média no radar de trecho; zoom automático; postos na rota; brilho pela hora", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

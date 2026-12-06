@@ -11,13 +11,13 @@ Origem: pesquisa em launchers de central, Waze, Google Maps e Tesla (página "Id
 - [x] Resumo ao chegar (distância, tempo, média, radares; histórico da semana)
 - [x] Animação ao ligar (Cerato 3D acende os faróis enquanto o mapa carrega)
 
-**GPS**
-- [ ] Alertas estilo Waze: lombada, curva fechada, pedágio adiante, limite que cai
-- [ ] Faixas de rodagem (turn:lanes do OSM)
-- [ ] Radar de trecho com velocidade média
-- [ ] Zoom automático da câmera (afasta na estrada, aproxima antes das curvas)
-- [ ] Postos na rota (pinos no 3D e "posto mais perto")
-- [ ] Brilho que acompanha a hora (menos luz depois do pôr do sol)
+**GPS** (feito na v1.1.0)
+- [x] Alertas estilo Waze: lombada, curva fechada, pedágio adiante, limite que cai
+- [x] Faixas de rodagem (turn:lanes do OSM)
+- [x] Radar de trecho com velocidade média
+- [x] Zoom automático da câmera (afasta na estrada, aproxima antes das curvas)
+- [x] Postos na rota (pinos no 3D e "posto mais perto")
+- [x] Brilho que acompanha a hora (menos luz depois do pôr do sol)
 
 **Tirar / juntar** (feito na v0.9.0)
 - [x] Barra de baixo com 5 ícones (sai "Destinos")

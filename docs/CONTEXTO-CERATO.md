@@ -306,3 +306,14 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Modo estacionado** (`#park`): relógio grande, data, clima e óleo em fundo preto; entra sozinho após 3 min sem toque no Início com o carro parado, ou tocando no relógio da barra de cima. Sai com um toque ou quando passa de 8 km/h. Baixa o brilho da janela (`CeratoNative.setBrightness(0.08)`, volta com -1), não desenha o 3D e desloca o relógio aos poucos para não marcar a tela.
 - **Resumo ao chegar** (`tripStart/tripEnd`): distância, tempo ao volante, média e radares da rota no painel "Você chegou"; histórico em `store 'hist'` (últimas 200 viagens) com o total dos últimos 7 dias.
 - **Abertura:** `#load` com silhueta do Cerato que acende lanterna e faróis, barra de progresso; some em 0,5 s e no 3D os faróis piscam e acendem (`S.ign`, `headMat.emissiveIntensity`).
+
+## 5s. v1.1.0: GPS (versão 3 do ROTEIRO.md)
+
+- **Dados novos:** `web/alertas.json` (140 KB, vai no APK) gerado por `tools/mkalertas.py` do .pbf do RS: 4.320 lombadas (`traffic_calming`), 54 praças de pedágio (`barrier=toll_booth`), 2.496 postos (`amenity=fuel`, bandeira ou nome) e 1.194 pontos de faixas (`turn:lanes`, ponto de chegada no cruzamento + rumo).
+- **Na rota** (`routeExtras`, chamado no fim de `buildRoute` e quando o arquivo chega): `projFlat` projeta pontos na rota com a grade da própria rota (`routeGrid`); `R.bumps`, `R.tolls`, `R.fuel`; `R.curves` calculadas da geometria (> 50° em 60 m, só rodovias/estradas, longe das conversões); `steps[k].lanes` = turn:lanes do trecho que chega na manobra (≤ 45 m, rumo ± 40°).
+- **Alertas estilo Waze** (`#alrt`, `updAlert`), um por vez com bipe curto na 1ª vez: trecho fiscalizado > lombada (170 m) > curva fechada (≥ 160 m ou 5 s, acima de 30 km/h, não mostra se há conversão antes) > limite que cai ≥ 15 km/h (350 m) > pedágio (2,5 km). Contorno vermelho quando está rápido demais. Liga/desliga em Ajustes → Radares.
+- **Radar de trecho:** ao passar um radar `k=1` mede a média até o próximo `k=1` da rota (ou 5 km) e mostra média, limite e quanto falta; no fim, toast com a média.
+- **Faixas** (`#lanes` no cartão da manobra, só perto): setas por faixa, acesas as que servem para a conversão.
+- **Zoom automático** (`S.zm`): câmera afasta e sobe com a velocidade (45→95 km/h) e aproxima nos 220 m antes de uma conversão.
+- **Postos:** placas verdes no 3D para até 4 postos da rota nos próximos 3 km; botão `#fuelBtn` ao lado do "Para onde?" abre a escolha de rota para o posto da rota nos próximos 8 km ou, se não houver, o mais perto (até 40 km).
+- **Brilho pela hora** (`autoBright`, Ajustes → Tela): nascer/pôr do sol calculados para o RS; de dia devolve ao brilho do Android, no crepúsculo 55 %, à noite 30 %; o modo estacionado continua com 8 %.
