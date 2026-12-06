@@ -322,3 +322,7 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 
 - Na central (foto do dono), as ruas não apareciam em volta do carro no GPS 3D, só mais longe; no PiP apareciam. Causa: a GPU da York tem buffer de profundidade de 16 bits; o chão (y −0,05) e as ruas (y +0,004…0,05) ficavam com a mesma profundidade e o chão cobria as ruas. Reproduzido no simulador com `cam.near` 256× menor.
 - Correção: tudo que é chão é desenhado em camadas, sem profundidade: `gnd` (renderOrder −3), `roadMesh` (−2, a ordem dos triângulos já faz contorno → asfalto → faixas), `lineMesh`/`dashMesh` (−1), todos `depthTest:false, depthWrite:false`; a faixa da rota e as setas são transparentes sem escrever profundidade. Prédios e carro continuam com profundidade normal e ficam por cima.
+
+## 5u. v1.1.2: carro sempre na faixa da direita
+
+- Antes o carro (e a faixa vermelha da rota, e as setas) ficava a 1,7 m fixos à direita do eixo da via: em avenidas e rodovias largas (desenhadas com 11–13 m) parecia andar no meio. Agora `laneW(i)` = ¼ da largura desenhada da via (`RW[classe]/4`, mínimo 1,7 m), o centro da faixa da direita, em qualquer sentido (ida ou volta). A troca de largura entre vias é suavizada (`S.lane`).

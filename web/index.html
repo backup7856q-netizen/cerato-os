@@ -1059,6 +1059,8 @@ const ringMat=new THREE.MeshBasicMaterial({color:S.accent});
 
 const road=new THREE.Group();scene.add(road);
 const LANE=1.7,SIMK=2;
+// mão direita (Brasil): centro da faixa da direita = 1/4 da largura da via, no mínimo 1,7 m
+const laneW=i=>{const g=RT&&RT.seg[Math.min(Math.max(0,i),RT.seg.length-1)];return Math.max(LANE,(g?RW[g.c]:7)/4)};
 // tudo que é chão (chão, ruas, faixas) é desenhado em camadas, sem buffer de profundidade: GPUs de central têm profundidade de 16 bits e o chão "engolia" as ruas
 const gnd=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshBasicMaterial({color:0x020203,depthWrite:false,depthTest:false}));gnd.renderOrder=-3;gnd.rotation.x=-Math.PI/2;gnd.position.y=-0.05;road.add(gnd);
 const RW=[13,11,9,7.5,6.5];
@@ -1152,10 +1154,10 @@ function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280)
   arr.push(A[0],y,A[1],B[0],y,B[1],C[0],y,C[1],B[0],y,B[1],D[0],y,D[1],C[0],y,C[1])};
  let prev=frameAt(d0);
  for(let d=d0+2;d<=d1+0.01;d+=2){const cur=frameAt(d),w=RW[RT.seg[cur.i].c]/2-0.35;
-  if(!RT.free){quad(gp,prev,cur,LANE-0.65,LANE+0.65,0.06);const v1=(d-2-S.s)/280,v2=(d-S.s)/280;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2)}prev=cur}
+  if(!RT.free){const lw=laneW(cur.i);quad(gp,prev,cur,lw-0.65,lw+0.65,0.06);const v1=(d-2-S.s)/280,v2=(d-S.s)/280;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2)}prev=cur}
  const cp=[],k0=stepAt(at(S.s).i);
  if(!RT.free)for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+280)break;if(st.turn==='straight')continue;
-  for(let d=td-16;d<=td+16;d+=5.5){if(d<S.s+4||d>RT.total)continue;const p=frameAt(d),fx=Math.sin(p.h),fz=-Math.cos(p.h),rx=Math.cos(p.h),rz=Math.sin(p.h),ox=p.x+rx*LANE,oz=p.y+rz*LANE;
+  for(let d=td-16;d<=td+16;d+=5.5){if(d<S.s+4||d>RT.total)continue;const p=frameAt(d),fx=Math.sin(p.h),fz=-Math.cos(p.h),rx=Math.cos(p.h),rz=Math.sin(p.h),lw=laneW(p.i),ox=p.x+rx*lw,oz=p.y+rz*lw;
    cp.push(ox+fx*1.3,0.06,oz+fz*1.3, ox-fx*0.5-rx*0.85,0.06,oz-fz*0.5-rz*0.85, ox-fx*0.5+rx*0.85,0.06,oz-fz*0.5+rz*0.85)}}
  chevMesh=swapMesh(chevMesh,geoOf(cp),chevMat);
  glowMesh=swapMesh(glowMesh,geoOf(gp,{uv:[gu,2]}),pathMat);lineMesh=swapMesh(lineMesh,geoOf(lp),lineMat);dashMesh=swapMesh(dashMesh,geoOf(dp),dashMat);lineMesh.renderOrder=dashMesh.renderOrder=-1}
@@ -1672,7 +1674,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  if(RT.free&&RT.total-S.s<700&&performance.now()-snapT>2500){const a=at(S.s);freeAt(a.x,a.y,S.hd,25,r=>{if(r)useFree(r,false)})}
  const fc=frameAt(S.s);let dh=fc.h-S.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));S.hd+=dh*Math.min(1,dt*3.2);
  if(S.mode==='drive'){
-  const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
+  S.lane=(S.lane||LANE)+(laneW(fc.i)-(S.lane||LANE))*Math.min(1,dt*1.5);const cx=fc.x+Math.cos(fc.h)*S.lane,cz=fc.y+Math.sin(fc.h)*S.lane;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch),kc=Math.min(1,dt*6);if(!S.cp||Math.hypot(S.cp[0]-cx,S.cp[1]-cz)>40)S.cp=[cx,cz];S.cp[0]+=(cx-S.cp[0])*kc;S.cp[1]+=(cz-S.cp[1])*kc;
   if(cam.fov!==44){cam.fov=44;cam.updateProjectionMatrix()}

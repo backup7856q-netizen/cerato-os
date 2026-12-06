@@ -1,1 +1,1 @@
-{"version": "1.1.1", "apk": "dist/cerato-os.apk", "notes": "Corrige ruas que sumiam perto do carro no GPS 3D da central", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.1.2", "apk": "dist/cerato-os.apk", "notes": "Carro sempre na faixa da direita no GPS 3D, também em avenidas e rodovias largas; ruas do 3D aparecem perto do carro", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
