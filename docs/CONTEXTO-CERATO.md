@@ -326,3 +326,10 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 ## 5u. v1.1.2: carro sempre na faixa da direita
 
 - Antes o carro (e a faixa vermelha da rota, e as setas) ficava a 1,7 m fixos à direita do eixo da via: em avenidas e rodovias largas (desenhadas com 11–13 m) parecia andar no meio. Agora `laneW(i)` = ¼ da largura desenhada da via (`RW[classe]/4`, mínimo 1,7 m), o centro da faixa da direita, em qualquer sentido (ida ou volta). A troca de largura entre vias é suavizada (`S.lane`).
+
+## 5v. v1.1.3: rota "pela faixa", curvas suaves, ruas que falham tentam de novo
+
+- **"Pela faixa (rodovia)"** (modo `hwy` no worker de rotas): o tempo de cada trecho é multiplicado por `WC=[0.6,0.75,1.3,1.7,2.2]` conforme a classe (rodovias ficam "mais baratas", ruas de bairro "mais caras"); heurística com 200 km/h para continuar admissível. Aparece como 2ª opção na escolha de rota.
+- **Curvas suaves:** as ruas do 3D usam 2 passadas de Chaikin em todas as qualidades (antes 1 no Básico/Leve).
+- **Tiles que falham** (`fetch` com erro) não ficam mais vazios até reabrir o app: depois de 4 s o tile é pedido de novo e o 3D é refeito.
+- Fotos de 14:02–14:03 (ruas sumindo perto do carro, carro no meio) eram da versão anterior à v1.1.1/v1.1.2; no simulador, a mesma rota (Rua das Nações → Fernando Ferrari → Av. João Corrêa) aparece com as ruas.

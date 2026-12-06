@@ -1,1 +1,1 @@
-{"version": "1.1.2", "apk": "dist/cerato-os.apk", "notes": "Carro sempre na faixa da direita no GPS 3D, também em avenidas e rodovias largas; ruas do 3D aparecem perto do carro", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.1.3", "apk": "dist/cerato-os.apk", "notes": "Opção de rota \"Pela faixa (rodovia)\", curvas das ruas mais suaves no 3D e ruas que falharam ao carregar tentam de novo", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

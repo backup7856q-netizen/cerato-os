@@ -629,13 +629,13 @@ function dec(f){const o=new Int32Array(f.length);let x=0,y=0;for(let i=0;i<f.len
 function pathOf(a,close){const p=new Path2D();for(let i=0;i<a.length;i+=2)i?p.lineTo(a[i],a[i+1]):p.moveTo(a[i],a[i+1]);if(close)p.closePath();return p}
 function bbOf(a){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(let i=0;i<a.length;i+=2){const x=a[i],y=a[i+1];if(x<x1)x1=x;if(x>x2)x2=x;if(y<y1)y1=y;if(y>y2)y2=y}return[x1,y1,x2,y2]}
 // tile pronto ou null (e pede para carregar); guarda no máximo ~80 tiles na memória
-function tile(key){let t=TC.get(key);if(t){t.u=++tileUse;return t.ok?t:null}
+function tile(key){let t=TC.get(key);if(t&&t.fail&&performance.now()-t.ft>4000){TC.delete(key);t=null}if(t){t.u=++tileUse;return t.ok?t:null}
  t={u:++tileUse,ok:false};TC.set(key,t);
  fetch(MAPA+key+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   t.r=d.r.map(([c,n,f])=>{const a=dec(f);return{c,n,a,p:pathOf(a),bb:bbOf(a)}});
   t.v=d.v.map(f=>pathOf(dec(f)));t.w=d.w.map(f=>pathOf(dec(f),true));t.ok=true;
   if(TC.size>90){const old=[...TC.entries()].filter(e=>e[1].ok&&e[0]!=='t0').sort((a,b)=>a[1].u-b[1].u).slice(0,TC.size-70);for(const[k]of old)TC.delete(k)}
-  onTile&&onTile(key)}).catch(()=>{t.fail=true});
+  onTile&&onTile(key)}).catch(()=>{t.fail=true;t.ft=performance.now();setTimeout(()=>{S.r3dDirty=true},4500)});
  return null}
 function tilesFor(vb,l){const T=l===2?MM.T2:MM.T1,set=TSET[l],out=[];
  for(let tx=Math.floor(vb[0]/T);tx<=Math.floor(vb[2]/T);tx++)for(let ty=Math.floor(vb[1]/T);ty<=Math.floor(vb[3]/T);ty++){const k=tx+'_'+ty;if(set.has(k))out.push('t'+l+'/'+k)}
@@ -731,15 +731,15 @@ function nearest(x,y,out){const cx=Math.floor(x/CELL)-gx0,cy=Math.floor(y/CELL)-
   if(b>=0&&Math.sqrt(bd)<=R*CELL)break}
  return b}
 function route(q){const s=nearest(q.x1,q.y1,true),t=nearest(q.x2,q.y2,false);if(s<0||t<0)return{err:'fora'};if(s===t)return{err:'perto'};
- g.fill(Infinity);cl.fill(0);g[s]=0;const MD=q.mode||'fast',SH=MD==='short',NT=MD==='notoll'&&TOLL;
- const VM=120/3.6,tx=nx[t],ty=ny[t],H=SH?v=>Math.hypot(nx[v]-tx,ny[v]-ty):v=>Math.hypot(nx[v]-tx,ny[v]-ty)/VM;
+ g.fill(Infinity);cl.fill(0);g[s]=0;const MD=q.mode||'fast',SH=MD==='short',NT=MD==='notoll'&&TOLL,HW=MD==='hwy',WC=[0.6,0.75,1.3,1.7,2.2];
+ const VM=(HW?200:120)/3.6,tx=nx[t],ty=ny[t],H=SH?v=>Math.hypot(nx[v]-tx,ny[v]-ty):v=>Math.hypot(nx[v]-tx,ny[v]-ty)/VM;
  let hk=new Float64Array(1<<16),hv=new Int32Array(1<<16),n=0;
  const push=(k,v)=>{if(n===hk.length){const a=new Float64Array(n*2);a.set(hk);hk=a;const c=new Int32Array(n*2);c.set(hv);hv=c}let i=n++;while(i>0){const p=(i-1)>>1;if(hk[p]<=k)break;hk[i]=hk[p];hv[i]=hv[p];i=p}hk[i]=k;hv[i]=v};
  const pop=()=>{const v=hv[0];n--;const lk=hk[n],lv=hv[n];let i=0;for(;;){let a=2*i+1;if(a>=n)break;if(a+1<n&&hk[a+1]<hk[a])a++;if(hk[a]>=lk)break;hk[i]=hk[a];hv[i]=hv[a];i=a}hk[i]=lk;hv[i]=lv;return v};
  push(H(s),s);let ok=false;
  while(n){const u=pop();if(cl[u])continue;cl[u]=1;if(u===t){ok=true;break}const gu=g[u];
   for(let k=adjOff[u];k<adjOff[u+1];k++){const d=adj[k],e=d>>>1,v=(d&1)?ea[e]:eb[e];if(cl[v])continue;
-   const ng=gu+(SH?el[e]:el[e]/((es[e]||SPD[ef[e]&7])/3.6))+(NT&&TOLL[e]?18000:0);if(ng<g[v]){g[v]=ng;pe[v]=d;push(ng+H(v),v)}}}
+   const ng=gu+(SH?el[e]:el[e]/((es[e]||SPD[ef[e]&7])/3.6)*(HW?WC[ef[e]&7]:1))+(NT&&TOLL[e]?18000:0);if(ng<g[v]){g[v]=ng;pe[v]=d;push(ng+H(v),v)}}}
  if(!ok)return{err:'semrota'};
  const ds=[];for(let v=t;v!==s;){const d=pe[v],e=d>>>1;ds.push(d);v=(d&1)?eb[e]:ea[e]}ds.reverse();
  const P=[nx[s],ny[s]],SC=[],SN=[],SS=[];let TT=0,TL=0,lt=-1;
@@ -1090,7 +1090,7 @@ bMat.onBeforeCompile=s=>{s.uniforms.uCar=BU.uCar;s.uniforms.uCam=BU.uCam;
  s.fragmentShader='uniform vec2 uCar;uniform vec2 uCam;varying vec3 vWp;\n'+s.fragmentShader.replace('void main() {','void main() {\nvec2 sg=uCar-uCam;float tq=clamp(dot(vWp.xz-uCam,sg)/max(dot(sg,sg),1.0),0.0,1.4);float dq=length(vWp.xz-uCam-sg*tq);\nif(dq<26.0&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.0)<1.0)discard;')};
 let bMesh=null;const MAXB=BASIC?180:LITE?300:550;
 function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];const vb=[me.x-RAD,me.y-RAD,me.x+RAD,me.y+RAD],seen=new Set();
- const pos=[],col=[],cc=new THREE.Color(),cap=LITE?6:10,sm=LITE?1:2,ROADS=[];
+ const pos=[],col=[],cc=new THREE.Color(),cap=LITE?6:10,sm=2,ROADS=[];
  const CG=new Map(),DG=new Map(),gk=(x,y,z)=>Math.floor(x/z)+','+Math.floor(y/z);let missing=false;
  // cada trecho de rua entra em TODAS as células de 40 m por onde passa (antes só na do ponto do meio: prédio caía em cima de rua comprida)
  const addSeg=(ax,az,bx,bz,w)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/15)),done=new Set(),sg=[ax,az,bx,bz,w];for(let k=0;k<=n;k++){const key=gk(ax+(bx-ax)*k/n,az+(bz-az)*k/n,40);if(done.has(key))continue;done.add(key);(CG.get(key)||CG.set(key,[]).get(key)).push(sg)}};
@@ -1314,7 +1314,7 @@ function radarsFrame(cx,cz){if(!$('#rad3d').checked||!RADARS.length){for(const s
  for(;n<RSP.length;n++)RSP[n].visible=false}
 // ---- Para onde (pop-up): busca, 3 rotas desenhadas, iniciar; dá para voltar e trocar ou recalcular ----
 const W={t:null,alts:[],sel:0,id:0};
-const RMODES=[['fast','Mais rápida'],['notoll','Sem pedágio'],['short','Mais curta']];
+const RMODES=[['fast','Mais rápida'],['hwy','Pela faixa (rodovia)'],['notoll','Sem pedágio'],['short','Mais curta']];
 function whereOpen(){if(S.mode!=='drive')setMode('drive');sheet(null);$('#where').hidden=false;S.sheetOpen=true;whereView('search');$('#q').value='';renderDests()}
 function whereClose(){$('#where').hidden=true;S.sheetOpen=false;W.id++}
 function whereView(v){if(v==='search')renderFavs();const route=!!RT&&!RT.free&&!S.arrived;$('#whCur').hidden=v!=='search'||!route;if(route)$('#whCurN').textContent=RT.dest[0];
@@ -1322,7 +1322,7 @@ function whereView(v){if(v==='search')renderFavs();const route=!!RT&&!RT.free&&!
 function planTo(t){if(!t)return;if($('#where').hidden){$('#where').hidden=false;S.sheetOpen=true}
  const here=here_(),id=++W.id;W.t=t;W.alts=[];W.sel=0;whereView('routes');$('#whDest').textContent=t[0];
  $('#whSub').textContent=[t.addr==='exato'?'endereço':t.addr==='aprox'?'número aproximado':t.addr==='rua'?'número sem dados: vai até a rua':'',t[4]&&t[4]!==t[0]?t[4]:''].filter(Boolean).join(' · ')||'Calculando as rotas…';
- const res=[null,null,null];let left=3;renderOpts(res);
+ const res=RMODES.map(()=>null);let left=RMODES.length;renderOpts(res);
  RMODES.forEach(([m],k)=>makeRoute([here.x,here.y],t,(r,err)=>{if(id!==W.id)return;res[k]=r||{err:err||'erro'};left--;
   W.alts=res.filter(x=>x&&!x.err);const pick=res.findIndex(x=>x&&!x.err);if(W.sel>=W.alts.length||W.alts.length===1)W.sel=0;renderOpts(res);drawWhere();
   if(!left&&W.alts.length&&/Calculando/.test($('#whSub').textContent))$('#whSub').textContent='Toque numa rota para ver no mapa';
