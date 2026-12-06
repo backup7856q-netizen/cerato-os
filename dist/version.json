@@ -1,1 +1,1 @@
-{"version": "1.2.0", "apk": "dist/cerato-os.apk", "notes": "GPS: setas correndo pela rota, faixa de pedestre, PARE e linha de parada pintados, setas das faixas antes das conversões, visão de cima nos cruzamentos difíceis. Clima de verdade e chance de chuva no destino", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.3.0", "apk": "dist/cerato-os.apk", "notes": "Semáforo 3D na rota, rotatória com o número da saída, histórico de viagens com mapa (toque em \"Rodado hoje\")", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

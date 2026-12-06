@@ -81,7 +81,8 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #gear.up b{background:var(--ac)}
 .glass{background:#0d0e12f0;border:1px solid #ffffff10;border-radius:18px}
 #nav{position:absolute;left:50%;top:58px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;padding:12px 22px 12px 14px;width:470px}
-#navI{width:60px;height:60px;border-radius:14px;background:var(--ac);display:grid;place-items:center;flex:none}
+#navI{width:60px;height:60px;border-radius:14px;background:var(--ac);display:grid;place-items:center;flex:none;position:relative}
+#navEx{position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;background:#fff;color:#111;font:700 15px/24px Barlow;text-align:center;padding:0 5px}#navEx:empty{display:none}
 #navI .sv{width:38px;height:38px;color:#fff;stroke-width:2.4}
 #navD{font:600 32px/1 "Barlow Semi Condensed";display:block}
 #navS{font-size:18px;color:#d7d8dd;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -187,6 +188,13 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .app i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font:600 22px "Barlow Semi Condensed";font-style:normal;color:#fff;box-shadow:inset 0 1px 0 #ffffff30}
 .sheet{position:absolute;left:0;right:0;top:44px;bottom:72px;z-index:8;background:#08080a;padding:26px 40px;overflow:auto}
 .sheet h2{margin:0 0 18px;font:600 30px "Barlow Semi Condensed"}
+#tripSheet{display:flex;flex-direction:column;overflow:hidden}#tripSheet[hidden]{display:none}
+.trSum{display:flex;gap:28px;margin:-6px 0 14px;color:var(--mut);font-size:15px}.trSum b{color:#fff;font:600 22px Barlow;margin-right:6px}
+.trWrap{flex:1;display:grid;grid-template-columns:420px 1fr;gap:18px;min-height:0}
+.trList{overflow:auto;padding-right:6px}.trList button{display:block;width:100%;text-align:left;background:#ffffff0a;border:1px solid #ffffff12;border-radius:14px;padding:12px 14px;margin-bottom:8px;color:#fff;font:15px Barlow}
+.trList button.on{border-color:var(--ac);background:#ffffff14}.trList b{display:block;font-weight:600;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.trList small{color:var(--mut);font-size:14px}
+.trMap{position:relative;border-radius:16px;overflow:hidden;background:#0d0e11;border:1px solid #ffffff12}.trMap canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.trInfo{position:absolute;left:14px;bottom:14px;right:14px;display:flex;gap:10px;flex-wrap:wrap}.trInfo div{background:#000000b0;border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mut)}.trInfo b{display:block;color:#fff;font:600 19px Barlow}
 .sheet .x{position:absolute;right:24px;top:20px;width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#ffffff0d}
 .appsAll{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 10px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -429,7 +437,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   <div id="spdBox"><div id="spd">0</div><div class="u">km/h</div>
    <div id="limRow"><div id="lim"><span id="limv">60</span></div><div class="lt"><b>MÁX DA VIA</b><span id="stName">—</span></div></div></div>
   <div id="gear" class="glass"><b id="gearv">N</b><span id="gearT">Rumo</span></div>
-  <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg></div>
+  <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg><b id="navEx"></b></div>
    <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span><div id="lanes"></div></div><div id="navBar"><i></i></div></div>
   <div id="eta" class="glass"><button class="end" data-act="endRoute">Encerrar</button><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small>
    <div id="prog"><div class="tb"><i id="tbF"></i><div id="tbDots"></div><em id="tbCar"></em></div>
@@ -448,13 +456,13 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   <button id="fuelBtn" class="glass" data-act="fuel" aria-label="Posto mais perto"><svg class="sv" viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 8l3 2.5V17a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg></button>
   <div id="alrt" class="glass" role="alert"><div id="alI"></div><div><b id="alT"></b><span id="alD"></span><small id="alS"></small></div></div>
   <button id="pipOpen" class="glass" data-act="pipOpen"><span class="dotl"></span>Abrir mapa</button>
-  <div id="arrive" class="glass"><h3 id="arrT">Você chegou</h3><div id="arrSum" class="sum"></div><small id="arrWk"></small><p>Escolha o próximo destino</p><div class="dests" data-dests></div></div>
+  <div id="arrive" class="glass"><h3 id="arrT">Você chegou</h3><div id="arrSum" class="sum"></div><small id="arrWk"></small><p>Escolha o próximo destino</p><div class="dests" data-dests></div><button class="pbtn" data-act="trips" style="margin-top:10px">Ver histórico de viagens</button></div>
  </div>
 
  <div class="hm">
   <div id="carHead"><h2>Cerato 2012</h2><span>SX3 · automático · <span id="carCol">Branco</span></span><br><span class="ok"><i></i>Dados pelo GPS da central</span></div>
   <div id="carStats">
-   <div class="st"><b id="today">0,0<small>km</small></b><span>Rodado hoje</span></div>
+   <div class="st" data-act="trips" style="cursor:pointer"><b id="today">0,0<small>km</small></b><span>Rodado hoje · viagens ›</span></div>
    <div class="st"><b id="spdH">0<small>km/h</small></b><span>Velocidade</span></div>
   </div>
   <button id="oilCard" data-act="oil"><div class="oh"><span>Troca de óleo</span><b id="oilPct">—</b></div><div class="ob"><i id="oilBar"></i></div>
@@ -482,6 +490,8 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
    <button data-act="vup" aria-label="Aumentar volume"><svg class="sv" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 12h4M19 10v4"/></svg></button></div>
  </div>
 
+ <div class="sheet" id="tripSheet" hidden><h2>Viagens</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="trSum" class="trSum"></div><div class="trWrap"><div id="trList" class="trList"></div><div class="trMap"><canvas id="trC"></canvas><div id="trInfo" class="trInfo"></div></div></div></div>
  <div class="sheet" id="appsSheet" hidden><h2>Aplicativos</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="appsAll" id="appsAll"></div></div>
 <div id="updAv" class="glass" hidden><svg class="sv" viewBox="0 0 24 24" style="color:var(--ac)"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><div><b>Atualização <span id="uaV"></span> disponível</b><small id="uaN"></small></div><button class="pbtn" data-act="updLater">Depois</button><button class="btn" data-act="updGo">Atualizar</button></div>
  <div class="sheet" id="musicSheet" hidden><h2>Música do Spotify na tela</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -565,9 +575,12 @@ const roW=new ResizeObserver(fit);roW.observe(wrap);fit();
 const store={get(k,d){try{const v=localStorage.getItem('ceratoos.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ceratoos.'+k,JSON.stringify(v))}catch(e){}}};
 const CAR=Object.assign({odo:0},store.get('carm',{}));
 const dayKey=(dd)=>{const d=dd||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let DIA=store.get('dia',{d:dayKey(),km:0}),HIST=store.get('hist',[]),kmDirty=false;
+let DIA=store.get('dia',{d:dayKey(),km:0}),HIST=store.get('histDia',null),kmDirty=false;
+// migração: 'hist' tinha km por dia ([dia,km]) e viagens ({t,km,...}) misturados; agora 'histDia' e 'viagens'
+if(!HIST){const old=store.get('hist',[])||[];HIST=old.filter(h=>Array.isArray(h));const vs=store.get('viagens',[])||[];
+ store.set('viagens',vs.concat(old.filter(h=>h&&!Array.isArray(h)&&h.t).map(h=>({t0:h.t-(h.min||1)*60000,t1:h.t,km:h.km,min:h.min,to:h.dest||'',from:'',vmax:0,p:[]}))).sort((a,b)=>a.t1-b.t1).slice(-40));store.set('histDia',HIST)}
 function saveKm(){store.set('carm',CAR);store.set('dia',DIA);kmDirty=false}
-function rollDay(){const t=dayKey();if(DIA.d!==t){if(DIA.km>=0.1){HIST=[[DIA.d,+DIA.km.toFixed(1)]].concat(HIST.filter(h=>h[0]!==DIA.d)).slice(0,7);store.set('hist',HIST)}DIA={d:t,km:0};saveKm()}}
+function rollDay(){const t=dayKey();if(DIA.d!==t){if(DIA.km>=0.1){HIST=[[DIA.d,+DIA.km.toFixed(1)]].concat(HIST.filter(h=>h[0]!==DIA.d)).slice(0,7);store.set('histDia',HIST)}DIA={d:t,km:0};saveKm()}}
 function addKm(km){rollDay();CAR.odo+=km;DIA.km+=km;kmDirty=true}
 rollDay();setInterval(()=>{rollDay();if(kmDirty)saveKm()},10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveKm()});addEventListener('pagehide',saveKm);
@@ -1162,8 +1175,23 @@ const pareMat=new THREE.MeshBasicMaterial({map:pareTex,transparent:true,opacity:
 const ARW={through:[-0.15,0,0.15,0,-0.15,1.8, 0.15,0,0.15,1.8,-0.15,1.8, -0.5,1.8,0.5,1.8,0,2.9],
  right:[-0.17,0,0.17,0,-0.17,1.6, 0.17,0,0.17,1.6,-0.17,1.6, -0.17,1.28,0.4,1.28,-0.17,1.6, 0.4,1.28,0.4,1.6,-0.17,1.6, 0.4,0.95,0.4,1.93,0.95,1.44]};
 ARW.left=ARW.right.map((v,i)=>i%2?v:-v);
-function buildMarks(){const mp=[],mc=[],pp=[],pu=[],WH=[1,1,1],GR=[0.5,0.51,0.54],y=0.05;
- if(!RT||RT.free){markMesh=swapMesh(markMesh,geoOf(mp,{color:[mc,3]}),markMat);pareMesh=swapMesh(pareMesh,geoOf(pp,{uv:[pu,2]}),pareMat);markMesh.renderOrder=pareMesh.renderOrder=-1;return}
+// semáforo 3D: poste na calçada da direita com braço sobre a faixa e o foco virado para o carro (cores apagadas: o estado real não é conhecido)
+const SIG=(()=>{const g=new THREE.Group(),dk=new THREE.MeshLambertMaterial({color:0x1b1c20}),pl=new THREE.MeshLambertMaterial({color:0x8d9097});
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,4.4,8),pl);pole.position.y=2.2;pole.name='pole';g.add(pole);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(1,0.12,0.12),pl);arm.name='arm';g.add(arm);
+ const box=new THREE.Group();box.name='box';const hb=new THREE.Mesh(new THREE.BoxGeometry(0.42,1.15,0.3),dk);box.add(hb);
+ const lens=[0x7a1a1a,0x7a5a14,0x14703a].map((c,i)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(0.13,14),new THREE.MeshBasicMaterial({color:c}));m.position.set(0,0.36-i*0.36,0.155);box.add(m);return m});
+ const vis=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.04,0.2),dk);vis.position.set(0,0.62,0.2);box.add(vis);g.add(box);return g})();
+const SIGS=[];
+function sigFrame(){const L=(RT&&!RT.free&&RT.sigs)||[];let n=0;
+ for(const o of L){if(n>=4)break;const d=o.s-5;if(d<S.s-10||d>S.s+260)continue;let g=SIGS[n];if(!g){g=SIG.clone();road.add(g);SIGS.push(g)}
+  const p=frameAt(d),W=RW[RT.seg[Math.min(p.i,RT.seg.length-1)].c],px=W/2+0.9,lx=Math.min(px-1,Math.max(1.5,laneW(p.i)));
+  g.position.set(p.x+Math.cos(p.h)*0,0,p.y);g.rotation.y=-p.h;
+  const pole=g.getObjectByName('pole'),arm=g.getObjectByName('arm'),box=g.getObjectByName('box');pole.position.x=px;
+  arm.scale.x=px-lx+0.3;arm.position.set((px+lx)/2,4.3,0);box.position.set(lx,3.55,0);box.scale.setScalar(1.35);g.visible=true;n++}
+ for(;n<SIGS.length;n++)SIGS[n].visible=false}
+function buildMarks(){sigFrame();const mp=[],mc=[],pp=[],pu=[],WH=[1,1,1],GR=[0.5,0.51,0.54],y=0.05;
+ if(!RT||RT.free){for(const g of SIGS)g.visible=false;markMesh=swapMesh(markMesh,geoOf(mp,{color:[mc,3]}),markMat);pareMesh=swapMesh(pareMesh,geoOf(pp,{uv:[pu,2]}),pareMat);markMesh.renderOrder=pareMesh.renderOrder=-1;return}
  const s0=S.s+2,s1=Math.min(RT.total,S.s+260),fr=d=>{const p=frameAt(d);return{p,fx:Math.sin(p.h),fz:-Math.cos(p.h),rx:Math.cos(p.h),rz:Math.sin(p.h),W:RW[RT.seg[Math.min(p.i,RT.seg.length-1)].c]}};
  const put=(F,pts,col,ox,sx,sz)=>{for(let i=0;i<pts.length;i+=2){const lx=ox+pts[i]*sx,lz=pts[i+1]*sz;mp.push(F.p.x+F.rx*lx+F.fx*lz,y,F.p.y+F.rz*lx+F.fz*lz);mc.push(col[0],col[1],col[2])}};
  const rect=(x0,z0,x1,z1)=>[x0,z0,x1,z0,x0,z1, x1,z0,x1,z1,x0,z1];
@@ -1177,7 +1205,7 @@ function buildMarks(){const mp=[],mc=[],pp=[],pu=[],WH=[1,1,1],GR=[0.5,0.51,0.54
  for(const o of RT.sigs||[])stopL(o.s-5,false);
  // setas das faixas antes da conversão: com turn:lanes, uma por faixa (acesas as que servem); sem, uma na nossa faixa
  const k0=stepAt(at(S.s).i);
- for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+300)break;if(!st.turn||st.turn==='straight')continue;
+ for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+300)break;if(!st.turn||st.turn==='straight'||st.turn==='rb')continue;
   const dir=/left/.test(st.turn)?'left':'right',want=new RegExp(dir);
   for(const back of[38,20]){const d=td-back;if(d<s0)continue;const F=fr(d);
    if(st.lanes){const ln=st.lanes.split('|').slice(0,6),n=ln.length,full=n>=3,av=full?F.W-0.6:F.W/2-0.3,w=Math.min(3.4,av/n);
@@ -1586,8 +1614,21 @@ function lanesOf(R){if(!LG)return;const P=R.P,cum=R.cum,l=ALR.l;
   for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++){const L=LG.get((cx+a)*1e6+cy+c);if(!L)continue;
    for(const i of L){const d=Math.hypot(l[i]-b[0],l[i+1]-b[1]),df=Math.abs(((l[i+2]-hin)%360+540)%360-180);if(d<best&&df<40){best=d;bl=ALR.ls[l[i+3]]}}}
   if(bl)st.lanes=bl}}
+// rotatórias na rota (alertas.json 'r'): a rota entra e sai do anel; a saída tomada = saídas do anel entre a entrada e a saída + 1.
+// A manobra vira uma só ("Na rotatória, pegue a 2ª saída") no lugar das curvas que o roteador gera dentro do anel.
+function rbOf(R){const a=ALR&&ALR.r;if(!a||R.free||R._rb)return;R._rb=1;const P=R.P,cum=R.cum,ins=[];
+ for(let i=0;i<a.length;i+=4+2*a[i+3]){const cx=a[i],cy=a[i+1],rad=a[i+2],n=a[i+3],hit=projFlat(R,[cx,cy],2,rad+12)[0];if(!hit)continue;
+  let k=idxAt(hit.s),j0=k,j1=k;const inR=q=>Math.hypot(P[q][0]-cx,P[q][1]-cy)<=rad+4;if(!inR(k)&&!inR(Math.min(k+1,P.length-1)))continue;if(!inR(k))k++;
+  j0=k;while(j0>0&&inR(j0-1))j0--;j1=k;while(j1<P.length-1&&inR(j1+1))j1++;const sIn=cum[j0],sOut=cum[j1];if(sOut-sIn<4||j0===0||j1>=P.length-1)continue;
+  let pass=0;for(let e=0;e<n;e++){const x=a[i+4+2*e],y=a[i+5+2*e];let bd=1e9,bs=0;
+   for(let q=Math.max(0,j0-1);q<Math.min(P.length-1,j1+1);q++){const p=P[q],r=P[q+1],dx=r[0]-p[0],dy=r[1]-p[1],L2=dx*dx+dy*dy||1;let t=((x-p[0])*dx+(y-p[1])*dy)/L2;t=t<0?0:t>1?1:t;const d=Math.hypot(p[0]+dx*t-x,p[1]+dy*t-y);if(d<bd){bd=d;bs=cum[q]+Math.sqrt(L2)*t}}
+   if(bd<6&&bs>sIn+3&&bs<sOut-3)pass++}
+  const ex=Math.min(n,pass+1),nm=R.seg[Math.min(j1+1,R.seg.length-1)].nm;
+  let first=null;for(const st of R.steps){const d=cum[st.i];if(d<sIn-25||d>sOut+15||!st.turn)continue;if(!first){first=st}else st.turn='straight'}
+  if(first){first.turn='rb';first.ex=ex;first.nm=nm;first.i=Math.max(first.i,j0)}else ins.push({i:j0,turn:'rb',ex,nm})}
+ if(ins.length){R.steps=R.steps.concat(ins).sort((p,q)=>p.i-q.i)}}
 function routeExtras(R){try{R.curves=curvesOf(R);if(ALR){R.bumps=projFlat(R,ALR.b,2,18);R.tolls=projFlat(R,ALR.p,2,45);
-  R.cross=projFlat(R,ALR.c,2,4);R.stops=projFlat(R,ALR.s,2,3);R.sigs=projFlat(R,ALR.t,2,4);
+  rbOf(R);R.cross=projFlat(R,ALR.c,2,4);R.stops=projFlat(R,ALR.s,2,3);R.sigs=projFlat(R,ALR.t,2,4);
   R.fuel=projFlat(R,ALR.f,3,70).map(o=>({s:o.s,x:ALR.f[o.j],y:ALR.f[o.j+1],n:ALR.n[ALR.f[o.j+2]]||'Posto'}));lanesOf(R)}}catch(e){ceratoErr&&ceratoErr('extras: '+e.message)}}
 // alertas estilo Waze, um por vez: trecho fiscalizado > lombada > curva > limite que cai > pedágio
 const ALI={bump:'M3 18h18M5.5 18c1.5-6 11.5-6 13 0M12 6v4M9 7.5l1 2M15 7.5l-1 2',cl:'M16 20v-6a6 6 0 0 0-6-6H6M9 5L6 8l3 3',cr:'M8 20v-6a6 6 0 0 1 6-6h4M15 5l3 3-3 3',
@@ -1626,8 +1667,9 @@ function fuelTex(n){if(fTexC.has(n))return fTexC.get(n);const c=document.createE
  x.fillStyle='#1f8f4e';x.beginPath();x.roundRect?x.roundRect(78,56,100,100,22):x.rect(78,56,100,100);x.fill();x.lineWidth=5;x.strokeStyle='#fff';x.stroke();
  x.save();x.translate(128-36,106-36);x.scale(3,3);x.strokeStyle='#fff';x.lineWidth=2;x.lineJoin='round';x.lineCap='round';x.stroke(new Path2D('M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M4 20h11M5 10h9M14 8l3 2.5V17a1.5 1.5 0 0 0 3 0V9l-3-3'));x.restore();
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;fTexC.set(n,t);return t}
-function fuelFrame(){const L=(RT&&RT.fuel)||[];let n=0;
- for(const f of L){if(n>=4)break;if(f.s<S.s-30||f.s>S.s+3000)continue;let s=FSP[n];
+const FV=new THREE.Vector3();function fuelFrame(){const L=(RT&&RT.fuel)||[];let n=0;
+ for(const f of L){if(n>=4)break;if(f.s<S.s-30||f.s>S.s+1500)continue;FV.set(f.x,0,f.y).project(cam);const qx=FV.x,qy=FV.y;
+  if(qy>0.6||(qx<-0.5&&qy>-0.15)||(qx>0.45&&qy>0.3)||(qx>0.4&&qy<0.05)||FV.z>1)continue;let s=FSP[n];
   if(!s){s=new THREE.Sprite(new THREE.SpriteMaterial({fog:false,toneMapped:false,depthTest:false}));s.center.set(0.5,0);s.renderOrder=18;road.add(s);FSP.push(s)}
   if(s.userData.n!==f.n){s.userData.n=f.n;s.material.map=fuelTex(f.n);s.material.needsUpdate=true}
   const dc=Math.hypot(f.x-cam.position.x,f.y-cam.position.z),hh=Math.max(6,Math.min(45,dc*0.06));s.scale.set(hh*256/230,hh,1);s.position.set(f.x,0,f.y);s.visible=true;n++}
@@ -1651,6 +1693,49 @@ function autoBright(){if(S.park)return;let v=-1;
 {const x=$('#xvOn');x.checked=XVON=store.get('xvOn',true);x.onchange=()=>{XVON=x.checked;store.set('xvOn',x.checked)}}
 {const a=$('#alOn'),b=$('#brOn');a.checked=store.get('alOn',true);b.checked=store.get('brOn',true);a.onchange=()=>store.set('alOn',a.checked);b.onchange=()=>{store.set('brOn',b.checked);autoBright()}}
 setInterval(autoBright,60000);setTimeout(autoBright,3000);
+// ======== histórico de viagens: grava todo trajeto (com ou sem rota) a cada 2 s; termina após 3 min parado ========
+var TRK=store.get('trkCur',null);let trkN=0;
+function placeTxt(){let st='';try{if(RT)st=RT.seg[Math.min(at(S.s).i,RT.seg.length-1)].nm||''}catch(e){}const h=here_(),tw=nearTown(h.x,h.y);return st&&tw&&st!==tw?st+', '+tw:st||tw||''}
+function simplify(p,tol){const n=p.length/2;if(n<3)return p;const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const stk=[[0,n-1]];
+ while(stk.length){const[a,b]=stk.pop();const ax=p[2*a],ay=p[2*a+1],bx=p[2*b],by=p[2*b+1],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1;let md=0,mi=-1;
+  for(let i=a+1;i<b;i++){const d=Math.abs((p[2*i]-ax)*dy-(p[2*i+1]-ay)*dx)/L;if(d>md){md=d;mi=i}}if(md>tol){keep[mi]=1;stk.push([a,mi],[mi,b])}}
+ const o=[];for(let i=0;i<n;i++)if(keep[i])o.push(p[2*i],p[2*i+1]);return o}
+function trkEnd(){const T_=TRK;TRK=null;store.set('trkCur',null);if(!T_||T_.km<0.3)return;
+ const to=RT&&!RT.free&&RT.dest&&S.arrived?RT.dest[0]:T_.last||placeTxt();
+ const V=(store.get('viagens',[])||[]).concat([{t0:T_.t0,t1:T_.lt,km:+T_.km.toFixed(2),min:Math.max(1,Math.round(T_.mv/60)),vmax:Math.round(T_.vmax),from:T_.from,to,p:simplify(T_.p,6).slice(0,1600)}]).slice(-40);store.set('viagens',V)}
+function trkTick(){const h=here_(),now=Date.now(),mv=S.speed>8;if(!h||(!h.x&&!h.y))return;
+ if(!TRK){if(mv)TRK={t0:now,lt:now,km:0,mv:0,vmax:0,p:[Math.round(h.x),Math.round(h.y)],from:placeTxt()};return}
+ const L=TRK.p.length,d=Math.hypot(h.x-TRK.p[L-2],h.y-TRK.p[L-1]);
+ if(d>3000){TRK.p.push(Math.round(h.x),Math.round(h.y))}else if(d>25){TRK.p.push(Math.round(h.x),Math.round(h.y));TRK.km+=d/1000}
+ if(S.speed>2){TRK.mv+=2;TRK.lt=now;if(trkN%5===0)TRK.last=placeTxt()}TRK.vmax=Math.max(TRK.vmax,S.speed);
+ if(now-TRK.lt>3*60e3)return trkEnd();if(++trkN%15===0)store.set('trkCur',TRK)}
+setInterval(()=>{try{trkTick()}catch(e){}},2000);addEventListener('pagehide',()=>{if(TRK)store.set('trkCur',TRK)});
+const fmtDH=t=>{const d=new Date(t),hj=dayKey(),on=dayKey(new Date(Date.now()-864e5)),k=dayKey(d);return(k===hj?'Hoje':k===on?'Ontem':d.toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}))+' · '+hm(d)};
+let trSel=-1;
+ACT.trips=()=>{sheet('tripSheet');const V=(store.get('viagens',[])||[]).slice().reverse();
+ const sum=ms=>V.filter(v=>Date.now()-v.t1<ms).reduce((a,v)=>[a[0]+v.km,a[1]+(v.min||0),a[2]+1],[0,0,0]),w=sum(7*864e5),m=sum(30*864e5),f=v=>v.toFixed(1).replace('.',',');
+ $('#trSum').innerHTML='<span><b>'+f(w[0])+' km</b>7 dias · '+w[2]+(w[2]===1?' viagem':' viagens')+' · '+fmtMin(w[1]*60)+'</span><span><b>'+f(m[0])+' km</b>30 dias · '+m[2]+(m[2]===1?' viagem':' viagens')+'</span>';
+ const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ $('#trList').innerHTML=V.length?V.map((v,i)=>'<button data-act="trPick" data-i="'+i+'"><b>'+esc(v.to||'Viagem')+'</b><small>'+fmtDH(v.t0||v.t1)+' · '+f(v.km)+' km · '+fmtMin((v.min||1)*60)+'</small></button>').join(''):'<p style="color:var(--mut)">Nenhuma viagem gravada ainda. Toda vez que o carro anda, a viagem fica guardada aqui (as últimas 40).</p>';
+ trSel=-1;if(V.length)ACT.trPick({dataset:{i:0}});else{$('#trInfo').innerHTML='';const c=$('#trC');c.getContext('2d').clearRect(0,0,c.width,c.height)}};
+ACT.trPick=b=>{const V=(store.get('viagens',[])||[]).slice().reverse(),i=+b.dataset.i,v=V[i];if(!v)return;trSel=i;
+ $$('#trList button').forEach((e,k)=>e.classList.toggle('on',k===i));const avg=v.min?v.km/(v.min/60):0;
+ const items=[[v.from||'—','saída'],[v.to||'—','chegada'],[v.km.toFixed(1).replace('.',',')+' km','distância'],[fmtMin((v.min||1)*60),'tempo andando'],[avg?Math.round(avg)+' km/h':'—','média'],[v.vmax?v.vmax+' km/h':'—','máxima']];
+ $('#trInfo').innerHTML=items.map(it=>'<div><b></b>'+it[1]+'</div>').join('');$$('#trInfo b').forEach((e,k)=>e.textContent=items[k][0]);
+ drawTrip($('#trC'),v.p||[],0)};
+// mapa da viagem: ruas dos tiles (como o mapa pequeno) e o trajeto em vermelho
+function drawTrip(cv,p,tries){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio,LITE?1:2);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+ const c=cv.getContext('2d'),M=MPAL.n;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=M.bg;c.fillRect(0,0,w,h);if(p.length<4){c.fillStyle='#8a8c95';c.font='500 15px Barlow';c.textAlign='center';c.fillText('Trajeto não gravado nesta viagem',w/2,h/2);return}
+ let a=1e9,b=1e9,A=-1e9,B=-1e9;for(let i=0;i<p.length;i+=2){a=Math.min(a,p[i]);A=Math.max(A,p[i]);b=Math.min(b,p[i+1]);B=Math.max(B,p[i+1])}
+ const pad=Math.max(300,(A-a+B-b)*0.12),z=Math.min(w/(A-a+pad),(h-250)/(B-b+pad)),mx=(a+A)/2,my=(b+B)/2,r=Math.hypot(w,h)/z/1.6,vb=[mx-r,my-r,mx+r,my+r];
+ const lvl=r<6000?2:r<80000?1:0;let ts=(lvl===0?['t0']:tilesFor(vb,lvl)).map(tile);const miss=ts.some(t=>!t);ts=ts.filter(Boolean);if(!ts.length){const t0=tile('t0');if(t0)ts.push(t0)}
+ c.save();c.translate(w/2,(h-200)/2);c.scale(z,z);c.translate(-mx,-my);c.lineCap='round';c.lineJoin='round';
+ c.fillStyle=M.w;for(const t of ts)for(const q of t.w)c.fill(q);
+ for(let cl=4;cl>=0;cl--){if(cl===4&&z<0.1)continue;if(cl===3&&z<0.03)continue;const st=M.r[cl];c.strokeStyle=st[0];c.lineWidth=Math.max(st[2]/z,st[1]);for(const t of ts)for(const R_ of t.r){if(R_.c!==cl)continue;const bb=R_.bb;if(bb[2]<vb[0]||bb[0]>vb[2]||bb[3]<vb[1]||bb[1]>vb[3])continue;c.stroke(R_.p)}}
+ c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.strokeStyle=S.accent+'40';c.lineWidth=14/z;c.stroke();c.strokeStyle=S.accent;c.lineWidth=5/z;c.stroke();
+ const dot=(x,y,col)=>{c.fillStyle='#fff';c.beginPath();c.arc(x,y,9/z,0,7);c.fill();c.fillStyle=col;c.beginPath();c.arc(x,y,5.5/z,0,7);c.fill()};
+ dot(p[0],p[1],'#3fb950');dot(p[p.length-2],p[p.length-1],S.accent);c.restore();
+ if(miss&&tries<6)setTimeout(()=>{if(!$('#tripSheet').hidden)drawTrip(cv,p,tries+1)},700)}
 // ======== clima de verdade (Open-Meteo: grátis, sem chave; só com internet). Posição vai arredondada (~1 km) ========
 const WMO=c=>c===0?'limpo':c<=2?'poucas nuvens':c===3?'nublado':c<=48?'neblina':c<=57?'garoa':c<=67?'chuva':c<=77?'neve':c<=82?'pancadas de chuva':'trovoada';
 let CLI=store.get('clima',null),DRAIN=null;
@@ -1719,15 +1804,15 @@ setInterval(()=>{if(S.park){if(S.speed>8)parkOff();else parkTick();return}
 var TRIP=null;
 function tripStart(){TRIP=RT&&!RT.free?{tm:0,vmax:0,km:RT.total/1000,dest:RT.dest?RT.dest[0]:'',rad:(RT.radars||[]).length}:null}
 function tripEnd(){if(!TRIP)return;const T_=TRIP;TRIP=null;const min=Math.max(1,Math.round(T_.tm/60)),avg=T_.tm>30?T_.km/(T_.tm/3600):0;
- const H=(store.get('hist',[])||[]).concat([{t:Date.now(),km:+T_.km.toFixed(2),min,dest:T_.dest}]).slice(-200);store.set('hist',H);
- const wk=H.filter(x=>Date.now()-x.t<7*864e5),wkm=wk.reduce((a,x)=>a+x.km,0),wmin=wk.reduce((a,x)=>a+x.min,0);
+ const H=(store.get('viagens',[])||[]).concat(TRK&&TRK.km>0.3?[{t1:Date.now(),km:TRK.km,min:Math.round(TRK.mv/60)}]:[]);
+ const wk=H.filter(x=>Date.now()-x.t1<7*864e5),wkm=wk.reduce((a,x)=>a+x.km,0),wmin=wk.reduce((a,x)=>a+(x.min||0),0);
  $('#arrSum').innerHTML=[[fmtD(T_.km*1000),'distância'],[fmtMin(min*60),'tempo'],[avg?Math.round(avg)+' km/h':'—','média'],[T_.rad,T_.rad===1?'radar':'radares']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  $('#arrWk').textContent='Últimos 7 dias: '+wkm.toFixed(1).replace('.',',')+' km em '+wk.length+(wk.length===1?' viagem':' viagens')+' · '+fmtMin(wmin*60)+' ao volante'}
-window.ceratoDebug={V3:{get T(){return T},bldColors:()=>bldColors(),gnd,FOG,lineMat,dashMat,pathMat,bMat,scene},X:{get ALR(){return ALR},here_:()=>here_(),makeRoute:(a,b,c,d)=>makeRoute(a,b,c,d),startRoute:(r,t)=>startRoute(r,t)},S,R3,get cam(){return cam},get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.ceratoDebug={trk:{end:()=>trkEnd(),get cur(){return TRK}},V3:{get T(){return T},bldColors:()=>bldColors(),gnd,FOG,lineMat,dashMat,pathMat,bMat,scene},X:{get ALR(){return ALR},here_:()=>here_(),makeRoute:(a,b,c,d)=>makeRoute(a,b,c,d),startRoute:(r,t)=>startRoute(r,t)},S,R3,get cam(){return cam},get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
- uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
-const TURNTXT={left:'Vire à esquerda na ',right:'Vire à direita na ',straight:'Siga pela ',uleft:'Faça o retorno na ',uright:'Faça o retorno na '};
+ uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01',rb:'M12 21v-5.5M9.2 13.8a4 4 0 1 1 5.6 0M14.8 8.6L18.5 5M18.5 5h-4M18.5 5v4'};
+const TURNTXT={rb:'Na rotatória, pegue a ',left:'Vire à esquerda na ',right:'Vire à direita na ',straight:'Siga pela ',uleft:'Faça o retorno na ',uright:'Faça o retorno na '};
 function precompile(){if(!RT)return;const a=road.visible,b=show.visible,bg=scene.background,n=FOG.near,f=FOG.far,p=cam.position.clone(),q=cam.quaternion.clone();
  try{road.visible=show.visible=true;R.compile(scene,cam);
  // desenha uma vez a cena da estrada escondida, para a primeira troca de tela não travar (envia geometrias à GPU)
@@ -1740,7 +1825,7 @@ const RUMO=['N','NE','L','SE','S','SO','O','NO'];
 let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
 // conversão "difícil": tem faixas, é retorno, é fechada (> 110°) ou vem outra conversão logo depois (≤ 120 m)
 var XVON;function hardTurn(k){const st=RT.steps[k];if(!st)return false;if(st.hard!=null)return st.hard;const td=RT.cum[st.i];
- let h=!!st.lanes||/^u/.test(st.turn);if(!h){let a=frameAt(td+15).h-frameAt(td-15).h;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));h=a>1.92}
+ let h=!!st.lanes||/^u/.test(st.turn)||st.turn==='rb';if(!h){let a=frameAt(td+15).h-frameAt(td-15).h;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));h=a>1.92}
  if(!h){const n2=RT.steps[k+1];h=!!(n2&&n2.turn&&n2.turn!=='straight'&&RT.cum[n2.i]-td<=120)}return st.hard=h}
 // escreve no DOM só quando o texto muda (a cada 0,1 s eram ~25 escritas que refaziam o layout da tela)
 const TXE=new Map(),TXV=new Map();function tx(id,v,h){let e=TXE.get(id);if(!e){e=$(id);if(!e)return;TXE.set(id,e)}v=String(v);if(TXV.get(id)===v)return;TXV.set(id,v);if(h)e.innerHTML=v;else e.textContent=v};
@@ -1798,7 +1883,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const v=Math.round(S.speed);tx('#spd',v);tx('#limv',lim);$('#spdBox').classList.toggle('over',v>lim+3);
   {const deg=((S.hd*180/Math.PI)%360+360)%360;tx('#gearv',RUMO[Math.round(deg/45)%8]);tx('#gearT','Rumo '+Math.round(deg)+'°')}
   const td=nxt?nxt.turn:'end';$('#navP').setAttribute('d',ICON[td]);tx('#navD',fmtD(toTurn));
-  tx('#navS',nxt?TURNTXT[td]+nxt.nm:RT.dest?'Chegada: '+RT.dest[0]:'');
+  tx('#navS',nxt?(td==='rb'?'Na rotatória, pegue a '+nxt.ex+'ª saída'+(nxt.nm?' · '+nxt.nm:''):TURNTXT[td]+nxt.nm):RT.dest?'Chegada: '+RT.dest[0]:'');tx('#navEx',td==='rb'?nxt.ex:'');
   const real=!nxt||td!=='straight',near=real&&toTurn<400&&!S.arrived;const nav=$('#nav');
   nav.classList.toggle('far',!near);nav.classList.toggle('near',near);nav.classList.toggle('now',near&&toTurn<120);
   renderLanes(nxt,near);$('#navBar i').style.width=near?Math.round((1-toTurn/400)*100)+'%':'0';
