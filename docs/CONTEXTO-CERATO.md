@@ -210,6 +210,18 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
   - No APK, sem música, o cartão mostra "Nada tocando" no lugar da faixa de exemplo.
 - **Teclado numérico próprio** (`#kp`, `kpOpen`): todos os campos numéricos do Meu carro (somente leitura) abrem esse teclado, em vez do teclado do Android, que falhava na central. Tocar em "Odômetro" na tela inicial ou no indicador do Meu carro abre o acerto do km direto.
 
+## 5h. v0.5.0: GPS na posição real, modo livre e visual estilo Tesla
+
+- **Por que o GPS não puxava a posição:** (1) no Android, a última posição conhecida chegava antes da página estar pronta e era descartada (`push` ignora até `pageReady`); (2) a tela não tinha modo livre: o carro ficava preso na viagem de exemplo Três Coroas → Igrejinha e, ao sair dela, recalculava para Igrejinha.
+- **Android:** `Bus.lastLoc` guarda a última posição e é reenviada quando a página fica pronta. `startLocation(force)` liga todos os provedores ativos (GPS, rede, fused) mais o passivo (pega posições que a própria central já recebe). `bestLastKnown()` escolhe a melhor posição conhecida entre todos. Ponte nova: `gpsStatus()` (permissão, GPS ligado, última posição), `gpsRestart()`, `openLocationSettings()`. O evento `loc` agora traz `prov` e `age`.
+- **Início no carro:** abre sempre em modo livre na posição do GPS; sem GPS ainda, usa a última posição do Android, depois a salva no app (`lastPos`, gravada a cada 8 s) e por fim o centro de Três Coroas. A viagem de exemplo só existe no simulador do navegador.
+- **Modo livre (worker de rotas):** mensagem `snap {x,y,h,max,pe,pd,ahead,back}` acha a aresta mais próxima (distância + diferença de rumo, respeitando mão única) e devolve uma "rota virtual" de ~1,6 km à frente pela continuação mais reta (prefere o mesmo nome de rua) e 160 m atrás. Índice local das arestas num quadrado de 8 km, refeito ao sair dele (≈30 ms). Na tela: `freeAt`, `useFree`, `goFree`. `RT.free=true`, sem destino; `followGPS` refaz o snap quando o carro sai mais de 22 m da rua ou o rumo do GPS difere mais de 40° (virou numa esquina), e estende a rua perto do fim. Nome da rua e limite (maxspeed do OSM, ou estimado pela classe) aparecem no painel; radares à frente funcionam igual.
+- **Destino:** a rota parte da posição do GPS. Botão **Encerrar** no cartão da chegada/ETA volta ao modo livre; ao chegar, volta sozinho ao modo livre depois de 20 s.
+- **Status do GPS:** bolinha verde só com posição recente (âmbar sem posição há 10 s); avisa se falta permissão ou se o GPS da central está desligado; pede `gpsRestart()` a cada 30 s sem posição.
+- **Visual estilo Tesla:** velocidade grande (136 px) com "KM/H" embaixo, placa do limite com "MÁX DA VIA" e o nome da rua; câmera mais alta (8 m, 15 m atrás, FOV 44) para a estrada ocupar a tela; faixas pintadas em todas as ruas (bordas brancas contínuas e eixo tracejado, na mesma malha das ruas); rota azul sólida e fina (1,3 m) na faixa do carro; sem rota no modo livre. Tema **Dia** claro (chão cinza claro, asfalto cinza médio, prédios brancos, painéis brancos) e **Noite** escuro; **Automático** troca às 6h e 18h30 (Ajustes → Visual do GPS 3D, store `tema3d`). O mini-mapa usa paleta clara de dia e rota azul.
+- **Correção antiga encontrada:** `precompile()` podia rodar antes da rota existir (ao carregar o modelo do carro), quebrar no meio e deixar o fundo da estrada na tela Início. Agora restaura tudo no `finally`.
+- Modo Básico: ~30 mil triângulos e 18 chamadas de desenho no Dirigir.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid

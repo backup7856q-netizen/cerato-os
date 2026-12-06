@@ -1,1 +1,1 @@
-{"version": "0.4.1", "apk": "dist/cerato-os.apk", "notes": "795 radares (DNIT, ANTT, INMETRO, EPTC, OSM) e radar 3D no GPS, prédios fora das ruas, teclado próprio para o odômetro, ajuda para liberar a música do Spotify", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.5.0", "apk": "dist/cerato-os.apk", "notes": "GPS 3D estilo Tesla (dia e noite), abre sempre na posição real do GPS e segue o carro pelas ruas em modo livre, sem destino", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

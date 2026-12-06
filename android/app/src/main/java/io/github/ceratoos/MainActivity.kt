@@ -65,6 +65,8 @@ class MainActivity : ComponentActivity() {
                 .put("brg", if (l.hasBearing()) l.bearing.toDouble() else JSONObject.NULL)
                 .put("alt", if (l.hasAltitude()) l.altitude else JSONObject.NULL)
                 .put("acc", if (l.hasAccuracy()) l.accuracy.toDouble() else 99.0)
+                .put("prov", l.provider ?: "")
+                .put("age", ((System.currentTimeMillis() - l.time) / 1000).coerceAtLeast(0))
             Bus.emit("loc", o)
         }
         @Deprecated("Deprecated in Java")
@@ -121,6 +123,8 @@ class MainActivity : ComponentActivity() {
             override fun onPageFinished(v: WebView, url: String) {
                 pageReady = true
                 Bus.lastMedia?.let { push("media", it) }
+                // a posição conhecida chega antes da página: reenvia para o GPS 3D abrir onde o carro está
+                Bus.lastLoc?.let { push("loc", it) }
                 sendVolume()
             }
         }
@@ -241,23 +245,42 @@ class MainActivity : ComponentActivity() {
         if (code == 7) startLocation()
     }
 
+    fun hasLocPerm() = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+
+    /** Melhor posição já conhecida entre todos os provedores (GPS da central, rede, fused, passivo). */
     @SuppressLint("MissingPermission")
-    private fun startLocation() {
-        if (locStarted) return
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
-            != PackageManager.PERMISSION_GRANTED
-        ) return
+    fun bestLastKnown(): Location? {
+        if (!hasLocPerm()) return null
         val lm = getSystemService(LOCATION_SERVICE) as LocationManager
-        try {
-            if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER))
-                lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, locListener, Looper.getMainLooper())
-            if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
-                lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 5000L, 0f, locListener, Looper.getMainLooper())
-            if (Build.VERSION.SDK_INT >= 24) gnssCallback?.let { lm.registerGnssStatusCallback(it, main) }
-            lm.getLastKnownLocation(LocationManager.GPS_PROVIDER)?.let { locListener.onLocationChanged(it) }
-            locStarted = true
-        } catch (_: Exception) {
+        var best: Location? = null
+        for (p in try { lm.allProviders } catch (_: Exception) { emptyList<String>() }) {
+            val l = try { lm.getLastKnownLocation(p) } catch (_: Exception) { null } ?: continue
+            if (best == null || l.time > best.time + 60_000 || (l.time > best.time - 60_000 && l.accuracy < best.accuracy)) best = l
         }
+        return best
+    }
+
+    /** Liga todos os provedores ativos. Chamado no início, ao voltar ao app e quando a página pede (sem fix). */
+    @SuppressLint("MissingPermission")
+    fun startLocation(force: Boolean = false) {
+        if (locStarted && !force) return
+        if (!hasLocPerm()) return
+        val lm = getSystemService(LOCATION_SERVICE) as LocationManager
+        if (force) try { lm.removeUpdates(locListener) } catch (_: Exception) {}
+        var any = false
+        val provs = try { lm.getProviders(true) } catch (_: Exception) { emptyList<String>() }
+        for (p in provs) {
+            if (p == LocationManager.PASSIVE_PROVIDER) continue
+            val every = if (p == LocationManager.GPS_PROVIDER) 1000L else 3000L
+            try { lm.requestLocationUpdates(p, every, 0f, locListener, Looper.getMainLooper()); any = true } catch (_: Exception) {}
+        }
+        // o passivo pega posições que outros apps (ex.: o GPS da própria central) já estão recebendo
+        try { lm.requestLocationUpdates(LocationManager.PASSIVE_PROVIDER, 1000L, 0f, locListener, Looper.getMainLooper()); any = true } catch (_: Exception) {}
+        try { if (Build.VERSION.SDK_INT >= 24) gnssCallback?.let { lm.registerGnssStatusCallback(it, main) } } catch (_: Exception) {}
+        bestLastKnown()?.let { locListener.onLocationChanged(it) }
+        locStarted = any
     }
 
     private fun stopLocation() {

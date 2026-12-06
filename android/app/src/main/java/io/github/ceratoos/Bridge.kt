@@ -97,4 +97,18 @@ class Bridge(private val act: MainActivity) {
     @JavascriptInterface fun checkUpdate() = updater.check()
     @JavascriptInterface fun peekUpdate() = updater.peek()
     @JavascriptInterface fun appVersion(): String = BuildConfig.VERSION_NAME
+
+    // ---------- GPS ----------
+    /** Estado do GPS: permissão, provedores ligados e a última posição conhecida (para abrir já no lugar certo). */
+    @JavascriptInterface fun gpsStatus(): String {
+        val lm = act.getSystemService(android.location.LocationManager::class.java)
+        val o = JSONObject().put("perm", act.hasLocPerm())
+        try { o.put("gps", lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER)).put("provs", JSONArray(lm.getProviders(true))) } catch (_: Exception) {}
+        act.bestLastKnown()?.let { o.put("lat", it.latitude).put("lon", it.longitude).put("acc", it.accuracy.toDouble()).put("age", (System.currentTimeMillis() - it.time) / 1000) }
+        return o.toString()
+    }
+    @JavascriptInterface fun gpsRestart() { act.runOnUiThread { act.startLocation(true) } }
+    @JavascriptInterface fun openLocationSettings() {
+        act.runOnUiThread { try { act.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+    }
 }

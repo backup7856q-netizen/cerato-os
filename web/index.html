@@ -254,6 +254,32 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .seg button,.sheet .x,.pbtn{background:#ffffff0a;border:0}
 .tb{height:4px}.tb>i{background:var(--ac)}#tbCar{width:12px;height:12px;margin:-6px 0 0 -6px;box-shadow:0 0 0 3px #0e0f12}
 #tbDots i{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;box-shadow:none}
+/* GPS 3D ESTILO TESLA: velocidade grande, limite da via, mapa ocupando a tela; tema claro de dia */
+#spdBox{left:36px;top:60px;flex-direction:column;align-items:flex-start;gap:0}
+#spd{font:300 136px/0.8 "Barlow Semi Condensed";letter-spacing:-4px}
+#spdBox .u{padding:12px 0 0 6px;font:600 15px "Barlow Semi Condensed";letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+#limRow{display:flex;align-items:center;gap:12px;margin-top:20px}
+#lim{width:60px;height:60px;border-width:6px;font-size:25px;margin:0;box-sizing:border-box;flex:none}
+#limRow .lt b{display:block;font:600 12px "Barlow Semi Condensed";letter-spacing:.16em;color:var(--mut)}
+#limRow .lt span{display:block;color:var(--ink);font-size:16px;font-weight:500;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gear{display:none}
+#pip{width:340px;height:220px}#pip.big{width:560px;height:380px}
+#stage.free #nav,#stage.free #eta{display:none}
+#eta .end{float:left;margin:-2px 14px 0 -6px;padding:8px 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);background:#ffffff0d}
+.gps.wait i{background:#ffb020}
+#stage.day[data-mode=drive]{--ink:#17181b;--mut:#62656d}
+#stage.day[data-mode=drive] .bar,#stage.day[data-mode=drive] .vol{color:#3a3c42}
+#stage.day[data-mode=drive] #clock,#stage.day[data-mode=drive] #spd{color:#111}
+#stage.day[data-mode=drive] #spdBox.over #spd{color:var(--ac)}
+#stage.day[data-mode=drive] .glass,#stage.day[data-mode=drive] #nav.far,#stage.day[data-mode=drive] #eta{background:#f8f8f9eb;color:#17181b;box-shadow:0 8px 28px #0000001f}
+#stage.day[data-mode=drive] #navS,#stage.day[data-mode=drive] #nav.far #navS,#stage.day[data-mode=drive] #eta span,#stage.day[data-mode=drive] #radar small,#stage.day[data-mode=drive] #ntf span{color:#3a3c42}
+#stage.day[data-mode=drive] #nav.far #navI .sv{color:#17181b}
+#stage.day[data-mode=drive] .dock{background:linear-gradient(#cfd1d500,#cfd1d5f2 45%)}
+#stage.day[data-mode=drive] .dock .ic.on{color:#111}
+#stage.day[data-mode=drive] .ctl .pp{background:#17181b;color:#fff}
+#stage.day[data-mode=drive] .prog,#stage.day[data-mode=drive] .tb,#stage.day[data-mode=drive] #eta .end{background-color:#0000000f}
+#stage.day[data-mode=drive] #pip .zoom button,#stage.day[data-mode=drive] #pipSt{background:#f8f8f9e0;color:#17181b}
+#stage.day[data-mode=drive] #radar{background:#fffffff2}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -272,11 +298,12 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
  </div>
 
  <div class="drv">
-  <div id="spdBox"><div id="spd">0</div><div class="u">km/h</div><div id="lim"><span id="limv">60</span></div></div>
+  <div id="spdBox"><div id="spd">0</div><div class="u">km/h</div>
+   <div id="limRow"><div id="lim"><span id="limv">60</span></div><div class="lt"><b>MÁX DA VIA</b><span id="stName">—</span></div></div></div>
   <div id="gear" class="glass"><b id="gearv">N</b><span id="gearT">Rumo</span></div>
   <div id="nav" class="glass"><div id="navI"><svg class="sv" viewBox="0 0 24 24"><path id="navP" d="M12 20V5M7 10l5-5 5 5"/></svg></div>
    <div style="flex:1"><span id="navD">—</span><span id="navS">—</span><span id="navN"></span></div><div id="navBar"><i></i></div></div>
-  <div id="eta" class="glass"><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small>
+  <div id="eta" class="glass"><button class="end" data-act="endRoute">Encerrar</button><b id="etaT">--:--</b><span id="etaR">—</span><small id="etaDest">—</small>
    <div id="prog"><div class="tb"><i id="tbF"></i><div id="tbDots"></div><em id="tbCar"></em></div>
     <div class="tl"><span id="tbDone">0 km</span><span id="tbPct">0%</span><span id="tbLeft">—</span></div><small id="tbRad"></small></div></div>
   <div id="mini" class="glass player"><div class="art" data-art></div>
@@ -376,7 +403,8 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
  </div>
  <div class="sheet" id="setSheet" hidden><h2>Ajustes</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="set">
-   <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
+   <div class="card"><h3>Visual do GPS 3D</h3><p>Dia: claro como o da Tesla. Noite: escuro. Automático troca sozinho às 6h e às 18h30.</p><div class="seg" id="segTh"></div></div>
+   <div class="card"><h3>Cor de destaque</h3><p>Dock, alertas e anel do carro. A rota é sempre azul.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Cerato</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
    <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
    <div class="card"><h3>Meu carro</h3><p>Odômetro pelo GPS, abastecimentos e consumo, manutenção e documentos.</p><button class="btn" data-act="car">Abrir</button></div>
@@ -556,8 +584,61 @@ onmessage=e=>{const m=e.data;
   let o=64;const I=n=>{const a=new Int32Array(b,o,n);o+=n*4;return a},U=n=>{const a=new Uint32Array(b,o,n);o+=n*4;return a};
   nx=I(N);ny=I(N);cellOff=U(GW*GH+1);adjOff=U(N+1);adj=U(A);ea=U(E);eb=U(E);el=new Float32Array(b,o,E);o+=E*4;en=U(E);goff=U(E+1);geo=I(2*G);
   ef=new Uint8Array(b,o,E);o+=E;es=new Uint8Array(b,o,E);g=new Float32Array(N);pe=new Int32Array(N);cl=new Uint8Array(N);postMessage({ready:N});return}
- if(m.route){let r;try{r=route(m.route)}catch(x){r={err:'erro '+x.message}}
+ if(m.route||m.snap){let r;try{r=m.route?route(m.route):snap(m.snap)}catch(x){r={err:'erro '+x.message}}
   postMessage({id:m.id,r},r.pts?[r.pts.buffer,r.sc.buffer,r.sn.buffer,r.ss.buffer]:[])}};
+// ---- modo livre: acha a rua onde o carro está (GPS + rumo) e segue por ela, sempre pela continuação mais reta ----
+let LB=null,LE=null;
+function local(x,y){if(LB&&x>LB[0]+1500&&x<LB[2]-1500&&y>LB[1]+1500&&y<LB[3]-1500)return;const H=4000;LB=[x-H,y-H,x+H,y+H];const out=[];
+ const In=(px,py)=>px>LB[0]&&px<LB[2]&&py>LB[1]&&py<LB[3];
+ for(let e=0;e<E;e++){let ok=In(nx[ea[e]],ny[ea[e]])||In(nx[eb[e]],ny[eb[e]]);if(!ok)for(let k=goff[e];k<goff[e+1];k++)if(In(geo[2*k],geo[2*k+1])){ok=true;break}if(ok)out.push(e)}
+ LE=Int32Array.from(out)}
+function poly(e){const a=ea[e],b=eb[e],p=[nx[a],ny[a]];for(let k=goff[e];k<goff[e+1];k++)p.push(geo[2*k],geo[2*k+1]);p.push(nx[b],ny[b]);return p}
+function has(u,v){for(let k=adjOff[u];k<adjOff[u+1];k++)if(adj[k]===v)return true;return false}
+const angd=(a,b)=>{let d=a-b;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))};
+// pontos de uma aresta saindo do nó u (na ordem certa)
+function from(e,u){const p=poly(e);if(ea[e]===u)return p;const o=[];for(let k=p.length-2;k>=0;k-=2)o.push(p[k],p[k+1]);return o}
+function headOf(p,i0,dir){let i=i0,L=0;const x=p[i0],y=p[i0+1];while(true){const j=i+2*dir;if(j<0||j>p.length-2)break;i=j;L=Math.hypot(p[i]-x,p[i+1]-y);if(L>12)break}
+ return L>0.1?Math.atan2(p[i]-x,-(p[i+1]-y)):null}
+// continua a partir do nó u (chegou pela aresta ce com rumo h) até somar len metros; out recebe [x,y,e]
+function walk(u,ce,h,len,out){let tot=0;
+ for(let it=0;it<400&&tot<len;it++){let be=-1,bs=9,bp=null;
+  for(let k=adjOff[u];k<adjOff[u+1];k++){const d=adj[k],e=d>>>1;if(e===ce)continue;const p=from(e,u),h0=headOf(p,0,1);if(h0==null)continue;
+   const t=angd(h,h0)+(en[e]!==en[ce]?0.35:0)+((ef[e]&7)>(ef[ce]&7)?0.08:0);if(t<bs){bs=t;be=e;bp=p}}
+  if(be<0||bs>2.2)break;
+  for(let k=2;k<bp.length;k+=2){tot+=Math.hypot(bp[k]-bp[k-2],bp[k+1]-bp[k-1]);out.push([bp[k],bp[k+1],be])}
+  const hh=headOf(bp,bp.length-2,-1);h=hh==null?h:hh+Math.PI;u=ea[be]===u?eb[be]:ea[be];ce=be}
+ return tot}
+function snap(q){local(q.x,q.y);let best=1e9,be=-1,bdir=1,bk=0,bt=0,bd=0;
+ for(let j=0;j<LE.length;j++){const e=LE[j],p=poly(e);let f=-1,r=-1;
+  for(let k=0;k+3<p.length;k+=2){const ax=p[k],ay=p[k+1],dx=p[k+2]-ax,dy=p[k+3]-ay,l2=dx*dx+dy*dy;if(!l2)continue;
+   if(Math.min(ax,ax+dx)>q.x+q.max||Math.max(ax,ax+dx)<q.x-q.max||Math.min(ay,ay+dy)>q.y+q.max||Math.max(ay,ay+dy)<q.y-q.max)continue;
+   let t=((q.x-ax)*dx+(q.y-ay)*dy)/l2;t=t<0?0:t>1?1:t;const d=Math.hypot(q.x-ax-dx*t,q.y-ay-dy*t);if(d>q.max)continue;
+   if(f<0){f=has(ea[e],e*2)?1:0;r=has(eb[e],e*2+1)?1:0;if(!f&&!r)f=r=1}
+   const sh=Math.atan2(dx,-dy);let cost=d,dir;
+   if(q.h!=null){const af=f?angd(q.h,sh):9,ar=r?angd(q.h,sh+Math.PI):9;dir=af<=ar?1:-1;cost+=Math.min(af,ar)*(q.w||14)}
+   else dir=e===q.pe&&(q.pd===1?f:r)?q.pd:f?1:-1;
+   if(e===q.pe)cost-=6;
+   if(cost<best){best=cost;be=e;bdir=dir;bk=k;bt=t;bd=d}}}
+ if(be<0)return{err:'fora'};
+ const p=poly(be),px=p[bk]+(p[bk+2]-p[bk])*bt,py=p[bk+1]+(p[bk+3]-p[bk+1])*bt;
+ const F=[],B=[],na=ea[be],nb=eb[be];
+ // à frente
+ if(bdir===1){for(let k=bk+2;k<p.length;k+=2)F.push([p[k],p[k+1],be])}else{for(let k=bk;k>=0;k-=2)F.push([p[k],p[k+1],be])}
+ {let tot=0,lx=px,ly=py;for(const a of F){tot+=Math.hypot(a[0]-lx,a[1]-ly);lx=a[0];ly=a[1]}
+  const n=F.length,h=n>1?Math.atan2(F[n-1][0]-F[n-2][0],-(F[n-1][1]-F[n-2][1])):Math.atan2(F[0][0]-px,-(F[0][1]-py));
+  walk(bdir===1?nb:na,be,h,Math.max(0,q.ahead-tot),F)}
+ // atrás (só para desenhar a rua logo atrás do carro)
+ if(bdir===1){for(let k=bk;k>=0;k-=2)B.push([p[k],p[k+1],be])}else{for(let k=bk+2;k<p.length;k+=2)B.push([p[k],p[k+1],be])}
+ {let tot=0,lx=px,ly=py;for(const a of B){tot+=Math.hypot(a[0]-lx,a[1]-ly);lx=a[0];ly=a[1]}
+  const n=B.length,h=n>1?Math.atan2(B[n-1][0]-B[n-2][0],-(B[n-1][1]-B[n-2][1])):0;if(tot<q.back)walk(bdir===1?na:nb,be,h,q.back-tot,B)}
+ const P=[],SC=[],SN=[],SS=[];let s0=0;
+ const add=(x,y,e)=>{const n=P.length;if(n&&Math.abs(P[n-2]-x)<0.05&&Math.abs(P[n-1]-y)<0.05)return;if(n){SC.push(ef[e]&7);SN.push(en[e]);SS.push(es[e])}P.push(x,y)};
+ for(let i=B.length-1;i>=0;i--)add(B[i][0],B[i][1],i+1<B.length?B[i+1][2]:B[i][2]);
+ add(px,py,B.length?B[0][2]:be);
+ for(let i=0;i<P.length-2;i+=2)s0+=Math.hypot(P[i+2]-P[i],P[i+3]-P[i+1]);
+ for(const a of F)add(a[0],a[1],a[2]);
+ if(P.length<4)return{err:'curta'};
+ return{pts:Int32Array.from(P.map(Math.round)),sc:Uint8Array.from(SC),sn:Uint32Array.from(SN),ss:Uint8Array.from(SS),time:0,s0,e:be,dir:bdir,d:bd}}
 function nearest(x,y,out){const cx=Math.floor(x/CELL)-gx0,cy=Math.floor(y/CELL)-gy0;let b=-1,bd=Infinity;
  for(let R=0;R<=8;R++){for(let j=cy-R;j<=cy+R;j++){if(j<0||j>=GH)continue;for(let i=cx-R;i<=cx+R;i++){if(i<0||i>=GW||Math.max(Math.abs(i-cx),Math.abs(j-cy))!==R)continue;
    const c=j*GW+i;for(let k=cellOff[c];k<cellOff[c+1];k++){if(out&&adjOff[k]===adjOff[k+1])continue;const d=(nx[k]-x)**2+(ny[k]-y)**2;if(d<bd){bd=d;b=k}}}}
@@ -589,6 +670,16 @@ function startRouter(){return fetch(MAPA+'graph.bin').then(r=>{if(!r.ok)throw ne
 function makeRoute(fromXY,dest,cb){const id=++rq;
  RCB.set(id,r=>{if(!r||r.err){cb(null,r&&r.err);return}cb(buildRoute(r,dest))});
  RWK.postMessage({id,route:{x1:fromXY[0],y1:fromXY[1],x2:dest[2],y2:dest[3]}})}
+// modo livre: rota "virtual" pela rua em que o carro está, seguindo em frente (refeita ao virar ou perto do fim)
+let snapping=false,snapT=0;
+function freeAt(x,y,h,max,cb){if(snapping||!RWK){return}snapping=true;snapT=performance.now();const id=++rq;
+ RCB.set(id,r=>{snapping=false;if(!r||r.err){cb&&cb(null);return}const R_=buildRoute(r,null);R_.free=true;R_.s0=r.s0;R_.fe=r.e;R_.fd=r.dir;cb&&cb(R_)});
+ RWK.postMessage({id,snap:{x,y,h:h==null?null:h,max,pe:RT&&RT.free?RT.fe:-1,pd:RT&&RT.free?RT.fd:1,ahead:1600,back:160}})}
+function useFree(r,first){const old=RT?at(S.s):null;RT=r;S.s=r.s0;S.arrived=false;stage.classList.remove('arrived');stage.classList.add('free');
+ const me=at(S.s);if(first||!old||Math.hypot(me.x-old.x,me.y-old.y)>150){S.hd=frameAt(S.s).h;S.ch=S.hd;S.cp=null;first=true}
+ rebuildAhead();renderTripDots();if(first||!r3dAt||Math.hypot(me.x-r3dAt[0],me.y-r3dAt[1])>400)buildRoads3D()}
+function goFree(msg){const a=RT?at(S.s):{x:0,y:0},p=real()&&G.fix?{x:G.x,y:G.y,h:G.h}:{x:a.x,y:a.y,h:S.hd};
+ freeAt(p.x,p.y,p.h,80,r=>{if(r){useFree(r,true);S.dest=null;renderDests();if(msg)toast(msg)}else toast('Não achei uma rua aqui perto')})}
 function townLimit(x,y,c){if(c>2)return LIMC[c];let near=1e18;for(const t of TOWNS){const d=(t[2]-x)**2+(t[3]-y)**2;if(d<near)near=d}return Math.sqrt(near)>2600?(c<=1?80:60):LIMC[c]}
 function buildRoute(r,dest){const f=r.pts,P=[];for(let i=0;i<f.length;i+=2)P.push([f[i],f[i+1]]);
  const cum=[0];for(let i=1;i<P.length;i++)cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
@@ -671,11 +762,12 @@ function updRadar(lim){const L=RT.radars||[];let nx=null,d=1e9;
  $('#tbPct').textContent=Math.round(pct*100)+'%';$('#tbDone').textContent=fmtD(S.s)+' feitos';$('#tbLeft').textContent='faltam '+fmtD(Math.max(0,RT.total-S.s));
  const dots=$('#tbDots').children;let nr=null;for(let i=0;i<L.length;i++){const past=L[i].s<S.s-12;if(dots[i])dots[i].classList.toggle('past',past);if(!past&&!nr)nr=L[i]}
  $('#tbRad').textContent=!RADARS.length?'':nr?'Próximo radar: '+nr.lim+' km/h em '+fmtD(Math.max(0,nr.s-S.s))+' · '+L.length+' na rota':L.length?'Sem mais radares até o destino':'Nenhum radar na rota'}
-const RSTY=[['#5b4a50',26,3.2],['#4a4c56',22,2.8],['#3a3c46',18,2.4],['#2c2e36',14,1.8],['#1f2128',10,1.2]];
+const RSTY=[['#5b4a50',26,3.2],['#4a4c56',22,2.8],['#3a3c46',18,2.4],['#2c2e36',14,1.8],['#1f2128',10,1.2]],RSTYD=[['#ffffff',26,3.6],['#ffffff',22,3.2],['#fdfdfd',18,2.6],['#f6f6f7',14,2],['#f1f1f3',10,1.4]];
+const MPAL={n:{bg:'#0a0b0e',w:'#0e1c2a',v:'#12263a',done:'#4a4c55',lab:'#0a0b0e',big:'#e6e7ea',sm:'#8a8c95',r:RSTY},d:{bg:'#dcdee2',w:'#a9c3dd',v:'#b5cbe2',done:'#9a9ca2',lab:'#eef0f2',big:'#2a2b30',sm:'#6a6d75',r:RSTYD}};
 function drawMap(cv,o){
  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!MM||!RT)return;const dpr=Math.min(devicePixelRatio,LITE?1:2);
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
- const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#0a0b0e';c.fillRect(0,0,w,h);
+ const c=cv.getContext('2d'),M=o.rot&&thDay?MPAL.d:MPAL.n,RTE=o.rot?'#2a64f0':S.accent;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=M.bg;c.fillRect(0,0,w,h);
  const me=at(S.s);let z=o.zoom,cx=w/2,cy=h*o.cy,mx=me.x,my=me.y,rot=o.rot?S.hd:0;
  if(o.fit){let a=1e9,b=1e9,A=-1e9,B=-1e9;for(const p of RT.P){a=Math.min(a,p[0]);A=Math.max(A,p[0]);b=Math.min(b,p[1]);B=Math.max(B,p[1])}
   const pad=Math.max(900,(A-a+B-b)*0.08);z=Math.min(w/(A-a+pad),(h-110)/(B-b+pad*0.7));mx=(a+A)/2;my=(b+B)/2;cy=h/2-14}
@@ -686,24 +778,25 @@ function drawMap(cv,o){
  if(ts.every(t=>!t))ts.push(tile('t0'));
  ts=ts.filter(Boolean);
  c.save();c.translate(cx,cy);c.rotate(-rot);c.scale(z,z);c.translate(-mx,-my);c.lineCap='round';c.lineJoin='round';
- c.fillStyle='#0e1c2a';for(const t of ts)for(const p of t.w)c.fill(p);
- c.strokeStyle='#12263a';c.lineWidth=Math.max(2.5/z,20);for(const t of ts)for(const p of t.v)c.stroke(p);
- for(let cl=4;cl>=0;cl--){if(cl===4&&z<0.1)continue;if(cl===3&&z<0.03)continue;const st=RSTY[cl];c.strokeStyle=st[0];c.lineWidth=Math.max(st[2]/z,st[1]);
+ c.fillStyle=M.w;for(const t of ts)for(const p of t.w)c.fill(p);
+ c.strokeStyle=M.v;c.lineWidth=Math.max(2.5/z,20);for(const t of ts)for(const p of t.v)c.stroke(p);
+ for(let cl=4;cl>=0;cl--){if(cl===4&&z<0.1)continue;if(cl===3&&z<0.03)continue;const st=M.r[cl];c.strokeStyle=st[0];c.lineWidth=Math.max(st[2]/z,st[1]);
   for(const t of ts)for(const R of t.r){if(R.c!==cl)continue;const b=R.bb;if(b[2]<vb[0]||b[0]>vb[2]||b[3]<vb[1]||b[1]>vb[3])continue;c.stroke(R.p)}}
- const P=RT.P,si=me.i,step=Math.max(1,Math.floor(P.length/4000));
- c.strokeStyle='#4a4c55';c.lineWidth=Math.max(4/z,10);c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=si;i+=step)c.lineTo(P[i][0],P[i][1]);c.lineTo(me.x,me.y);c.stroke();
- c.beginPath();c.moveTo(me.x,me.y);for(let i=si+1;i<P.length;i+=step)c.lineTo(P[i][0],P[i][1]);c.lineTo(P[P.length-1][0],P[P.length-1][1]);c.strokeStyle=S.accent+'40';c.lineWidth=Math.max(13/z,30);c.stroke();c.strokeStyle=S.accent;c.lineWidth=Math.max(5/z,12);c.stroke();
+ const P=RT.P,si=me.i,step=Math.max(1,Math.floor(P.length/4000));if(!RT.free){
+ c.strokeStyle=M.done;c.lineWidth=Math.max(4/z,10);c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=si;i+=step)c.lineTo(P[i][0],P[i][1]);c.lineTo(me.x,me.y);c.stroke();
+ c.beginPath();c.moveTo(me.x,me.y);for(let i=si+1;i<P.length;i+=step)c.lineTo(P[i][0],P[i][1]);c.lineTo(P[P.length-1][0],P[P.length-1][1]);c.strokeStyle=RTE+'40';c.lineWidth=Math.max(13/z,30);c.stroke();c.strokeStyle=RTE;c.lineWidth=Math.max(5/z,12);c.stroke();
+}
  c.fillStyle='#ffb020';c.strokeStyle='#0a0b0e';c.lineWidth=2/z;for(const q of RT.radars||[]){if(q.s<S.s-12)continue;c.beginPath();c.arc(q.x,q.y,6/z,0,7);c.fill();c.stroke()}
  c.restore();
  const W2S=(x,y)=>{const dx=(x-mx)*z,dy=(y-my)*z,cs=Math.cos(-rot),sn=Math.sin(-rot);return[cx+dx*cs-dy*sn,cy+dx*sn+dy*cs]};
  c.textAlign='center';c.textBaseline='middle';
  for(const p of PLACES){const ty=p[1];if(ty>3||(ty===1&&r>150000)||(ty===2&&r>25000)||(ty===3&&z<0.25))continue;
   if(p[2]<vb[0]||p[2]>vb[2]||p[3]<vb[1]||p[3]>vb[3])continue;const[sx,sy]=W2S(p[2],p[3]);if(sx<-80||sx>w+80||sy<-20||sy>h+20)continue;const big=ty<=1;
-  c.font=big?'600 15px Barlow':'500 11px Barlow';c.lineWidth=4;c.strokeStyle='#0a0b0e';c.strokeText(p[0],sx,sy);c.fillStyle=big?'#e6e7ea':'#8a8c95';c.fillText(p[0],sx,sy)}
- const E=P[P.length-1],[ex,ey]=W2S(E[0],E[1]);c.fillStyle='#fff';c.beginPath();c.arc(ex,ey,8,0,7);c.fill();c.fillStyle=S.accent;c.beginPath();c.arc(ex,ey,4.5,0,7);c.fill();
+  c.font=big?'600 15px Barlow':'500 11px Barlow';c.lineWidth=4;c.strokeStyle=M.lab;c.strokeText(p[0],sx,sy);c.fillStyle=big?M.big:M.sm;c.fillText(p[0],sx,sy)}
+ if(!RT.free){const E=P[P.length-1],[ex,ey]=W2S(E[0],E[1]);c.fillStyle='#fff';c.beginPath();c.arc(ex,ey,8,0,7);c.fill();c.fillStyle=S.accent;c.beginPath();c.arc(ex,ey,4.5,0,7);c.fill()}
  const[px,py]=W2S(me.x,me.y);c.save();c.translate(px,py);c.rotate(S.hd-rot);
- c.fillStyle=S.accent+'38';c.beginPath();c.arc(0,0,o.fit?14:22,0,7);c.fill();
- const k=o.fit?0.7:1;c.scale(k,k);c.fillStyle='#fff';c.strokeStyle=S.accent;c.lineWidth=3;c.beginPath();c.moveTo(0,-14);c.lineTo(10,11);c.lineTo(0,6);c.lineTo(-10,11);c.closePath();c.fill();c.stroke();c.restore();
+ c.fillStyle=RTE+'38';c.beginPath();c.arc(0,0,o.fit?14:22,0,7);c.fill();
+ const k=o.fit?0.7:1;c.scale(k,k);c.fillStyle='#fff';c.strokeStyle=RTE;c.lineWidth=3;c.beginPath();c.moveTo(0,-14);c.lineTo(10,11);c.lineTo(0,6);c.lineTo(-10,11);c.closePath();c.fill();c.stroke();c.restore();
  if(!FULL&&w>500){c.font='500 11px Barlow';c.fillStyle='#8a8c95';c.textAlign='left';c.fillText('Mapa básico do Vale do Paranhana · instale o mapa do RS em Ajustes',10,h-12)}}
 
 /* ============ 3D ============ */
@@ -847,7 +940,11 @@ const ringMat=new THREE.MeshBasicMaterial({color:S.accent});
 const road=new THREE.Group();scene.add(road);
 const LANE=1.7,SIMK=2;
 const gnd=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshBasicMaterial({color:0x020203}));gnd.rotation.x=-Math.PI/2;gnd.position.y=-0.05;road.add(gnd);
-const RW=[13,11,9,7.5,6.5],RC=[0x34353b,0x313238,0x2e2f35,0x2b2c31,0x28292e],RE=0x4a4c54;
+const RW=[13,11,9,7.5,6.5];
+// temas do GPS 3D. Dia: chão cinza claro, asfalto cinza médio, faixas brancas, prédios brancos (como o da Tesla). Noite: escuro.
+const TH={day:{bg:0xd2d4d8,fog:[120,600],road:[0x9a9ca2,0x9ea0a6,0xa2a4aa,0xa7a9ae,0xacaeb3],edge:0xc2c4c8,line:0xffffff,dash:0xffffff,b:[0.95,0.70,0.84],tint:1.02},
+ night:{bg:0x0b0c0f,fog:[90,440],road:[0x34353b,0x313238,0x2e2f35,0x2b2c31,0x28292e],edge:0x3d3f46,line:0x9c9ea6,dash:0x7c7e86,b:[0.36,0.12,0.25],tint:1.12}};
+let T=TH.night;const ROUTE=0x2a64f0;
 let roadMesh=null;
 function swapMesh(old,geo,mat){if(old){road.remove(old);old.geometry.dispose()}const m=new THREE.Mesh(geo,mat);road.add(m);return m}
 function geoOf(pos,extra){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));for(const k in extra)g.setAttribute(k,new THREE.Float32BufferAttribute(extra[k][0],extra[k][1]));return g}
@@ -860,7 +957,9 @@ function chaikin(f,n){for(let k=0;k<n;k++){if(f.length<6)return f;const o=[f[0],
 const hash=(x,y)=>{let h=Math.imul((x|0)^0x9e3779b1,0x85ebca6b)^Math.imul((y|0)^0xc2b2ae35,0x27d4eb2f);h^=h>>>15;h=Math.imul(h,0x2c1b3c6d);h^=h>>>12;return(h>>>0)/4294967296};
 // prédios: caixa com degradê (base escura, topo claro) que some na neblina; um InstancedMesh só
 const bGeo=(()=>{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,0.5,0);const p=g.attributes.position,n=g.attributes.normal,c=[];
- for(let i=0;i<p.count;i++){const top=n.getY(i)>0.5,y=p.getY(i),v=Math.pow(top?0.36:0.12+y*0.13,2.2);c.push(v,v,v*1.12)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})();
+ for(let i=0;i<p.count;i++)c.push(0,0,0);g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g})();
+function bldColors(){const p=bGeo.attributes.position,n=bGeo.attributes.normal,c=bGeo.attributes.color,[t,s0,s1]=T.b;
+ for(let i=0;i<p.count;i++){const top=n.getY(i)>0.5,v=Math.pow(top?t:s0+p.getY(i)*(s1-s0),2.2);c.setXYZ(i,v,v,Math.min(1,v*T.tint))}c.needsUpdate=true}
 const bMat=new THREE.MeshBasicMaterial({vertexColors:true});
 let bMesh=null;const MAXB=BASIC?180:LITE?300:550;
 function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];const vb=[me.x-RAD,me.y-RAD,me.x+RAD,me.y+RAD],seen=new Set();
@@ -881,8 +980,18 @@ function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];con
    tri(ax+nx,az+nz,ax-nx,az-nz,bx+nx,bz+nz);tri(ax-nx,az-nz,bx-nx,bz-nz,bx+nx,bz+nz)}
   for(let i=0;i<f.length;i+=(i===0||i>=f.length-4?2:4)){const x=f[i],z=f[i+1];for(let k=0;k<cap;k++){const a1=k/cap*6.2832,a2=(k+1)/cap*6.2832;tri(x,z,x+Math.cos(a2)*w,z+Math.sin(a2)*w,x+Math.cos(a1)*w,z+Math.sin(a1)*w)}}};
  // contorno claro primeiro (por baixo), depois o asfalto: dá o desenho de "mapa" às ruas
- for(const[c,f]of ROADS)strip(f,RW[c]/2+0.45,0.004+(4-c)*0.004,RE);
- for(const[c,f]of ROADS)strip(f,RW[c]/2,0.022+(4-c)*0.004,RC[c]);
+ for(const[c,f]of ROADS)strip(f,RW[c]/2+0.45,0.004+(4-c)*0.004,T.edge);
+ for(const[c,f]of ROADS)strip(f,RW[c]/2,0.022+(4-c)*0.004,T.road[c]);
+ // faixas pintadas: bordas contínuas e eixo tracejado em todas as ruas (como a Tesla desenha)
+ const quad=(x1,z1,x2,z2,x3,z3,x4,z4,y)=>{pos.push(x1,y,z1,x2,y,z2,x3,y,z3,x2,y,z2,x4,y,z4,x3,y,z3);for(let k=0;k<6;k++)col.push(cc.r,cc.g,cc.b)};
+ const edgeL=(f,o,hw,y)=>{for(let i=0;i+3<f.length;i+=2){const ax=f[i],az=f[i+1],bx=f[i+2],bz=f[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.01)continue;const nx=-(bz-az)/L,nz=(bx-ax)/L,e=Math.min(0.6,L*0.5),ux=(bx-ax)/L*e,uz=(bz-az)/L*e;
+   quad(ax-ux+nx*(o-hw),az-uz+nz*(o-hw),ax-ux+nx*(o+hw),az-uz+nz*(o+hw),bx+ux+nx*(o-hw),bz+uz+nz*(o-hw),bx+ux+nx*(o+hw),bz+uz+nz*(o+hw),y)}};
+ const dashL=(f,hw,y,on,per)=>{let D=0;for(let i=0;i+3<f.length;i+=2){const ax=f[i],az=f[i+1],bx=f[i+2],bz=f[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.01)continue;const ux=(bx-ax)/L,uz=(bz-az)/L,nx=-uz*hw,nz=ux*hw;
+   for(let s0=Math.floor(D/per)*per;s0<D+L;s0+=per){const a=Math.max(s0,D)-D,b=Math.min(s0+on,D+L)-D;if(b<=a)continue;quad(ax+ux*a+nx,az+uz*a+nz,ax+ux*a-nx,az+uz*a-nz,ax+ux*b+nx,az+uz*b+nz,ax+ux*b-nx,az+uz*b-nz,y)}D+=L}};
+ cc.set(T.line).convertSRGBToLinear();
+ for(const[c,f]of ROADS){if(c>3&&BASIC)continue;const w=RW[c]/2-0.5,y=0.034+(4-c)*0.004;edgeL(f,w,0.1,y);edgeL(f,-w,0.1,y)}
+ cc.set(T.dash).convertSRGBToLinear();
+ for(const[c,f]of ROADS){const y=0.034+(4-c)*0.004;dashL(f,0.09,y,c<=1?4:3,c<=1?12:9)}
  roadMesh=swapMesh(roadMesh,geoOf(pos,{color:[col,3]}),new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  // prédios procedurais nas quadras com muita rua (centro das cidades), sempre iguais no mesmo lugar
  const clear=(x,z,r)=>{const cx=Math.floor(x/40),cz=Math.floor(z/40);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=CG.get((cx+i)+','+(cz+j));if(!L)continue;
@@ -904,8 +1013,8 @@ function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];con
  bMesh.instanceMatrix.needsUpdate=true;bMesh.frustumCulled=false;road.add(bMesh)}
 // faixa da rota à frente (como o caminho azul da Tesla), tracejado central e linhas de borda
 const pathTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
- g.addColorStop(0,'rgba(255,255,255,.42)');g.addColorStop(0.55,'rgba(255,255,255,.26)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})();
-const pathMat=new THREE.MeshBasicMaterial({color:S.accent,map:pathTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+ g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.55,'rgba(255,255,255,.92)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,4,128);return new THREE.CanvasTexture(c)})();
+const pathMat=new THREE.MeshBasicMaterial({color:ROUTE,map:pathTex,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false});pathMat.color.convertSRGBToLinear();
 const lineMat=new THREE.MeshBasicMaterial({color:0x8a8c94,side:THREE.DoubleSide}),dashMat=new THREE.MeshBasicMaterial({color:0x6a6c74,side:THREE.DoubleSide});
 let glowMesh=null,lineMesh=null,dashMesh=null;
 // média móvel ao longo da rota: tira os "bicos" das curvas do traçado do OSM (carro e faixa andam em curva suave)
@@ -918,11 +1027,9 @@ function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280)
   arr.push(A[0],y,A[1],B[0],y,B[1],C[0],y,C[1],B[0],y,B[1],D[0],y,D[1],C[0],y,C[1])};
  let prev=frameAt(d0);
  for(let d=d0+2;d<=d1+0.01;d+=2){const cur=frameAt(d),w=RW[RT.seg[cur.i].c]/2-0.35;
-  quad(gp,prev,cur,LANE-1.05,LANE+1.05,0.05);const v1=(d-2-S.s)/280,v2=(d-S.s)/280;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2);
-  quad(lp,prev,cur,w-0.07,w+0.07,0.045);quad(lp,prev,cur,-w-0.07,-w+0.07,0.045);
-  if(Math.floor(d/3)%3===0)quad(dp,prev,cur,-0.08,0.08,0.045);prev=cur}
+  if(!RT.free){quad(gp,prev,cur,LANE-0.65,LANE+0.65,0.06);const v1=(d-2-S.s)/280,v2=(d-S.s)/280;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2)}prev=cur}
  const cp=[],k0=stepAt(at(S.s).i);
- for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+280)break;if(st.turn==='straight')continue;
+ if(!RT.free)for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+280)break;if(st.turn==='straight')continue;
   for(let d=td-16;d<=td+16;d+=5.5){if(d<S.s+4||d>RT.total)continue;const p=frameAt(d),fx=Math.sin(p.h),fz=-Math.cos(p.h),rx=Math.cos(p.h),rz=Math.sin(p.h),ox=p.x+rx*LANE,oz=p.y+rz*LANE;
    cp.push(ox+fx*1.3,0.06,oz+fz*1.3, ox-fx*0.5-rx*0.85,0.06,oz-fz*0.5-rz*0.85, ox-fx*0.5+rx*0.85,0.06,oz-fz*0.5+rz*0.85)}}
  chevMesh=swapMesh(chevMesh,geoOf(cp),chevMat);
@@ -954,9 +1061,9 @@ function place3d(nx,d){const ok=nx&&d<=300&&d>-15&&!S.arrived&&$('#rad3d').check
  R3.g.visible=true}
 function pulse3d(t){if(!R3.g.visible)return;const k=0.5+0.5*Math.sin(t*7);R3.flash.material.opacity=0.25+0.75*k;R3.ring.scale.setScalar(1+0.25*k);R3.ring.material.opacity=0.25+0.45*(1-k)}
 const chevMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,toneMapped:false});let chevMesh=null;
-function startDrive(){buildRoads3D();rebuildAhead();S.ch=S.hd;renderTripDots()}
+function startDrive(){stage.classList.toggle('free',!!RT.free);buildRoads3D();rebuildAhead();S.ch=S.hd;renderTripDots()}
 function setCarColor(name){const c=CARS.find(c=>c[0]===name)||CARS[0];bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
-function setAccent(hex){S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex);pathMat.color.set(hex)}
+function setAccent(hex){S.accent=hex;document.documentElement.style.setProperty('--ac',hex);ringMat.color.set(hex)}
 const roV=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});roV.observe(view);
 let drag=null;
 view.addEventListener('pointerdown',e=>{if(S.mode!=='home')return;drag={x:e.clientX,y:S.yaw};view.setPointerCapture(e.pointerId);view.style.cursor='grabbing'});
@@ -980,7 +1087,14 @@ const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.f
 function setMode(m){S.mode=m;stage.dataset.mode=m;sheet(null);
  $$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===(m==='home'?'home':'drive')));
  road.visible=m==='drive';show.visible=m==='home';
- scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?70:600;FOG.far=m==='drive'?340:1200}
+ scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?T.fog[0]:600;FOG.far=m==='drive'?T.fog[1]:1200;FOG.color.set(m==='drive'?T.bg:0x060607)}
+// tema do GPS 3D: Automático (dia 6h–18h30), Dia ou Noite
+const THN=['Automático','Dia','Noite'];let thMode=store.get('tema3d','Automático'),thDay=null;
+function applyTheme(force){const h=new Date(),hh=h.getHours()+h.getMinutes()/60,day=thMode==='Dia'||(thMode==='Automático'&&hh>=6&&hh<18.5);if(day===thDay&&!force)return;thDay=day;
+ T=day?TH.day:TH.night;stage.classList.toggle('day',day);BGD.set(T.bg);gnd.material.color.set(T.bg);bldColors();if(S.mode==='drive'){FOG.near=T.fog[0];FOG.far=T.fog[1];FOG.color.set(T.bg)}S.r3dDirty=true}
+$('#segTh').innerHTML=THN.map(n=>`<button data-v="${n}" class="${n===thMode?'on':''}">${n}</button>`).join('');
+$('#segTh').onclick=e=>{const b=e.target.closest('button');if(!b)return;thMode=b.dataset.v;store.set('tema3d',thMode);$$('#segTh button').forEach(x=>x.classList.toggle('on',x===b));applyTheme(true)};
+applyTheme(true);setInterval(()=>applyTheme(),60000);
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
 const hm=x=>String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');
@@ -1031,7 +1145,11 @@ const PKG={Waze:'com.waze',Maps:'com.google.android.apps.maps',Spotify:'com.spot
 const NCOL={'com.whatsapp':'#25d366','com.whatsapp.w4b':'#25d366','org.telegram.messenger':'#2aa3df','com.google.android.apps.messaging':'#3b82f6','com.android.mms':'#3b82f6','com.google.android.dialer':'#2c2e36'};
 let offT=0,outWarned=false;
 window.ceratoNativeEvent=(type,d)=>{try{
- if(type==='loc'){const[x,y]=geo(d.lat,d.lon);
+ if(type==='loc'){const[x,y]=geo(d.lat,d.lon),now=performance.now(),ac=d.acc||99;
+  if(ac>60&&G.good&&now-G.good<10000)return;if(ac<35)G.good=now;
+  if(d.brg!=null&&(d.spd||0)>1.5)G.h=d.brg*Math.PI/180;else if(G.pv&&Math.hypot(x-G.pv[0],y-G.pv[1])>10&&ac<35)G.h=Math.atan2(x-G.pv[0],-(y-G.pv[1]));
+  if(!G.pv||Math.hypot(x-G.pv[0],y-G.pv[1])>10)G.pv=[x,y];
+  if(now-(G.st||0)>8000){G.st=now;store.set('lastPos',{x,y,h:G.h==null?null:G.h})}
   if(G.last&&(d.acc||99)<35){const m=Math.hypot(x-G.last[0],y-G.last[1]),dts=Math.max(.5,(performance.now()-G.t)/1000),v=d.spd!=null?d.spd:m/dts;if(m>4&&m<400&&v>1.2&&m/dts<70){S.trip+=m/1000;addKm(m/1000)}else if(m<=4||v<=1.2){G.t=performance.now();if(m<=4){Object.assign(G,{fix:true,spd:Math.max(0,(d.spd||0)*3.6)});return}}}
   G.last=[x,y];Object.assign(G,{fix:true,t:performance.now(),x,y,spd:Math.max(0,(d.spd||0)*3.6)});
   if(d.alt!=null)$('#alt').textContent=Math.round(d.alt)+' m'}
@@ -1045,13 +1163,14 @@ window.ceratoNativeEvent=(type,d)=>{try{
 }catch(e){}};
 function idxAt(s){const c=RT.cum;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;c[m]<=s?lo=m:hi=m}return lo}
 let routing=false;
-function reroute(){if(routing)return;routing=true;makeRoute([G.x,G.y],RT.dest,(r,err)=>{routing=false;
+function reroute(){if(routing||RT.free)return;routing=true;makeRoute([G.x,G.y],RT.dest,(r,err)=>{routing=false;
  if(r&&r.total>=50){RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');toast('Recalculando rota para '+RT.dest[0])}
  else if(!r&&err==='fora'&&!outWarned){outWarned=true;toast(FULL?'Você está fora do mapa do RS':'Fora do mapa básico: instale o mapa do RS em Ajustes')}})}
 function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S.s-150)),b=Math.min(R.P.length-1,idxAt(S.s+600)+1);
  for(let i=a;i<b;i++){const p=R.P[i],q=R.P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1;let t=((G.x-p[0])*dx+(G.y-p[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
   const d=Math.hypot(G.x-p[0]-dx*t,G.y-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
- if(best<45){offT=0;const tg=bs+G.spd/3.6*Math.min(2,(performance.now()-G.t)/1000),e=tg-S.s;S.s+=Math.abs(e)>60?e:e*Math.min(1,dt*1.3)}else{offT+=dt;if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
+ const hdOff=RT.free&&G.spd>8&&G.h!=null&&(()=>{let a=G.h-at(S.s).h;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>0.7})();
+ if(best<(RT.free?22:45)&&!hdOff){offT=0;const tg=bs+G.spd/3.6*Math.min(2,(performance.now()-G.t)/1000),e=tg-S.s;S.s+=Math.abs(e)>60?e:e*Math.min(1,dt*1.3)}else{offT+=dt;if(RT.free){if(offT>0.8&&performance.now()-snapT>900){offT=0;freeAt(G.x,G.y,G.spd>4?G.h:null,best>300?3000:60,r=>{if(r)useFree(r,false)})}}else if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
 window.ceratoBack=()=>{if(!$('#kp').hidden){$('#kp').hidden=true;return true}if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
 function setVol(v,user){S.vol=Math.max(0,Math.min(S.volMax,v));$('#volv').textContent=S.vol;if(NB)try{NB.setVolume(S.vol)}catch(e){}if(user&&duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}}
 const NTF=[['WhatsApp','#25d366','W','Mãe','Chegou bem?'],['WhatsApp','#25d366','W','Grupo do futebol','Quinta às 20h, confirmado'],['Mensagens','#3b82f6','M','Banco','Compra aprovada no débito'],['Telefone','#2c2e36','T','Chamada perdida','Oficina Paranhana']];
@@ -1064,6 +1183,8 @@ function notify(n){n=n||NTF[ntfK++%NTF.length];$('#ntfI').textContent=n[2];$('#n
  clearTimeout(ntfT);ntfT=setTimeout(()=>$('#ntf').classList.remove('on'),5000)}
 $('#ntf').addEventListener('click',()=>$('#ntf').classList.remove('on'));
 const ACT={
+ endRoute:()=>goFree('Rota encerrada · o mapa segue você'),
+ gpsFix:()=>{if(NB&&NB.openLocationSettings)NB.openLocationSettings()},
  odoEdit:()=>kpOpen('Km atual do carro (painel)',CAR.odo>0?Math.round(CAR.odo):'',false,v=>{const n=kmNum(v);if(n==null)return;CAR.odo=n;saveKm();renderRem();renderCar();if($('#mOdo'))$('#mOdo').value=$('#mOdo').dataset.v=kmTxt(n);toast('Odômetro acertado: '+kmTxt(n)+' km')}),
  kpOk:()=>{$('#kp').hidden=true;const f=KP.ok;KP.ok=null;f&&f(KP.v)},kpCancel:()=>{$('#kp').hidden=true;KP.ok=null},
  musicHelp:()=>{sheet('musicSheet');notifCheck()},
@@ -1116,12 +1237,18 @@ $('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.q===Q
 $('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
  if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
-$('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.native;$('#spdRv').textContent=S.auto?'auto':S.native?'GPS real':S.manual+' km/h';if(!S.auto&&S.native&&G.fix)reroute()};
+$('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.native;$('#spdRv').textContent=S.auto?'auto':S.native?'GPS real':S.manual+' km/h';if(!S.auto&&S.native&&G.fix&&!RT.free)reroute()};
 if(NB){S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
 $('#spdR').oninput=e=>{S.manual=+e.target.value;$('#spdRv').textContent=S.manual+' km/h'};
 $('#fs').onclick=()=>{const u=document.documentElement;try{(document.fullscreenElement?document.exitFullscreen():u.requestFullscreen()).catch(()=>toast('Tela cheia indisponível aqui'))}catch(e){toast('Tela cheia indisponível aqui')}};
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='1')setMode('home');if(e.key==='2')setMode('drive')});
 // atualização automática: procura versão nova no GitHub (dist/version.json) ao abrir e a cada 3 h; o aviso tem Atualizar / Depois
+if(NB)setInterval(()=>{const age=G.fix?(performance.now()-G.t)/1000:1e9,el=$('.gps');el.classList.toggle('wait',age>10);
+ if(age<=10&&/buscando/.test(el.lastChild.textContent))el.lastChild.textContent='GPS · ativo';
+ if(age>10){el.lastChild.textContent='GPS · buscando';let g={};try{g=JSON.parse(NB.gpsStatus())}catch(e){}
+  if(g.perm===false&&!S.gpsW){S.gpsW=1;toast('Permita a localização para o Cerato OS seguir o carro')}
+  else if(g.gps===false&&!S.gpsW){S.gpsW=1;toast('O GPS da central está desligado: ligue a localização')}
+  if((S.gpsR=(S.gpsR||0)+1)%6===0&&NB.gpsRestart)NB.gpsRestart()}},5000);
 if(NB&&NB.peekUpdate){setTimeout(()=>NB.peekUpdate(),15000);setInterval(()=>NB.peekUpdate(),3*3600e3)}
 if(NB&&NB.appVersion){try{const v=NB.appVersion(),lv=store.get('lastVer',null);if(lv&&lv!==v)setTimeout(()=>toast('Cerato OS atualizado para a v'+v),3000);store.set('lastVer',v)}catch(e){}}
 
@@ -1148,55 +1275,61 @@ setTimeout(notifCheck,1500);setInterval(notifCheck,3000);
 
 {const b=$('#bldOn'),r=$('#rad3d');b.checked=store.get('bld',true);r.checked=store.get('rad3d',true);
  b.addEventListener('change',()=>{store.set('bld',b.checked);S.r3dDirty=true});r.addEventListener('change',()=>store.set('rad3d',r.checked))}
-window.ceratoDebug={S,R3,get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+window.ceratoDebug={S,R3,get scene(){return scene},get tris(){return R.info.render.triangles},get calls(){return R.info.render.calls},get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
 const TURNTXT={left:'Vire à esquerda na ',right:'Vire à direita na ',straight:'Siga pela ',uleft:'Faça o retorno na ',uright:'Faça o retorno na '};
-function precompile(){try{const a=road.visible,b=show.visible,bg=scene.background,n=FOG.near,f=FOG.far;road.visible=show.visible=true;R.compile(scene,cam);
+function precompile(){if(!RT)return;const a=road.visible,b=show.visible,bg=scene.background,n=FOG.near,f=FOG.far,p=cam.position.clone(),q=cam.quaternion.clone();
+ try{road.visible=show.visible=true;R.compile(scene,cam);
  // desenha uma vez a cena da estrada escondida, para a primeira troca de tela não travar (envia geometrias à GPU)
- show.visible=false;scene.background=BGD;const p=cam.position.clone(),q=cam.quaternion.clone();
+ show.visible=false;scene.background=BGD;
  const fc=frameAt(S.s);cam.position.set(fc.x,5,fc.y+12);cam.lookAt(fc.x,0,fc.y);R.render(scene,cam);
- road.visible=false;show.visible=true;scene.background=null;cam.position.copy(p);cam.quaternion.copy(q);R.render(scene,cam);
- road.visible=a;show.visible=b;scene.background=bg;FOG.near=n;FOG.far=f}catch(e){}}
+ road.visible=false;show.visible=true;scene.background=null;cam.position.copy(p);cam.quaternion.copy(q);R.render(scene,cam)}catch(e){}
+ finally{road.visible=a;show.visible=b;scene.background=bg;FOG.near=n;FOG.far=f;cam.position.copy(p);cam.quaternion.copy(q)}}
 // câmbio automático: no lugar da marcha sugerida, mostra o rumo da bússola (GPS)
 const RUMO=['N','NE','L','SE','S','SO','O','NO'];
 let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
  const me=at(S.s),k=stepAt(me.i),nxt=RT.steps[k+1],toTurn=(nxt?RT.cum[nxt.i]:RT.total)-S.s,lim=RT.lims[me.i];
  const RL=real(),K=RL?1:SIMK;let target=S.auto?lim+6*Math.sin(S.tt*0.21)-3:S.manual;
- if(S.auto&&nxt&&nxt.turn!=='straight'&&toTurn<140)target=Math.min(target,16+toTurn*0.28);
- if(S.auto&&RT.total-S.s<150)target=Math.min(target,5+(RT.total-S.s)*0.25);
+ if(S.auto&&!RT.free&&nxt&&nxt.turn!=='straight'&&toTurn<140)target=Math.min(target,16+toTurn*0.28);
+ if(S.auto&&!RT.free&&RT.total-S.s<150)target=Math.min(target,5+(RT.total-S.s)*0.25);
  if(S.arrived)target=0;
  if(RL){const fr=G.fix&&performance.now()-G.t<4000;S.speed+=((fr?G.spd:0)-S.speed)*Math.min(1,dt*2);if(fr){S.s=Math.min(RT.total,S.s+S.speed/3.6*dt);followGPS(dt)}}
  else S.speed+=(target-S.speed)*Math.min(1,dt*(target>S.speed?0.45:1.1));if(S.speed<0.3&&target===0)S.speed=0;
  const ms=S.speed/3.6;if(!RL){S.s=Math.min(RT.total,S.s+ms*dt*K);S.trip+=ms*dt*K/1000}if(S.speed>2)drivingT+=dt*K;ntfAuto+=dt;if(S.auto&&ntfAuto>80){ntfAuto=0;notify()}S.vmax=Math.max(S.vmax,S.speed);
  S.fuel=Math.max(0.03,S.fuel-ms*dt*K/1000/(TANK*KML()));
- if(!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];renderDests()}
+ if(!RT.free&&!S.arrived&&RT.total-S.s<8){S.arrived=true;stage.classList.add('arrived');$('#arrT').textContent='Você chegou em '+RT.dest[0];renderDests();
+  if(real())setTimeout(()=>{if(S.arrived&&!RT.free)goFree('Modo livre: o mapa segue você')},20000)}
+ if(RT.free&&RT.total-S.s<700&&performance.now()-snapT>2500){const a=at(S.s);freeAt(a.x,a.y,S.hd,25,r=>{if(r)useFree(r,false)})}
  const fc=frameAt(S.s);let dh=fc.h-S.hd;dh=Math.atan2(Math.sin(dh),Math.cos(dh));S.hd+=dh*Math.min(1,dt*3.2);
  if(S.mode==='drive'){
   const cx=fc.x+Math.cos(fc.h)*LANE,cz=fc.y+Math.sin(fc.h)*LANE;car.position.set(cx,0,cz);car.rotation.y=-S.hd;gnd.position.set(cx,-0.05,cz);
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch),kc=Math.min(1,dt*6);if(!S.cp||Math.hypot(S.cp[0]-cx,S.cp[1]-cz)>40)S.cp=[cx,cz];S.cp[0]+=(cx-S.cp[0])*kc;S.cp[1]+=(cz-S.cp[1])*kc;
-  cam.position.set(S.cp[0]-fx*12.5,5.2,S.cp[1]-fz*12.5);cam.lookAt(S.cp[0]+fx*14,0.3,S.cp[1]+fz*14);
+  if(cam.fov!==44){cam.fov=44;cam.updateProjectionMatrix()}
+  cam.position.set(S.cp[0]-fx*15,8,S.cp[1]-fz*15);cam.lookAt(S.cp[0]+fx*12,0,S.cp[1]+fz*12);
   pulse3d(S.tt);aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
   pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
- }else{if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
+ }else{if(cam.fov!==36){cam.fov=36;cam.updateProjectionMatrix()}if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
  acc+=dt;if(acc>0.1){acc=0;
   updRadar(lim);
   const v=Math.round(S.speed);$('#spd').textContent=v;$('#limv').textContent=lim;$('#spdBox').classList.toggle('over',v>lim+3);
   {const deg=((S.hd*180/Math.PI)%360+360)%360;$('#gearv').textContent=RUMO[Math.round(deg/45)%8];$('#gearT').textContent='Rumo '+Math.round(deg)+'°'}
   const td=nxt?nxt.turn:'end';$('#navP').setAttribute('d',ICON[td]);$('#navD').textContent=fmtD(toTurn);
-  $('#navS').textContent=nxt?TURNTXT[td]+nxt.nm:'Chegada: '+RT.dest[0];
+  $('#navS').textContent=nxt?TURNTXT[td]+nxt.nm:RT.dest?'Chegada: '+RT.dest[0]:'';
   const real=!nxt||td!=='straight',near=real&&toTurn<400&&!S.arrived;const nav=$('#nav');
   nav.classList.toggle('far',!near);nav.classList.toggle('near',near);nav.classList.toggle('now',near&&toTurn<120);
   $('#navBar i').style.width=near?Math.round((1-toTurn/400)*100)+'%':'0';
   $('#navN').textContent='Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h';
   $('#pipSt').textContent=RT.seg[me.i].nm;
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(RT.eta?RT.eta*rem/RT.total/60:rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
-  $('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0];
-  $('#hmEta').textContent=S.arrived?'Você chegou':mins+' min · '+fmtD(rem)+' · '+RT.seg[me.i].nm;$('#hmDest').textContent='Rota para '+RT.dest[0];
+  if(!RT.free){$('#etaT').textContent=hm(dd);$('#etaR').textContent=S.arrived?'Chegou':mins+' min · '+fmtD(rem);$('#etaDest').textContent='Destino: '+RT.dest[0]}
+  if(RT.free){$('#hmDest').textContent='Modo livre';$('#hmEta').textContent=RT.seg[me.i].nm+' · limite '+lim+' km/h'}
+  else{$('#hmEta').textContent=S.arrived?'Você chegou':mins+' min · '+fmtD(rem)+' · '+RT.seg[me.i].nm;$('#hmDest').textContent='Rota para '+RT.dest[0]}
+  $('#stName').textContent=RT.seg[me.i].nm;
   if(!S.native)$('#alt').textContent=Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m';
   $('#trip').textContent=S.trip.toFixed(1).replace('.',',');$('#today').innerHTML=DIA.km.toFixed(1).replace('.',',')+'<small>km</small>';
   $('#avgS').innerHTML=(drivingT>5?Math.round(S.trip/(drivingT/3600)):0)+'<small>km/h</small>';
@@ -1211,8 +1344,15 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
 
 loadMapPack().then(()=>new Promise((ok,no)=>{
  const by=n=>PLACES.find(p=>p[0]===n&&p[1]<=1),a=by('Três Coroas')||TOWNS[0],d=by('Igrejinha')||TOWNS[1]||PLACES[1];
- makeRoute([a[2]+300,a[3]+200],d,(r,err)=>r?ok([r,d]):no(new Error('rota inicial: '+err)))})).then(([r,d])=>{
- RT=r;S.dest=d;S.hd=at(0).h;startDrive();renderDests();renderMapCard();precompile();$('#load').remove();requestAnimationFrame(frame);
+ const demo=()=>makeRoute([a[2]+300,a[3]+200],d,(r,err)=>r?ok([r,d]):no(new Error('rota inicial: '+err)));
+ if(!NB||S.auto)return demo();
+ // posição: GPS agora > última conhecida pelo Android > última salva aqui > centro de Três Coroas (até o GPS pegar)
+ let p=null;const lp=store.get('lastPos',null);
+ if(G.fix)p={x:G.x,y:G.y,h:G.h};
+ if(!p)try{const g=JSON.parse(NB.gpsStatus());if(g.lat!=null){const[x,y]=geo(g.lat,g.lon);p={x,y,h:null}}}catch(e){}
+ if(!p&&lp)p=lp;if(p&&p.h==null&&lp&&Math.hypot(p.x-lp.x,p.y-lp.y)<60)p.h=lp.h;if(!p)p={x:a[2],y:a[3],h:null};
+ const tryF=mx=>freeAt(p.x,p.y,p.h,mx,r=>r?ok([r,null]):mx<3000?tryF(mx*4):demo());tryF(150)})).then(([r,d])=>{
+ RT=r;S.dest=d;if(r.free){S.s=r.s0;S.hd=frameAt(S.s).h}else S.hd=at(0).h;startDrive();renderDests();renderMapCard();precompile();$('#load').remove();requestAnimationFrame(frame);
 }).catch(e=>{$('#load').textContent='Não consegui carregar o mapa ('+e.message+').'});
 }
 </script>
