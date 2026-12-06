@@ -1,1 +1,1 @@
-{"version": "0.7.2", "apk": "dist/cerato-os.apk", "notes": "Mais proteção contra tela preta: modo seguro automático, conferência da tela e diagnóstico com 5 toques no canto", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.8.0", "apk": "dist/cerato-os.apk", "notes": "Início simplificado com troca de óleo, player corrigido e Cerato OS como tela inicial (botão da casinha)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

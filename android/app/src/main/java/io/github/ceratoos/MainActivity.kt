@@ -144,7 +144,8 @@ class MainActivity : ComponentActivity() {
                 val w = webOrNull ?: return
                 // Fecha painéis / volta ao Início; se já estiver no Início, sai do app.
                 w.evaluateJavascript("window.ceratoBack?ceratoBack():false") { r ->
-                    if (r != "true") moveTaskToBack(true)
+                    // sendo a tela inicial, não há para onde voltar: fica no Início
+                    if (r != "true" && !isDefaultHome()) moveTaskToBack(true)
                 }
             }
         })
@@ -374,6 +375,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // botão da casinha da central: volta para o Início da Cerato OS
+        if (intent.hasCategory(Intent.CATEGORY_HOME) || intent.action == Intent.ACTION_MAIN) {
+            if (diag == null) webOrNull?.evaluateJavascript("window.ceratoHome&&ceratoHome()", null)
+        }
 
     }
 

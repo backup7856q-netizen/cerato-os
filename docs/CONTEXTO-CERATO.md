@@ -275,3 +275,11 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - Se a abertura anterior não chegou ao `ready()` (`failedBoots`), abre direto no modo seguro.
 - Depois do `ready()`, `PixelCopy` confere se a tela tem algo aceso; se tudo preto (GPU da central não compõe o WebView): 1º modo seguro, 2º camada por software, 3º diagnóstico.
 - Saída de emergência: 5 toques rápidos no canto superior esquerdo abrem o diagnóstico.
+
+## 5o. v0.8.0: Início enxuto, troca de óleo e modo launcher
+
+- Funcionou na central (fotos). Pedido: simplificar enquanto o app está em construção.
+- **Início:** só "Rodado hoje" e "Velocidade" (atual, `#spdH`) + cartão `#oilCard` da troca de óleo (faltam X km, %, barra; amarelo ≤ 500 km ou ≤ 10 %, vermelho vencida). Saíram tanque, autonomia, média, rodízio e documentos.
+- **Meu carro** saiu do dock e de Apps (o código do `#carSheet` continua, mas sem acesso). Óleo agora em `store 'oleo'` = `{dt, at, next, tipo}` (migra de `MAN.oleo`). Pop-up `#oilDlg`: data da troca, km da troca, km atual (acerta `CAR.odo`, que segue somando pelo GPS), km da próxima troca, tipo (atalhos + "Outro…" digitado). "Troquei hoje" registra no odômetro atual mantendo o intervalo (padrão 5.000 km). Aviso (toast) uma vez por dia quando perto ou vencida.
+- **Player:** botões com tamanho fixo (`flex:none`), play 72 px no Início e 60 px no Dirigir. Polyfill de `gap` em flex para WebView < Chrome 84 (margens nos filhos), que era o que deixava os controles espremidos na central.
+- **Launcher:** manifest com HOME/DEFAULT, `stateNotNeeded`, `clearTaskOnLaunch`; a casinha (`onNewIntent`) chama `ceratoHome()` (fecha tudo e volta ao Início); voltar no Início não sai do app quando é a tela inicial; na 1ª abertura sem ser a tela inicial, abre o pedido do Android (RoleManager).
