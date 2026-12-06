@@ -7,7 +7,7 @@ adaptada para este carro. Visual escuro com detalhes em vermelho, inspirado no p
 > **Contexto completo do projeto (o que foi feito na Argo, decisões e o que falta para o Cerato):**
 > [docs/CONTEXTO-CERATO.md](docs/CONTEXTO-CERATO.md)
 
-**Baixar o APK (quando houver):** https://github.com/backup7856q-netizen/argo-launcher/raw/cerato/dist/cerato-os.apk · [como instalar](docs/instalar.md)
+**Baixar o APK (quando houver):** https://github.com/backup7856q-netizen/cerato-os/raw/main/dist/cerato-os.apk · [como instalar](docs/instalar.md)
 
 - `web/index.html`: a interface completa (simulador). É o mesmo código que vai dentro do APK.
 - **Mapa do RS inteiro, offline**: `dist/mapa-rs.zip` (~56 MB), instalado uma vez em Ajustes → Mapa do RS. O APK traz só um mapa pequeno do Vale do Paranhana (`web/mapa-base/`). Dados © colaboradores do OpenStreetMap (ODbL).

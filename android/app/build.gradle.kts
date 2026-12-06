@@ -18,10 +18,10 @@ android {
         applicationId = "io.github.ceratoos"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "0.3.1"
-        buildConfigField("String", "UPDATE_REPO", "\"backup7856q-netizen/argo-launcher\"")
-        buildConfigField("String", "UPDATE_BRANCH", "\"cerato\"")
+        versionCode = 5
+        versionName = "0.3.2"
+        buildConfigField("String", "UPDATE_REPO", "\"backup7856q-netizen/cerato-os\"")
+        buildConfigField("String", "UPDATE_BRANCH", "\"main\"")
     }
 
     signingConfigs {

@@ -787,7 +787,7 @@ function goTo(i){const t=DL[i];if(!t)return;const here=here_();toast('Calculando
   if(!r||r.total<50){toast(!r&&err==='fora'?'Fora da área do mapa':!r&&err==='semrota'?'Não achei caminho até '+t[0]:'Você já está em '+t[0]);return}
   RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();stage.classList.remove('arrived');S.dest=t;sheet(null);setMode('drive');addRecent(t);
   toast('Rota para '+t[0]+': '+fmtD(r.total)+' · ~'+Math.max(1,Math.round(r.eta/60))+' min')})}
-const MAPA_URL='https://github.com/backup7856q-netizen/argo-launcher/raw/cerato/dist/mapa-rs.zip';
+const MAPA_URL='https://github.com/backup7856q-netizen/cerato-os/raw/main/dist/mapa-rs.zip';
 function renderMapCard(){const t=$('#mapTxt');if(!t)return;
  t.textContent=FULL?'Instalado: Rio Grande do Sul inteiro ('+MM.t2.length+' blocos, OpenStreetMap de '+MM.v.replace(/(\d{4})(\d\d)(\d\d)/,'$3/$2/$1')+'). Funciona sem internet.'
   :'Agora: só o mapa básico do Vale do Paranhana. Para usar no estado inteiro, instale o mapa do RS (cerca de 56 MB): passe o arquivo mapa-rs.zip para a central (Bluetooth, pendrive ou download) e toque em Importar.';

@@ -1,1 +1,1 @@
-{"version": "0.3.1", "apk": "dist/cerato-os.apk", "notes": "Spotify pela sessão de mídia e pela notificação do Android: capa, música, controles e avanço na barra, sem depender do Bluetooth", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.3.2", "apk": "dist/cerato-os.apk", "notes": "Projeto no repositório próprio cerato-os: atualizações e mapa vêm daqui", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

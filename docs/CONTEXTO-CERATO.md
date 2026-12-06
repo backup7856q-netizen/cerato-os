@@ -6,7 +6,7 @@ continuar o trabalho em qualquer sessão nova sem perder o histórico.
 
 ## 1. O carro novo
 
-| | Argo OS (original) | **Cerato OS (este branch)** |
+| | Argo OS (original) | **Cerato OS (este repositório)** |
 |---|---|---|
 | Carro | Fiat Argo 2022 1.0 Firefly, manual, branco | **Kia Cerato 2012 SX3, preto** |
 | Placa | RNH0F33 (Mercosul) | **PFD3G95** (Mercosul) |
@@ -14,7 +14,7 @@ continuar o trabalho em qualquer sessão nova sem perder o histórico.
 | Central | Essgoo 9"/10", Android, **1 GB de RAM** (fraca) | **York K1000, Android 15, octa-core, 2 GB de RAM** |
 | Região do mapa | Vale do Paranhana (Taquara, Parobé, Igrejinha, Três Coroas) | **Rio Grande do Sul inteiro**, base em Três Coroas |
 | Pacote Android | `io.github.argoos` | `io.github.ceratoos` (instala ao lado, não substitui) |
-| Onde fica o código | `argo-launcher`, branch `main` | `argo-launcher`, branch **`cerato`** |
+| Onde fica o código | `argo-launcher`, branch `main` | repositório próprio **`cerato-os`**, branch `main` (público) |
 
 ## 2. O que é o sistema
 
@@ -103,7 +103,7 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - Nome do app **Cerato OS**, pacote `io.github.ceratoos`, ponte JS `CeratoNative`, armazenamento
   `ceratoos.*` (não mistura com a Argo OS).
 - Texto da tela: "Cerato 2012 · SX3"; cor padrão do carro **Preto**; "Cor do Cerato" nos Ajustes.
-- Atualizador lê o branch `cerato` (`UPDATE_BRANCH`), para nunca instalar o APK do Argo por cima.
+- Atualizador lê `cerato-os`, branch `main` (`UPDATE_REPO`/`UPDATE_BRANCH`; até a v0.3.1 era `argo-launcher`, branch `cerato`), para nunca instalar o APK do Argo por cima. Como o repositório é público, a central atualiza e baixa o mapa sem login.
 - Versão reiniciada em 0.1.0 (versionCode 1). `dist/` sem APK até o primeiro build.
 - Documentação: Essgoo → York K1000.
 
@@ -175,4 +175,4 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 5. Testar na York K1000: mapa do RS, rotas longas, sessão de mídia do Bluetooth, volume pelo botão
    físico, tela dividida.
 6. Ícone do app (hoje igual ao da Argo).
-7. Mover para um repositório só do Cerato (pedido do dono; precisa ser criado no GitHub).
+7. ~~Mover para um repositório só do Cerato~~: feito na v0.3.2 (`backup7856q-netizen/cerato-os`). O branch `cerato` antigo do `argo-launcher` pode ser apagado pelo dono.

@@ -4,7 +4,7 @@
 
 Na central (navegador) ou no celular, abra:
 
-**https://github.com/backup7856q-netizen/argo-launcher/raw/cerato/dist/cerato-os.apk**
+**https://github.com/backup7856q-netizen/cerato-os/raw/main/dist/cerato-os.apk**
 
 Enquanto o repositório for privado, o navegador precisa estar logado na sua conta do GitHub para
 baixar. Outro caminho é baixar no celular ou no computador e passar para a central por pendrive.
