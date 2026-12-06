@@ -317,3 +317,8 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Zoom automático** (`S.zm`): câmera afasta e sobe com a velocidade (45→95 km/h) e aproxima nos 220 m antes de uma conversão.
 - **Postos:** placas verdes no 3D para até 4 postos da rota nos próximos 3 km; botão `#fuelBtn` ao lado do "Para onde?" abre a escolha de rota para o posto da rota nos próximos 8 km ou, se não houver, o mais perto (até 40 km).
 - **Brilho pela hora** (`autoBright`, Ajustes → Tela): nascer/pôr do sol calculados para o RS; de dia devolve ao brilho do Android, no crepúsculo 55 %, à noite 30 %; o modo estacionado continua com 8 %.
+
+## 5t. v1.1.1: ruas sumindo perto do carro no 3D
+
+- Na central (foto do dono), as ruas não apareciam em volta do carro no GPS 3D, só mais longe; no PiP apareciam. Causa: a GPU da York tem buffer de profundidade de 16 bits; o chão (y −0,05) e as ruas (y +0,004…0,05) ficavam com a mesma profundidade e o chão cobria as ruas. Reproduzido no simulador com `cam.near` 256× menor.
+- Correção: tudo que é chão é desenhado em camadas, sem profundidade: `gnd` (renderOrder −3), `roadMesh` (−2, a ordem dos triângulos já faz contorno → asfalto → faixas), `lineMesh`/`dashMesh` (−1), todos `depthTest:false, depthWrite:false`; a faixa da rota e as setas são transparentes sem escrever profundidade. Prédios e carro continuam com profundidade normal e ficam por cima.
