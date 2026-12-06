@@ -1,1 +1,1 @@
-{"version": "0.6.0", "apk": "dist/cerato-os.apk", "notes": "Para onde dentro do GPS: busca num pop-up com 3 rotas desenhadas (mais rápida, sem pedágio, mais curta); dá para voltar e trocar, recalcular ou encerrar", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.7.0", "apk": "dist/cerato-os.apk", "notes": "Lugares salvos por latitude e longitude: segure a tela do GPS para salvar Casa, Trabalho ou outro ponto; eles aparecem no Para onde, nos mapas e no 3D", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

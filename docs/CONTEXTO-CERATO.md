@@ -241,6 +241,13 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Pedágios:** `web/pedagios.json` (`tools/mkpedagios.py`: 54 praças `barrier=toll_booth` + nós das vias `toll=yes`, 1.465 pontos, 20 KB, vai no APK). O worker marca (`setTolls`) as arestas de classe ≤ 2 que passam a até 25 m de um ponto; enviado 6 s depois de abrir para não atrasar o início. A rota devolve `toll` (praças no caminho) e `time` agora é sempre o tempo real, também na mais curta.
 - Exemplo testado, Três Coroas → Osório: mais rápida 92,4 km / 1 h 11 / 2 pedágios; sem pedágio 96,5 km / 1 h 24; mais curta 84,2 km / 1 h 38 / 1 pedágio.
 
+## 5l. v0.7.0: lugares salvos (casa, trabalho, pinos) por latitude e longitude
+
+- Store `favs`: `[{id, k:'casa'|'trab'|'pin', n, x, y, lat, lon}]`. Casa e Trabalho são únicos (salvar de novo substitui); "Outro" pede um nome.
+- **Como salvar:** segurar o dedo 650 ms no GPS 3D ou no mini-mapa salva onde o carro está (GPS real, ou a posição na tela no simulador); segurar no mapa do pop-up "Para onde" salva o ponto tocado (`cv._tf` guarda a transformação do `drawMap` para converter o toque em metros). Botão "+ Salvar aqui" no cabeçalho do pop-up. Diálogo `#favDlg` mostra lat/lon e Casa / Trabalho / Outro.
+- **Onde aparecem:** grade no topo do pop-up "Para onde" (um toque calcula as 3 rotas até o ponto; destino `[nome, 10, x, y]`, tipo "lugar salvo"); quando ainda não há Casa/Trabalho aparece o atalho com a dica "segure a tela do GPS". "Editar" mostra ✕ para apagar. Também entram na busca por nome, como pinos (ícone de casa/maleta/pino) no mini-mapa e no mapa do pop-up, e como pino 3D vermelho (poste + bola + anel) no GPS até 2 km do carro.
+- O voltar do Android fecha o diálogo.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid
