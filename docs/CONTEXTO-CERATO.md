@@ -383,3 +383,9 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 ## 6c. v1.3.1: removida a visão de cima nos cruzamentos
 - A câmera que subia para uma vista de cima antes de curvas fortes/rotatórias (6a) ficou ruim no uso real e foi retirada a pedido do dono.
 - Saíram: a opção `xvOn` em Ajustes, a função `hardTurn` e o bloco de câmera `S.xv`. A câmera agora é sempre `cam.lookAt(S.cp + frente*12)`.
+
+## 6d. v1.4.0: caminho diferente e evitar estrada de chão (escolhas do dono)
+- **Mapa:** `tools/mkstate.py` marca cada trecho de terra no bit 4 das flags do `graph.bin` (`surface` = unpaved/dirt/gravel/ground/compacted etc. ou `tracktype` grade3-5) e grava `"terra":1` no `meta.json`. No RS são ~231 mil de 783 mil trechos. O restante do pacote (tiles, nomes, busca) é idêntico ao anterior. `dist/mapa-rs.zip` e `web/mapa-base/` foram gerados de novo.
+- **Roteador (Worker):** a busca A* virou `run(PEN)`. Com `terra` ligado, o custo de um trecho de terra é multiplicado por 4: ele ainda é usado no fim do caminho, mas evitado quando há asfalto. A rota devolve `dirt` (metros de terra).
+- **Caminho diferente** (modo `alt`): calcula a mais rápida e depois busca de novo com as ruas dela 80% mais caras. Se o resultado for igual, a tela mostra "não há outro caminho bom".
+- **Tela "Escolha a rota":** 5 opções; cada uma mostra "x km de terra" quando tem 300 m ou mais. Há uma chave **Evitar estrada de chão** (store `semTerra`) que vale também para os recálculos e para a retomada. Com o mapa antigo (sem `terra`), o app pede para baixar o mapa de novo.

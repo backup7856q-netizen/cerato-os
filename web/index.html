@@ -328,6 +328,9 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .ro div{flex:1;min-width:0}.ro b{display:block;font-size:17px}.ro span{display:block;font-size:13px;color:var(--mut)}
 .ro em{font-style:normal;font:600 24px "Barlow Semi Condensed";white-space:nowrap}.ro .tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:6px;background:#ffb02022;color:#ffb020;margin-left:6px;vertical-align:2px}
 .ro.wait{opacity:.5}
+.whT{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-top:8px;border-radius:12px;background:#ffffff08;text-align:left;font-size:15px;color:var(--fg,#fff)}.whT b{flex:1;font-weight:500}.whT span{font-size:13px;color:var(--mut)}
+.whT i{width:38px;height:22px;border-radius:11px;background:#55575e;position:relative;flex:none;transition:background .2s}.whT i:after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.whT.on i{background:var(--ac)}.whT.on i:after{transform:translateX(16px)}.whT.on span{color:var(--fg,#fff)}
 #whRoutes .go{padding:16px;font-size:18px;border-radius:14px}
 .wm{flex:1;position:relative;background:#0a0b0e}#whMap{display:block;width:100%;height:100%}.wm .osm{right:10px;top:auto;bottom:8px}
 /* LUGARES SALVOS (casa, trabalho, pinos por latitude e longitude) */
@@ -510,7 +513,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
  <div id="whSearch"><div id="favRow"></div><input id="q" class="search" type="search" placeholder="Rua e número, bairro ou cidade (ex.: Júlio de Castilhos 2580)" autocomplete="off" spellcheck="false" enterkeyhint="search">
     <div class="dests one" data-dests id="whList"></div></div>
    <div id="whRoutes" hidden><button class="back" data-act="whereBack">‹ Trocar destino</button><b id="whDest">—</b><small id="whSub"></small>
-    <div id="whOpts"></div><button class="btn go" data-act="whereGo">Iniciar rota</button></div>
+    <div id="whOpts"></div><button class="whT" id="whTerra" data-act="terra"><i></i><b>Evitar estrada de chão</b><span>desligado</span></button><button class="btn go" data-act="whereGo">Iniciar rota</button></div>
   </div>
   <div class="wm"><canvas id="whMap"></canvas><span class="osm">© OpenStreetMap</span></div>
  </div></div>
@@ -749,23 +752,26 @@ function nearest(x,y,out){const cx=Math.floor(x/CELL)-gx0,cy=Math.floor(y/CELL)-
   if(b>=0&&Math.sqrt(bd)<=R*CELL)break}
  return b}
 function route(q){const s=nearest(q.x1,q.y1,true),t=nearest(q.x2,q.y2,false);if(s<0||t<0)return{err:'fora'};if(s===t)return{err:'perto'};
- g.fill(Infinity);cl.fill(0);g[s]=0;const MD=q.mode||'fast',SH=MD==='short',NT=MD==='notoll'&&TOLL,HW=MD==='hwy',WC=[0.6,0.75,1.3,1.7,2.2];
+ const MD=q.mode||'fast',SH=MD==='short',NT=MD==='notoll'&&TOLL,HW=MD==='hwy',TR=!!q.terra,WC=[0.6,0.75,1.3,1.7,2.2];
  const VM=(HW?200:120)/3.6,tx=nx[t],ty=ny[t],H=SH?v=>Math.hypot(nx[v]-tx,ny[v]-ty):v=>Math.hypot(nx[v]-tx,ny[v]-ty)/VM;
  let hk=new Float64Array(1<<16),hv=new Int32Array(1<<16),n=0;
  const push=(k,v)=>{if(n===hk.length){const a=new Float64Array(n*2);a.set(hk);hk=a;const c=new Int32Array(n*2);c.set(hv);hv=c}let i=n++;while(i>0){const p=(i-1)>>1;if(hk[p]<=k)break;hk[i]=hk[p];hv[i]=hv[p];i=p}hk[i]=k;hv[i]=v};
  const pop=()=>{const v=hv[0];n--;const lk=hk[n],lv=hv[n];let i=0;for(;;){let a=2*i+1;if(a>=n)break;if(a+1<n&&hk[a+1]<hk[a])a++;if(hk[a]>=lk)break;hk[i]=hk[a];hv[i]=hv[a];i=a}hk[i]=lk;hv[i]=lv;return v};
- push(H(s),s);let ok=false;
+ const run=PEN=>{g.fill(Infinity);cl.fill(0);g[s]=0;n=0;push(H(s),s);let ok=false;
  while(n){const u=pop();if(cl[u])continue;cl[u]=1;if(u===t){ok=true;break}const gu=g[u];
   for(let k=adjOff[u];k<adjOff[u+1];k++){const d=adj[k],e=d>>>1,v=(d&1)?ea[e]:eb[e];if(cl[v])continue;
-   const ng=gu+(SH?el[e]:el[e]/((es[e]||SPD[ef[e]&7])/3.6)*(HW?WC[ef[e]&7]:1))+(NT&&TOLL[e]?18000:0);if(ng<g[v]){g[v]=ng;pe[v]=d;push(ng+H(v),v)}}}
- if(!ok)return{err:'semrota'};
- const ds=[];for(let v=t;v!==s;){const d=pe[v],e=d>>>1;ds.push(d);v=(d&1)?eb[e]:ea[e]}ds.reverse();
- const P=[nx[s],ny[s]],SC=[],SN=[],SS=[];let TT=0,TL=0,lt=-1;
- for(const d of ds){const e=d>>>1,rv=d&1,a=goff[e],b=goff[e+1],c=ef[e]&7,nm=en[e],sp=es[e];TT+=el[e]/((sp||SPD[c])/3.6);if(TOLL&&TOLL[e]){if(lt<0||P.length-lt>40)TL++;lt=P.length}
+   const ng=gu+(SH?el[e]:el[e]/((es[e]||SPD[ef[e]&7])/3.6)*(HW?WC[ef[e]&7]:1))*(TR&&(ef[e]&16)?4:1)*(PEN&&PEN.has(e)?1.8:1)+(NT&&TOLL[e]?18000:0);if(ng<g[v]){g[v]=ng;pe[v]=d;push(ng+H(v),v)}}}
+ if(!ok)return null;
+ const ds=[];for(let v=t;v!==s;){const d=pe[v],e=d>>>1;ds.push(d);v=(d&1)?eb[e]:ea[e]}ds.reverse();return ds};
+ // caminho diferente: a mais rápida de novo, mas com as ruas da primeira 80% mais "caras"
+ let ds=run(null);if(!ds)return{err:'semrota'};
+ if(MD==='alt'){const d2=run(new Set(ds.map(d=>d>>>1)));if(d2)ds=d2}
+ const P=[nx[s],ny[s]],SC=[],SN=[],SS=[];let TT=0,TL=0,lt=-1,DT=0;
+ for(const d of ds){const e=d>>>1,rv=d&1,a=goff[e],b=goff[e+1],c=ef[e]&7,nm=en[e],sp=es[e];TT+=el[e]/((sp||SPD[c])/3.6);if(ef[e]&16)DT+=el[e];if(TOLL&&TOLL[e]){if(lt<0||P.length-lt>40)TL++;lt=P.length}
   const add=(x,y)=>{P.push(x,y);SC.push(c);SN.push(nm);SS.push(sp)};
   if(!rv)for(let k=a;k<b;k++)add(geo[2*k],geo[2*k+1]);else for(let k=b-1;k>=a;k--)add(geo[2*k],geo[2*k+1]);
   const end=rv?ea[e]:eb[e];add(nx[end],ny[end])}
- return{pts:Int32Array.from(P),sc:Uint8Array.from(SC),sn:Uint32Array.from(SN),ss:Uint8Array.from(SS),time:TT,toll:TL}}`;
+ return{pts:Int32Array.from(P),sc:Uint8Array.from(SC),sn:Uint32Array.from(SN),ss:Uint8Array.from(SS),time:TT,toll:TL,dirt:Math.round(DT)}}`;
 let RWK=null,rq=0;const RCB=new Map();
 function startRouter(){return fetch(MAPA+'graph.bin').then(r=>{if(!r.ok)throw new Error('graph '+r.status);return r.arrayBuffer()}).then(buf=>new Promise(ok=>{
  RWK=new Worker(URL.createObjectURL(new Blob([ROUTER],{type:'text/javascript'})));
@@ -775,7 +781,9 @@ function startRouter(){return fetch(MAPA+'graph.bin').then(r=>{if(!r.ok)throw ne
 // calcula a rota (assíncrono): cb(rota ou null, motivo)
 function makeRoute(fromXY,dest,cb,mode){const id=++rq;
  RCB.set(id,r=>{if(!r||r.err){cb(null,r&&r.err);return}cb(buildRoute(r,dest))});
- RWK.postMessage({id,route:{x1:fromXY[0],y1:fromXY[1],x2:dest[2],y2:dest[3],mode}})}
+ RWK.postMessage({id,route:{x1:fromXY[0],y1:fromXY[1],x2:dest[2],y2:dest[3],mode,terra:SEMTERRA}})}
+// Evitar estrada de chão (vale para todas as rotas, recálculos e a retomada); precisa do mapa com a marca "terra"
+var SEMTERRA=store.get('semTerra',false);
 // modo livre: rota "virtual" pela rua em que o carro está, seguindo em frente (refeita ao virar ou perto do fim)
 let snapping=false,snapT=0;
 function freeAt(x,y,h,max,cb){if(snapping||!RWK){return}snapping=true;snapT=performance.now();const id=++rq;
@@ -797,7 +805,7 @@ function buildRoute(r,dest){const f=r.pts,P=[];for(let i=0;i<f.length;i+=2)P.pus
  for(let k=1;k<steps.length;k++){const i=steps[k].i,b=P[i];let j=i,m=i;while(j>0&&cum[i]-cum[j]<35)j--;while(m<P.length-1&&cum[m]-cum[i]<35)m++;
   let x=hd(b,P[m])-hd(P[j],b);x=Math.atan2(Math.sin(x),Math.cos(x))*180/Math.PI;steps[k].turn=x>28?(x>120?'uright':'right'):x<-28?(x<-120?'uleft':'left'):'straight'}
  const lims=seg.map((g,i)=>g.sp||townLimit(P[i][0],P[i][1],g.c));
- const R_={P,cum,seg,steps,lims,total:cum[cum.length-1],dest,eta:r.time,toll:r.toll||0};R_.radars=routeRadars(R_);if(typeof routeExtras==='function')routeExtras(R_);return R_}
+ const R_={P,cum,seg,steps,lims,total:cum[cum.length-1],dest,eta:r.time,toll:r.toll||0,dirt:r.dirt||0};R_.radars=routeRadars(R_);if(typeof routeExtras==='function')routeExtras(R_);return R_}
 function at(s){const R=RT;let lo=0,hi=R.cum.length-1;while(hi-lo>1){const m=(lo+hi)>>1;R.cum[m]<=s?lo=m:hi=m}
  const a=R.P[lo],b=R.P[Math.min(lo+1,R.P.length-1)],L=(R.cum[lo+1]-R.cum[lo])||1,t=Math.min(1,(s-R.cum[lo])/L);
  return{x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,i:Math.min(lo,R.seg.length-1),h:Math.atan2(b[0]-a[0],-(b[1]-a[1]))}}
@@ -1387,7 +1395,7 @@ function radarsFrame(cx,cz){if(!$('#rad3d').checked||!RADARS.length){for(const s
  for(;n<RSP.length;n++)RSP[n].visible=false}
 // ---- Para onde (pop-up): busca, 3 rotas desenhadas, iniciar; dá para voltar e trocar ou recalcular ----
 const W={t:null,alts:[],sel:0,id:0};
-const RMODES=[['fast','Mais rápida'],['hwy','Pela faixa (rodovia)'],['notoll','Sem pedágio'],['short','Mais curta']];
+const RMODES=[['fast','Mais rápida'],['alt','Caminho diferente'],['hwy','Pela faixa (rodovia)'],['notoll','Sem pedágio'],['short','Mais curta']];
 function whereOpen(){if(S.mode!=='drive')setMode('drive');sheet(null);$('#where').hidden=false;S.sheetOpen=true;whereView('search');$('#q').value='';renderDests()}
 function whereClose(){$('#where').hidden=true;S.sheetOpen=false;W.id++}
 function whereView(v){if(v==='search')renderFavs();const route=!!RT&&!RT.free&&!S.arrived;$('#whCur').hidden=v!=='search'||!route;if(route)$('#whCurN').textContent=RT.dest[0];
@@ -1400,12 +1408,14 @@ function planTo(t){if(!t)return;if($('#where').hidden){$('#where').hidden=false;
   W.alts=res.filter(x=>x&&!x.err);const pick=res.findIndex(x=>x&&!x.err);if(W.sel>=W.alts.length||W.alts.length===1)W.sel=0;renderOpts(res);drawWhere();
   if(!left&&W.alts.length&&/Calculando/.test($('#whSub').textContent))$('#whSub').textContent='Toque numa rota para ver no mapa';
   if(!left&&!W.alts.length){const e=res[0]&&res[0].err;$('#whSub').textContent=e==='fora'?'Fora da área do mapa':e==='perto'?'Você já está aqui':'Não achei caminho até lá'}},m))}
-function renderOpts(res){const fast=res[0]&&!res[0].err?res[0]:null;let k2=0;
+function renderOpts(res){const fast=res[0]&&!res[0].err?res[0]:null;let k2=0;const tb=$('#whTerra');if(tb){tb.classList.toggle('on',SEMTERRA);tb.querySelector('span').textContent=SEMTERRA?(MM&&MM.terra?'ligado':'atualize o mapa'):'desligado'}
  $('#whOpts').innerHTML=RMODES.map(([m,nm],k)=>{const r=res[k];if(!r)return`<div class="ro wait"><i></i><div><b>${nm}</b><span>calculando…</span></div></div>`;
   if(r.err)return`<div class="ro wait"><i></i><div><b>${nm}</b><span>sem caminho</span></div></div>`;
   const idx=k2++,same=k>0&&fast&&Math.abs(r.total-fast.total)<30&&Math.abs(r.eta-fast.eta)<30;
   const tag=r.toll?`<span class="tag">${r.toll>1?r.toll+' pedágios':'pedágio'}</span>`:'';
-  return`<button class="ro ${idx===W.sel?'on':''}" data-ro="${idx}"><i></i><div><b>${nm}${tag}</b><span>${fmtD(r.total)}${same?' · mesmo caminho da mais rápida':m==='notoll'&&!r.toll?' · sem praças de pedágio':''}</span></div><em>${fmtMin(r.eta)}</em></button>`}).join('');
+  const why=same?(m==='alt'?' · não há outro caminho bom':' · mesmo caminho da mais rápida'):m==='notoll'&&!r.toll?' · sem praças de pedágio':'';
+  const dirt=r.dirt>=300?' · '+fmtD(r.dirt)+' de terra':'';
+  return`<button class="ro ${idx===W.sel?'on':''}" data-ro="${idx}"><i></i><div><b>${nm}${tag}</b><span>${fmtD(r.total)}${dirt}${why}</span></div><em>${fmtMin(r.eta)}</em></button>`}).join('');
  $('[data-act=whereGo]').disabled=!W.alts.length}
 const fmtMin=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 function drawWhere(){const cv=$('#whMap');if($('#where').hidden||!cv)return;const show=!$('#whRoutes').hidden&&W.alts.length;
@@ -1497,7 +1507,7 @@ const ACT={
  dest:()=>{if($('#where').hidden)whereOpen();else whereClose()},
  whereClose:()=>whereClose(),
  favSave:()=>favSave(),favCancel:()=>{$('#favDlg').hidden=true},favHint:()=>toast('No GPS, segure o dedo na tela por meio segundo para salvar onde o carro está'),
- favHere:()=>{const[x,y]=carXY();favOpen(x,y,'Salvar onde o carro está')},favEdit:()=>{W.edit=!W.edit;renderFavs()},whereBack:()=>{W.id++;whereView('search');setTimeout(()=>$('#q').focus(),50)},whereGo:()=>whereGo(),
+ favHere:()=>{const[x,y]=carXY();favOpen(x,y,'Salvar onde o carro está')},favEdit:()=>{W.edit=!W.edit;renderFavs()},whereBack:()=>{W.id++;whereView('search');setTimeout(()=>$('#q').focus(),50)},whereGo:()=>whereGo(),terra:()=>{SEMTERRA=!SEMTERRA;store.set('semTerra',SEMTERRA);if(SEMTERRA&&!(MM&&MM.terra))toast(FULL?'Baixe o mapa do RS de novo (Ajustes → Mapa do RS) para o app saber onde tem estrada de chão':'O mapa precisa ser atualizado para saber onde tem estrada de chão');if(W.t&&!$('#whRoutes').hidden)planTo(W.t);else renderOpts([])},
  replan:()=>{if(RT&&!RT.free&&S.dest)planTo(S.dest)},
  mapImp:()=>{if(NB&&NB.mapaImportar)NB.mapaImportar();else toast('Só no APK: no simulador, coloque a pasta do mapa em web/mapa/')},
  mapDl:()=>{if(NB&&NB.mapaBaixar){$('#mapS').textContent='Conectando…';NB.mapaBaixar(MAPA_URL)}else toast('Só no APK')},

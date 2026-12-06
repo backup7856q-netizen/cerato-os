@@ -28,6 +28,7 @@ def P(lon, lat): return (round((lon - LON0) * KX), round(-(lat - LAT0) * KY))
 CLS = {'motorway':0,'motorway_link':0,'trunk':0,'trunk_link':0,'primary':1,'primary_link':1,
        'secondary':2,'secondary_link':2,'tertiary':3,'tertiary_link':3,
        'residential':4,'unclassified':4,'living_street':4,'road':4}
+UNPAVED = {'unpaved','dirt','gravel','fine_gravel','ground','earth','sand','mud','compacted','grass','pebblestone','rock','grass_paver','woodchips','clay','salt'}
 SPEED = [90, 70, 60, 50, 30]          # km/h por classe quando não há maxspeed
 PLACE_T = {'city':0,'town':1,'village':2,'suburb':3,'hamlet':4,'neighbourhood':5,'quarter':5,'locality':6,'island':6}
 T1, T2 = 64000, 8000                  # tamanho dos tiles (m)
@@ -76,7 +77,8 @@ class H(osmium.SimpleHandler):
             if o == 0 and (t.get('junction') in ('roundabout', 'circular') or h in ('motorway', 'motorway_link')) and ow != 'no': o = 1
             nm = t.get('name') or t.get('ref') or ''
             if t.get('ref') and t.get('name') and c <= 1: nm = t['name'] + ' (' + t['ref'] + ')'
-            s.ways.append((c, nid(nm), o, speed_of(t, c), pts, h.endswith('_link')))
+            u = 1 if t.get('surface', '').split(';')[0] in UNPAVED or t.get('tracktype') in ('grade3', 'grade4', 'grade5') else 0
+            s.ways.append((c, nid(nm), o, speed_of(t, c), pts, h.endswith('_link'), u))
         elif t.get('waterway') == 'river':
             try:
                 pts = [P(nd.lon, nd.lat) for nd in w.nodes]
@@ -120,7 +122,7 @@ def dflat(pts):
 
 # ---------- grafo ----------
 use = collections.Counter()
-for c, n, o, sp, pts, lk in h.ways:
+for c, n, o, sp, pts, lk, u in h.ways:
     for r, _ in pts: use[r] += 1
     use[pts[0][0]] += 1; use[pts[-1][0]] += 1
 nodes = {}; NXY = []
@@ -128,8 +130,8 @@ def gnode(r, xy):
     i = nodes.get(r)
     if i is None: i = nodes[r] = len(NXY); NXY.append(xy)
     return i
-edges = []   # (a, b, len, name, cls, oneway, speed, geom[])
-for c, n, o, sp, pts, lk in h.ways:
+edges = []   # (a, b, len, name, cls, oneway, speed, geom[], terra)
+for c, n, o, sp, pts, lk, u in h.ways:
     if o == -1: pts = pts[::-1]; o = 1
     start = 0
     for k in range(1, len(pts)):
@@ -139,7 +141,7 @@ for c, n, o, sp, pts, lk in h.ways:
             a = gnode(pts[start][0], pts[start][1]); b = gnode(pts[k][0], pts[k][1])
             if a != b or L > 0:
                 g = rdp(seg, 3)[1:-1]
-                edges.append([a, b, L, n, c, o, sp, g])
+                edges.append([a, b, L, n, c, o, sp, g, u])
             start = k
 print('grafo bruto', len(NXY), 'nós', len(edges), 'arestas')
 
@@ -172,8 +174,8 @@ E = len(edges)
 ea = np.zeros(E, np.uint32); eb = np.zeros(E, np.uint32); el = np.zeros(E, np.float32)
 en = np.zeros(E, np.uint32); ef = np.zeros(E, np.uint8); es = np.zeros(E, np.uint8)
 goff = np.zeros(E + 1, np.uint32); geo = []
-for i, (a, b, L, n, c, o, sp, g) in enumerate(edges):
-    ea[i] = newid[a]; eb[i] = newid[b]; el[i] = L; en[i] = n; ef[i] = c | (o << 3); es[i] = sp
+for i, (a, b, L, n, c, o, sp, g, u) in enumerate(edges):
+    ea[i] = newid[a]; eb[i] = newid[b]; el[i] = L; en[i] = n; ef[i] = c | (o << 3) | (u << 4); es[i] = sp
     geo.extend(flat(g)); goff[i + 1] = len(geo) // 2
 geo = np.array(geo, np.int32)
 # adjacência: para cada nó, as arestas que saem dele (id*2 = sentido a->b, id*2+1 = b->a)
@@ -191,7 +193,7 @@ GRAPH_FORMAT = """graph.bin, little endian:
   depois, alinhados em 4 bytes, nesta ordem:
   nx int32[N], ny int32[N], cellOff uint32[GW*GH+1], adjOff uint32[N+1], adj uint32[A],
   ea uint32[E], eb uint32[E], len float32[E], name uint32[E], goff uint32[E+1],
-  geo int32[2G], flags uint8[E] (classe | mão única<<3), speed uint8[E] (km/h, 0 = sem placa)"""
+  geo int32[2G], flags uint8[E] (classe | mão única<<3 | estrada de chão<<4), speed uint8[E] (km/h, 0 = sem placa)"""
 with open(out + '/graph.bin', 'wb') as f:
     hdr = [0x31524743, N, E, len(geo) // 2, len(flatadj), GW, GH, gx0 & 0xffffffff, gy0 & 0xffffffff, CELL] + [0] * 6
     f.write(struct.pack('<16I', *hdr))
@@ -207,7 +209,7 @@ def tiles_of(pts, T):
 
 def build_level(T, eps_by_cls, maxc, river_eps, water_min, water_eps, river_min):
     tl = collections.defaultdict(lambda: {'r': [], 'v': [], 'w': []})
-    for c, n, o, sp, pts, lk in h.ways:
+    for c, n, o, sp, pts, lk, u in h.ways:
         if c > maxc: continue
         p = rdp([q for _, q in pts], eps_by_cls[c])
         if len(p) < 2: continue
@@ -257,7 +259,7 @@ for nm, ty, (x, y), pop in pl:
 towns = [p for p in pl if p[1] <= 2]
 tx_ = np.array([p[2][0] for p in towns]); ty_ = np.array([p[2][1] for p in towns])
 best = {}
-for c, n, o, sp, pts, lk in h.ways:
+for c, n, o, sp, pts, lk, u in h.ways:
     if not n or lk: continue
     xy = pts[len(pts) // 2][1]
     L = abs(pts[-1][1][0] - pts[0][1][0]) + abs(pts[-1][1][1] - pts[0][1][1])
@@ -271,6 +273,6 @@ print('ruas para busca', len(streets))
 json.dump(places, open(out + '/places.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 json.dump(names, open(out + '/names.json', 'w'), separators=(',', ':'), ensure_ascii=False)
 meta = {'v': time.strftime('%Y%m%d'), 'o': [LAT0, LON0], 'T1': T1, 'T2': T2, 't1': k1, 't2': k2,
-        'speed': SPEED, 'src': os.path.basename(src), 'attr': '© colaboradores do OpenStreetMap (ODbL)'}
+        'speed': SPEED, 'terra': 1, 'src': os.path.basename(src), 'attr': '© colaboradores do OpenStreetMap (ODbL)'}
 json.dump(meta, open(out + '/meta.json', 'w'), separators=(',', ':'))
 print('tiles t2', len(k2), 't1', len(k1), 'lugares', len(places), 'nomes', len(names), round(time.time() - t0), 's')
