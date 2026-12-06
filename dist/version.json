@@ -1,1 +1,1 @@
-{"version": "1.1.7", "apk": "dist/cerato-os.apk", "notes": "Novo visual do GPS 3D: grafite claro (ruas bem marcadas, prédios claros, céu em degradê)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.2.0", "apk": "dist/cerato-os.apk", "notes": "GPS: setas correndo pela rota, faixa de pedestre, PARE e linha de parada pintados, setas das faixas antes das conversões, visão de cima nos cruzamentos difíceis. Clima de verdade e chance de chuva no destino", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

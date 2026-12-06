@@ -7,6 +7,9 @@ Saída (coordenadas na mesma projeção do mapa: metros, origem -29.6/-50.8, x l
   p  praças de pedágio (barrier=toll_booth): [x,y, ...]
   b  lombadas, tachões e faixas elevadas: [x,y, x,y, ...]
   f  postos de combustível: [x,y,iNome, ...]   n = nomes (bandeira ou nome)
+  c  faixas de pedestre (highway=crossing / crossing=*): [x,y, ...]
+  s  placas de PARE (highway=stop): [x,y, ...]
+  t  semáforos (highway=traffic_signals): [x,y, ...]
   l  faixas de rodagem antes dos cruzamentos: [x,y,rumoGraus,iFaixas, ...]  ls = textos turn:lanes
      (x,y = ponto onde a via chega no cruzamento; rumo = direção de chegada, 0 = norte, horário)
 """
@@ -24,7 +27,7 @@ def rumo(a, b):  # a->b em graus, 0 = norte (y do mapa cresce para o sul)
 
 class H(osmium.SimpleHandler):
     def __init__(s):
-        super().__init__(); s.b = []; s.f = []; s.n = ['']; s.ni = {'': 0}; s.l = []; s.ls = []; s.lsi = {}; s.p = []
+        super().__init__(); s.b = []; s.f = []; s.n = ['']; s.ni = {'': 0}; s.l = []; s.ls = []; s.lsi = {}; s.p = []; s.c = []; s.s = []; s.t = []
     def nome(s, t):
         v = (t.get('brand') or t.get('name') or t.get('operator') or '').strip()[:28]
         if v not in s.ni: s.ni[v] = len(s.n); s.n.append(v)
@@ -35,6 +38,11 @@ class H(osmium.SimpleHandler):
         if t.get('traffic_calming') in BUMP or t.get('highway') == 'speed_bump':
             s.b += P(n.location.lon, n.location.lat)
         if t.get('barrier') == 'toll_booth': s.p += P(n.location.lon, n.location.lat)
+        hw = t.get('highway')
+        if hw == 'crossing' or (t.get('crossing') not in (None, 'no') and t.get('railway') is None and hw != 'traffic_signals'):
+            s.c += P(n.location.lon, n.location.lat)
+        if hw == 'stop': s.s += P(n.location.lon, n.location.lat)
+        if hw == 'traffic_signals': s.t += P(n.location.lon, n.location.lat)
         if t.get('amenity') == 'fuel':
             s.f += list(P(n.location.lon, n.location.lat)) + [s.nome(t)]
     def lanes(s, txt):
@@ -62,6 +70,6 @@ class H(osmium.SimpleHandler):
         if bw: add(pts[0], pts[1], bw)
 
 h = H(); h.apply_file(sys.argv[1], locations=True, idx='flex_mem')
-json.dump({'v': 1, 'attr': '© colaboradores do OpenStreetMap (ODbL)', 'b': h.b, 'p': h.p, 'f': h.f, 'n': h.n, 'l': h.l, 'ls': h.ls},
+json.dump({'v': 1, 'attr': '© colaboradores do OpenStreetMap (ODbL)', 'b': h.b, 'p': h.p, 'f': h.f, 'n': h.n, 'l': h.l, 'ls': h.ls, 'c': h.c, 's': h.s, 't': h.t},
           open(sys.argv[2], 'w'), separators=(',', ':'), ensure_ascii=False)
-print('pedágios', len(h.p) // 2, 'lombadas', len(h.b) // 2, 'postos', len(h.f) // 3, 'faixas', len(h.l) // 4, 'textos', len(h.ls))
+print('pedágios', len(h.p) // 2, 'lombadas', len(h.b) // 2, 'postos', len(h.f) // 3, 'faixas', len(h.l) // 4, 'textos', len(h.ls), 'faixas de pedestre', len(h.c) // 2, 'pare', len(h.s) // 2, 'semáforos', len(h.t) // 2)

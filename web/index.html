@@ -419,7 +419,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
  <div class="bar">
   <div class="l"><span class="gps"><i></i>GPS · 9 sat.</span><span id="alt">— m</span></div>
   <div id="clock">--:--</div>
-  <div class="r"><span>24°</span>
+  <div class="r"><span id="tmpTop">—</span>
    <svg class="sv" viewBox="0 0 24 24"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>
    <svg class="sv" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 13a10 10 0 0 1 14 0M8.5 16.5a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1" class="fill"/></svg>
    <svg class="sv" viewBox="0 0 24 24" aria-label="GPS"><path d="M12 21s-6-5.3-6-10.5a6 6 0 0 1 12 0C18 15.7 12 21 12 21z"/><circle cx="12" cy="10.5" r="2"/></svg></div>
@@ -467,7 +467,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
     <div class="ctl" style="margin:8px 0 0;justify-content:center;gap:18px"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
      <button class="pp" data-act="play" aria-label="Tocar ou pausar"><svg class="sv fill" viewBox="0 0 24 24"><path data-pp d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
      <button data-act="next" aria-label="Próxima"><svg class="sv fill" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM16 5h2v14h-2z"/></svg></button></div></div>
-   <div class="card small"><h3>Três Coroas</h3><div class="big">24° <small>limpo</small></div><div class="two"><span>17° / 29°</span><span id="date"></span></div></div>
+   <div class="card small"><h3 id="cliTown">Clima</h3><div class="big" id="cliBig">—<small> sem internet</small></div><div class="two"><span id="cliMM">— / —</span><span id="date"></span></div></div>
   </div>
  </div>
 
@@ -530,7 +530,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
     <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="pbar"><i></i></div></div>
    <div class="card"><h3>Radares</h3><p id="radTxt">Carregando radares…</p>
     <label class="tg"><input type="checkbox" id="radSnd" checked> Bipe no aviso</label><label class="tg"><input type="checkbox" id="rad3d" checked> Radar 3D no GPS</label><label class="tg"><input type="checkbox" id="alOn" checked> Alertas de lombada, curva, pedágio e limite</label></div>
-   <div class="card"><h3>Tela</h3><p>Depois do pôr do sol a tela fica mais escura sozinha; de dia volta ao brilho do Android.</p><label class="tg"><input type="checkbox" id="brOn" checked> Brilho acompanha a hora</label></div>
+   <div class="card"><h3>Tela</h3><p>Depois do pôr do sol a tela fica mais escura sozinha; de dia volta ao brilho do Android.</p><label class="tg"><input type="checkbox" id="brOn" checked> Brilho acompanha a hora</label><label class="tg"><input type="checkbox" id="xvOn" checked> Visão de cima nos cruzamentos difíceis</label></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -1150,23 +1150,60 @@ const pathTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=
 const pathMat=new THREE.MeshBasicMaterial({color:S.accent,map:pathTex,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false});pathMat.color.convertSRGBToLinear();
 const lineMat=new THREE.MeshBasicMaterial({color:0x8a8c94,side:THREE.DoubleSide,depthWrite:false,depthTest:false}),dashMat=new THREE.MeshBasicMaterial({color:0x6a6c74,side:THREE.DoubleSide,depthWrite:false,depthTest:false});
 let glowMesh=null,lineMesh=null,dashMesh=null;
+// setas brancas que correm pela rota (textura repetida; só o deslocamento muda a cada quadro, sem refazer geometria)
+const flowTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');x.strokeStyle='#fff';x.lineWidth=10;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(13,42);x.lineTo(32,23);x.lineTo(51,42);x.stroke();
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+const flowMat=new THREE.MeshBasicMaterial({map:flowTex,transparent:true,opacity:0.8,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});let flowMesh=null;
+// marcas pintadas no asfalto à frente (faixa de pedestre, linha de parada, setas das faixas) e o "PARE" escrito
+const markMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.92,depthWrite:false,depthTest:false,side:THREE.DoubleSide});let markMesh=null;
+const pareTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');x.fillStyle='#fff';x.font='700 120px "Barlow Semi Condensed",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ x.save();x.translate(64,128);x.scale(0.62,1.9);x.fillText('PARE',0,0);x.restore();const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
+const pareMat=new THREE.MeshBasicMaterial({map:pareTex,transparent:true,opacity:0.9,depthWrite:false,depthTest:false,side:THREE.DoubleSide});let pareMesh=null;
+const ARW={through:[-0.15,0,0.15,0,-0.15,1.8, 0.15,0,0.15,1.8,-0.15,1.8, -0.5,1.8,0.5,1.8,0,2.9],
+ right:[-0.17,0,0.17,0,-0.17,1.6, 0.17,0,0.17,1.6,-0.17,1.6, -0.17,1.28,0.4,1.28,-0.17,1.6, 0.4,1.28,0.4,1.6,-0.17,1.6, 0.4,0.95,0.4,1.93,0.95,1.44]};
+ARW.left=ARW.right.map((v,i)=>i%2?v:-v);
+function buildMarks(){const mp=[],mc=[],pp=[],pu=[],WH=[1,1,1],GR=[0.5,0.51,0.54],y=0.05;
+ if(!RT||RT.free){markMesh=swapMesh(markMesh,geoOf(mp,{color:[mc,3]}),markMat);pareMesh=swapMesh(pareMesh,geoOf(pp,{uv:[pu,2]}),pareMat);markMesh.renderOrder=pareMesh.renderOrder=-1;return}
+ const s0=S.s+2,s1=Math.min(RT.total,S.s+260),fr=d=>{const p=frameAt(d);return{p,fx:Math.sin(p.h),fz:-Math.cos(p.h),rx:Math.cos(p.h),rz:Math.sin(p.h),W:RW[RT.seg[Math.min(p.i,RT.seg.length-1)].c]}};
+ const put=(F,pts,col,ox,sx,sz)=>{for(let i=0;i<pts.length;i+=2){const lx=ox+pts[i]*sx,lz=pts[i+1]*sz;mp.push(F.p.x+F.rx*lx+F.fx*lz,y,F.p.y+F.rz*lx+F.fz*lz);mc.push(col[0],col[1],col[2])}};
+ const rect=(x0,z0,x1,z1)=>[x0,z0,x1,z0,x0,z1, x1,z0,x1,z1,x0,z1];
+ // faixa de pedestre (zebrada) na largura toda da via
+ for(const o of RT.cross||[]){if(o.s<s0||o.s>s1)continue;const F=fr(o.s);for(let x=-F.W/2+0.5;x<=F.W/2-0.5;x+=1.0)put(F,rect(x-0.25,-1.6,x+0.25,1.6),WH,0,1,1)}
+ // linha de parada no nosso lado: PARE (com a palavra escrita antes) e semáforo
+ const stopL=(d,txt)=>{if(d<s0||d>s1)return;const F=fr(d);put(F,rect(0.15,-0.3,F.W/2-0.25,0.3),WH,0,1,1);
+  if(txt){const lc=Math.min(F.W/2-1.2,Math.max(1.5,laneW(F.p.i))),a=[lc-1.1,-6.8],b=[lc+1.1,-6.8],c=[lc-1.1,-2.2],e=[lc+1.1,-2.2];
+   for(const[q,u,v]of[[a,0,0],[b,1,0],[c,0,1],[b,1,0],[e,1,1],[c,0,1]]){pp.push(F.p.x+F.rx*q[0]+F.fx*q[1],y+0.002,F.p.y+F.rz*q[0]+F.fz*q[1]);pu.push(u,v)}}};
+ for(const o of RT.stops||[])stopL(o.s,true);
+ for(const o of RT.sigs||[])stopL(o.s-5,false);
+ // setas das faixas antes da conversão: com turn:lanes, uma por faixa (acesas as que servem); sem, uma na nossa faixa
+ const k0=stepAt(at(S.s).i);
+ for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+300)break;if(!st.turn||st.turn==='straight')continue;
+  const dir=/left/.test(st.turn)?'left':'right',want=new RegExp(dir);
+  for(const back of[38,20]){const d=td-back;if(d<s0)continue;const F=fr(d);
+   if(st.lanes){const ln=st.lanes.split('|').slice(0,6),n=ln.length,full=n>=3,av=full?F.W-0.6:F.W/2-0.3,w=Math.min(3.4,av/n);
+    const kinds=ln.map(t=>t.split(';').map(q=>/left/.test(q)?'left':/right/.test(q)?'right':'through')),ok=ln.map(t=>t.split(';').some(q=>want.test(q))),any=ok.some(Boolean);
+    kinds.forEach((ks,i)=>{const lx=F.W/2-0.3-w*(n-1-i)-w/2;for(const kd of new Set(ks))put(F,ARW[kd],any&&!ok[i]?GR:WH,lx,Math.min(1.3,w/2.4),2.4)})}
+   else put(F,ARW[dir],WH,laneW(F.p.i),1.3,2.4)}}
+ markMesh=swapMesh(markMesh,geoOf(mp,{color:[mc,3]}),markMat);pareMesh=swapMesh(pareMesh,geoOf(pp,{uv:[pu,2]}),pareMat);markMesh.renderOrder=pareMesh.renderOrder=3}
 // média móvel ao longo da rota: tira os "bicos" das curvas do traçado do OSM (carro e faixa andam em curva suave)
 const SMO=[-8,-5.3,-2.7,0,2.7,5.3,8];
 function smAt(d){let x=0,y=0;for(const o of SMO){const p=at(Math.max(0,Math.min(RT.total,d+o)));x+=p.x;y+=p.y}return[x/SMO.length,y/SMO.length]}
 function frameAt(d){d=Math.max(0,Math.min(RT.total,d));const p=at(d),c=smAt(d),a=smAt(d-4),b=smAt(d+4);return{x:c[0],y:c[1],i:p.i,h:Math.atan2(b[0]-a[0],-(b[1]-a[1]))}}
-function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280),gp=[],gu=[],lp=[],dp=[];
+function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280),gp=[],gu=[],lp=[],dp=[],fp=[],fu=[];
  const quad=(arr,p1,p2,o1,o2,y)=>{const c1=Math.cos(p1.h),s1=Math.sin(p1.h),c2=Math.cos(p2.h),s2=Math.sin(p2.h);
   const A=[p1.x+c1*o1,p1.y+s1*o1],B=[p1.x+c1*o2,p1.y+s1*o2],C=[p2.x+c2*o1,p2.y+s2*o1],D=[p2.x+c2*o2,p2.y+s2*o2];
   arr.push(A[0],y,A[1],B[0],y,B[1],C[0],y,C[1],B[0],y,B[1],D[0],y,D[1],C[0],y,C[1])};
  let prev=frameAt(d0);
  for(let d=d0+2;d<=d1+0.01;d+=2){const cur=frameAt(d),w=RW[RT.seg[cur.i].c]/2-0.35;
-  if(!RT.free){const lw=laneW(cur.i);quad(gp,prev,cur,lw-0.65,lw+0.65,0.06);const v1=(d-2-S.s)/280,v2=(d-S.s)/280;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2)}prev=cur}
+  if(!RT.free){const lw=laneW(cur.i);quad(gp,prev,cur,lw-0.65,lw+0.65,0.06);const v1=(d-2-S.s)/280,v2=(d-S.s)/280;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2);
+   if(d>S.s+3&&d<S.s+170){quad(fp,prev,cur,lw-0.6,lw+0.6,0.068);const a=(d-2)/7,b=d/7;fu.push(0,a,1,a,0,b,1,a,1,b,0,b)}}prev=cur}
  const cp=[],k0=stepAt(at(S.s).i);
- if(!RT.free)for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+280)break;if(st.turn==='straight')continue;
+ flowMesh=swapMesh(flowMesh,geoOf(fp,{uv:[fu,2]}),flowMat);flowMesh.renderOrder=2;buildMarks();
+ if(false)for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+280)break;if(st.turn==='straight')continue;
   for(let d=td-16;d<=td+16;d+=5.5){if(d<S.s+4||d>RT.total)continue;const p=frameAt(d),fx=Math.sin(p.h),fz=-Math.cos(p.h),rx=Math.cos(p.h),rz=Math.sin(p.h),lw=laneW(p.i),ox=p.x+rx*lw,oz=p.y+rz*lw;
    cp.push(ox+fx*1.3,0.06,oz+fz*1.3, ox-fx*0.5-rx*0.85,0.06,oz-fz*0.5-rz*0.85, ox-fx*0.5+rx*0.85,0.06,oz-fz*0.5+rz*0.85)}}
  chevMesh=swapMesh(chevMesh,geoOf(cp),chevMat);
- glowMesh=swapMesh(glowMesh,geoOf(gp,{uv:[gu,2]}),pathMat);lineMesh=swapMesh(lineMesh,geoOf(lp),lineMat);dashMesh=swapMesh(dashMesh,geoOf(dp),dashMat);lineMesh.renderOrder=dashMesh.renderOrder=-1}
+ glowMesh=swapMesh(glowMesh,geoOf(gp,{uv:[gu,2]}),pathMat);glowMesh.renderOrder=1;lineMesh=swapMesh(lineMesh,geoOf(lp),lineMat);dashMesh=swapMesh(dashMesh,geoOf(dp),dashMat);lineMesh.renderOrder=dashMesh.renderOrder=-1}
 
 // ---- radar 3D: poste com câmera, placa do limite e luz piscando, na beira da pista quando o radar está a ≤300 m ----
 const SIGNS=new Map();
@@ -1550,6 +1587,7 @@ function lanesOf(R){if(!LG)return;const P=R.P,cum=R.cum,l=ALR.l;
    for(const i of L){const d=Math.hypot(l[i]-b[0],l[i+1]-b[1]),df=Math.abs(((l[i+2]-hin)%360+540)%360-180);if(d<best&&df<40){best=d;bl=ALR.ls[l[i+3]]}}}
   if(bl)st.lanes=bl}}
 function routeExtras(R){try{R.curves=curvesOf(R);if(ALR){R.bumps=projFlat(R,ALR.b,2,18);R.tolls=projFlat(R,ALR.p,2,45);
+  R.cross=projFlat(R,ALR.c,2,4);R.stops=projFlat(R,ALR.s,2,3);R.sigs=projFlat(R,ALR.t,2,4);
   R.fuel=projFlat(R,ALR.f,3,70).map(o=>({s:o.s,x:ALR.f[o.j],y:ALR.f[o.j+1],n:ALR.n[ALR.f[o.j+2]]||'Posto'}));lanesOf(R)}}catch(e){ceratoErr&&ceratoErr('extras: '+e.message)}}
 // alertas estilo Waze, um por vez: trecho fiscalizado > lombada > curva > limite que cai > pedágio
 const ALI={bump:'M3 18h18M5.5 18c1.5-6 11.5-6 13 0M12 6v4M9 7.5l1 2M15 7.5l-1 2',cl:'M16 20v-6a6 6 0 0 0-6-6H6M9 5L6 8l3 3',cr:'M8 20v-6a6 6 0 0 1 6-6h4M15 5l3 3-3 3',
@@ -1610,8 +1648,27 @@ const BR={v:null};
 function autoBright(){if(S.park)return;let v=-1;
  if($('#brOn').checked){const[r,s]=sunTimes(),d=new Date(),hh=d.getHours()+d.getMinutes()/60;v=hh>=r+0.3&&hh<=s-0.3?-1:(hh>s-0.3&&hh<s+0.7)||(hh<r+0.3&&hh>r-0.7)?0.55:0.3}
  if(v!==BR.v){BR.v=v;try{NB&&NB.setBrightness&&NB.setBrightness(v)}catch(e){}}}
+{const x=$('#xvOn');x.checked=XVON=store.get('xvOn',true);x.onchange=()=>{XVON=x.checked;store.set('xvOn',x.checked)}}
 {const a=$('#alOn'),b=$('#brOn');a.checked=store.get('alOn',true);b.checked=store.get('brOn',true);a.onchange=()=>store.set('alOn',a.checked);b.onchange=()=>{store.set('brOn',b.checked);autoBright()}}
 setInterval(autoBright,60000);setTimeout(autoBright,3000);
+// ======== clima de verdade (Open-Meteo: grátis, sem chave; só com internet). Posição vai arredondada (~1 km) ========
+const WMO=c=>c===0?'limpo':c<=2?'poucas nuvens':c===3?'nublado':c<=48?'neblina':c<=57?'garoa':c<=67?'chuva':c<=77?'neve':c<=82?'pancadas de chuva':'trovoada';
+let CLI=store.get('clima',null),DRAIN=null;
+const xyLL=(x,y)=>[(-(y/110540)-29.6).toFixed(2),(x/(111320*Math.cos(-29.6*Math.PI/180))-50.8).toFixed(2)];
+const cliUrl=(la,lo)=>'https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&hourly=precipitation_probability&forecast_days=2&timezone=America%2FSao_Paulo&timeformat=unixtime';
+function nearTown(x,y){let b='',bd=1e18;for(const t of TOWNS){const d=(t[2]-x)**2+(t[3]-y)**2;if(d<bd){bd=d;b=t[0]}}return b}
+const cliOk=()=>CLI&&Date.now()-CLI.t<3*3600e3;
+function cliShort(){return cliOk()?Math.round(CLI.temp)+'° em '+CLI.town:''}
+function renderClima(){const ok=cliOk();tx('#tmpTop',ok?Math.round(CLI.temp)+'°':'—');tx('#cliTown',ok?CLI.town:'Clima');
+ tx('#cliBig',ok?Math.round(CLI.temp)+'° <small>'+WMO(CLI.code)+'</small>':'—<small> sem internet</small>',1);tx('#cliMM',ok?Math.round(CLI.mn)+'° / '+Math.round(CLI.mx)+'°':'— / —')}
+function fetchClima(){const h=here_();if(!h||(!h.x&&!h.y&&!G.fix))return;const[la,lo]=xyLL(h.x,h.y);
+ fetch(cliUrl(la,lo)).then(r=>r.ok?r.json():null).then(j=>{if(!j||!j.current)return;CLI={t:Date.now(),town:nearTown(h.x,h.y)||'aqui',temp:j.current.temperature_2m,code:j.current.weather_code,mx:j.daily.temperature_2m_max[0],mn:j.daily.temperature_2m_min[0]};store.set('clima',CLI);renderClima()}).catch(()=>{})}
+// chance de chuva no destino na hora prevista de chegada
+function fetchRain(){if(!RT||RT.free||!RT.dest)return;const d=RT.dest,key=d[0]+d[2]+','+d[3];if(DRAIN&&DRAIN.key===key&&Date.now()-DRAIN.t<(DRAIN.tm.length?30*60e3:120e3))return;
+ DRAIN={key,t:Date.now(),tm:[],p:[]};const[la,lo]=xyLL(d[2],d[3]);fetch(cliUrl(la,lo)).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.hourly)DRAIN={key,t:Date.now(),tm:j.hourly.time,p:j.hourly.precipitation_probability}}).catch(()=>{})}
+function rainTxt(){if(!DRAIN||!RT||!RT.dest||DRAIN.key!==RT.dest[0]+RT.dest[2]+','+RT.dest[3])return'';const eta=Date.now()/1000+(RT.eta?RT.eta*Math.max(0,RT.total-S.s)/RT.total:0);
+ let i=DRAIN.tm.findIndex(t=>t>eta)-1;if(i<0)return'';const p=DRAIN.p[i];return p>=30?' · chuva '+p+'%':''}
+setTimeout(renderClima,0);setTimeout(fetchClima,8000);setInterval(()=>{if(!CLI||Date.now()-CLI.t>20*60e3)fetchClima();renderClima()},120e3);setInterval(fetchRain,15000);
 // ======== versão 2: início inteligente ========
 // atalhos de apps (4 quadrados; segurar para trocar)
 const SC_DEF=[['Waze','com.waze'],['Maps','com.google.android.apps.maps'],['Spotify','com.spotify.music'],['YT Music','com.google.android.apps.youtube.music']];
@@ -1650,7 +1707,7 @@ document.addEventListener('pointerdown',()=>{PK.idle=performance.now()},{capture
 function parkOn(){if(S.park)return;S.park=true;$('#park').hidden=false;parkTick();try{NB&&NB.setBrightness&&NB.setBrightness(0.08)}catch(e){}}
 function parkOff(){if(!S.park)return;S.park=false;$('#park').hidden=true;PK.idle=performance.now();BR.v=null;autoBright()}
 function parkTick(){const d=new Date();$('#pkClock').textContent=hm(d);{const ds=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('#pkDate').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
- const st=oilSt();$('#pkInfo').textContent=['24° em Três Coroas',st?(st.rem>0?'óleo: faltam '+kmTxt(st.rem)+' km':'troca de óleo vencida'):''].filter(Boolean).join(' · ');
+ const st=oilSt();$('#pkInfo').textContent=[cliShort(),st?(st.rem>0?'óleo: faltam '+kmTxt(st.rem)+' km':'troca de óleo vencida'):''].filter(Boolean).join(' · ');
  PK.drift=(PK.drift+1)%8;const a=PK.drift*Math.PI/4;$('#pkIn').style.transform='translate('+Math.round(Math.cos(a)*28)+'px,'+Math.round(Math.sin(a)*18)+'px)'}
 $('#park').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();parkOff()});
 $('#clock').addEventListener('click',()=>{if(S.mode==='home')parkOn()});$('#clock').style.cursor='pointer';$('#clock').style.pointerEvents='auto';
@@ -1681,6 +1738,10 @@ function precompile(){if(!RT)return;const a=road.visible,b=show.visible,bg=scene
 // câmbio automático: no lugar da marcha sugerida, mostra o rumo da bússola (GPS)
 const RUMO=['N','NE','L','SE','S','SO','O','NO'];
 let rf=0,last=performance.now(),acc=0,drivingT=0,aheadT=0,pipT=0;
+// conversão "difícil": tem faixas, é retorno, é fechada (> 110°) ou vem outra conversão logo depois (≤ 120 m)
+var XVON;function hardTurn(k){const st=RT.steps[k];if(!st)return false;if(st.hard!=null)return st.hard;const td=RT.cum[st.i];
+ let h=!!st.lanes||/^u/.test(st.turn);if(!h){let a=frameAt(td+15).h-frameAt(td-15).h;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));h=a>1.92}
+ if(!h){const n2=RT.steps[k+1];h=!!(n2&&n2.turn&&n2.turn!=='straight'&&RT.cum[n2.i]-td<=120)}return st.hard=h}
 // escreve no DOM só quando o texto muda (a cada 0,1 s eram ~25 escritas que refaziam o layout da tela)
 const TXE=new Map(),TXV=new Map();function tx(id,v,h){let e=TXE.get(id);if(!e){e=$(id);if(!e)return;TXE.set(id,e)}v=String(v);if(TXV.get(id)===v)return;TXV.set(id,v);if(h)e.innerHTML=v;else e.textContent=v};
 // vigia do app: "estou viva" a cada 2 s com o nº de quadros; se a página ou a GPU travarem, o app recria a tela
@@ -1717,7 +1778,15 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   if(cam.fov!==44){cam.fov=44;cam.updateProjectionMatrix()}
   if(S.fly>0)S.fly=Math.max(0,S.fly-dt*2.2);const fe=S.fly?S.fly*S.fly*(3-2*S.fly):0;
   {const zs=Math.max(0,Math.min(1,(S.speed-45)/50)),zt=nxt&&nxt.turn!=='straight'&&toTurn<220&&!S.arrived?-0.55*(1-toTurn/220):0;S.zm=(S.zm||0)+(zs+zt-(S.zm||0))*Math.min(1,dt*0.8)}
-  const zd=15+9*S.zm,zh=Math.max(5.5,8+6*S.zm);cam.position.set(S.cp[0]-fx*(zd+28*fe),zh+34*fe,S.cp[1]-fz*(zd+28*fe));cam.lookAt(S.cp[0]+fx*12,0,S.cp[1]+fz*12);
+  const zd=15+9*S.zm,zh=Math.max(5.5,8+6*S.zm);cam.position.set(S.cp[0]-fx*(zd+28*fe),zh+34*fe,S.cp[1]-fz*(zd+28*fe));
+  flowTex.offset.y=(flowTex.offset.y-dt*0.9)%1;
+  // visão do cruzamento: perto de uma conversão difícil a câmera sobe e mostra o cruzamento de cima até passar por ele
+  {let xt=0;if(XVON&&!RT.free&&!S.arrived&&nxt&&nxt.turn!=='straight'&&toTurn<110&&hardTurn(k+1)){xt=1;S.xvJ=RT.cum[nxt.i]}else if(S.xvJ!=null&&S.s<S.xvJ+12&&!S.arrived)xt=1;else S.xvJ=null;
+   S.xv=(S.xv||0)+(xt-(S.xv||0))*Math.min(1,dt*1.4)}
+  let lkx=S.cp[0]+fx*12,lkz=S.cp[1]+fz*12;
+  if(S.xv>0.01&&S.xvJ!=null){const J=frameAt(S.xvJ),e=S.xv*S.xv*(3-2*S.xv),mx=J.x*0.6+cx*0.4,mz=J.y*0.6+cz*0.4;
+   cam.position.set(cam.position.x+(mx-fx*16-cam.position.x)*e,cam.position.y+(58-cam.position.y)*e,cam.position.z+(mz-fz*16-cam.position.z)*e);lkx+=(mx-lkx)*e;lkz+=(mz-lkz)*e}
+  cam.lookAt(lkx,0,lkz);
   BU.uCar.value.set(cx,cz);BU.uCam.value.set(cam.position.x,cam.position.z);pinsFrame(cx,cz,S.tt);if(rf%10===0){radarsFrame(cx,cz);fuelFrame()}
   pulse3d(S.tt);aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
   pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
@@ -1736,7 +1805,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   tx('#navN','Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h');
   tx('#pipSt',RT.seg[me.i].nm);
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(RT.eta?RT.eta*rem/RT.total/60:rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
-  if(!RT.free){tx('#etaT',hm(dd));tx('#etaR',S.arrived?'Chegou':mins+' min · '+fmtD(rem));tx('#etaDest','Destino: '+RT.dest[0])}
+  if(!RT.free){tx('#etaT',hm(dd));tx('#etaR',S.arrived?'Chegou':mins+' min · '+fmtD(rem));tx('#etaDest','Destino: '+RT.dest[0]+rainTxt())}
   tx('#stName',RT.seg[me.i].nm);
   if(RT.free||S.arrived){tx('#wbT','Para onde?');tx('#wbS','Buscar endereço ou cidade')}else{tx('#wbT',RT.dest[0]);tx('#wbS',fmtMin(RT.eta?RT.eta*Math.max(0,RT.total-S.s)/RT.total:0)+' · '+fmtD(Math.max(0,RT.total-S.s))+' · trocar ou recalcular')}
   if(!S.native)tx('#alt',Math.round(28+Math.max(0,-me.y)/9340*22+3*Math.sin(me.x/400))+' m');
