@@ -193,6 +193,19 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 .pbtn{padding:10px 16px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff14;min-height:44px}
 .note{color:#6d6f78;font-size:13px;margin:6px 0 0}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:20;background:#060607}
+/* ACESSO À MÚSICA + TECLADO NUMÉRICO */
+input,select,textarea{-webkit-user-select:text;user-select:text}
+.acc{display:none;align-items:center;gap:8px;margin:6px 0 4px;padding:8px 12px;border-radius:10px;background:#ffb0201a;color:#ffb020;font-size:14px;font-weight:600;text-align:left}
+#stage.noaccess .acc{display:flex}#mini .acc{margin:0 0 0 auto;padding:6px 10px;font-size:13px}
+.steps{display:grid;gap:12px;max-width:820px}.step{display:flex;gap:16px;align-items:center;padding:16px 18px}.step>i{width:36px;height:36px;border-radius:50%;background:#ffffff12;display:grid;place-items:center;font:600 18px "Barlow Semi Condensed";font-style:normal;flex:none}
+.step div{flex:1}.step b{display:block;font-size:17px}.step span{color:var(--mut);font-size:14px}.step.ok>i{background:#3ccf6e;color:#06210f}
+#mst{margin-top:14px;font-size:15px;color:var(--mut)}#mst b{color:var(--ink)}
+#kp{position:absolute;inset:0;z-index:12;background:#000000b3;display:grid;place-items:center}#kp[hidden]{display:none}
+.kpBox{width:420px;padding:18px 20px}.kpBox p{margin:0;color:var(--mut);font-size:14px}
+#kpV{font:300 52px/1.2 "Barlow Semi Condensed";text-align:right;padding:6px 4px 10px;border-bottom:1px solid #ffffff14;margin-bottom:12px;min-height:72px;white-space:nowrap;overflow:hidden}
+.kpG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpG button{height:60px;border-radius:12px;background:#ffffff0d;font:500 28px "Barlow Semi Condensed"}.kpG button:active{background:#ffffff22}
+.kpA{display:flex;gap:8px;margin-top:12px}.kpA button{flex:1;height:54px}
+.mf input[readonly][data-kp]{cursor:pointer}
 /* MEU CARRO */
 .plate{display:inline-block;vertical-align:middle;margin-left:14px;font:600 15px/1 "Barlow Semi Condensed";letter-spacing:.14em;color:#111;background:#f2f2f2;border-radius:4px;padding:5px 10px 4px;border-top:5px solid #1f4fbf}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
@@ -288,9 +301,9 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="st"><b id="today">0,0<small>km</small></b><span>Hoje</span></div>
    <div class="st"><b id="avgS">0<small>km/h</small></b><span>Média</span></div>
   </div>
-  <div id="rem" data-act="car"><div>Odômetro (GPS)<b id="odoH">—</b></div><div><span id="r1n">Óleo</span><b id="r1">—</b></div><div><span id="r2n"></span><b id="r2">—</b></div><div><span id="r3n"></span><b id="r3">—</b></div></div>
+  <div id="rem" data-act="car"><div data-act="odoEdit">Odômetro (GPS)<b id="odoH">—</b></div><div><span id="r1n">Óleo</span><b id="r1">—</b></div><div><span id="r2n"></span><b id="r2">—</b></div><div><span id="r3n"></span><b id="r3">—</b></div></div>
   <div class="grid">
-   <div class="card medc"><div class="art" data-art></div><div class="src"><span class="dotl"></span><span data-src>Spotify</span></div>
+   <div class="card medc"><div class="art" data-art></div><div class="src"><span class="dotl"></span><span data-src>Spotify</span></div><button class="acc" data-act="musicHelp"><svg class="sv" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Liberar nome e capa da música ›</button>
     <div class="pt" data-t></div><div class="pa" data-a></div><div class="prog"><i data-p></i></div><div class="tm"><span data-c>0:00</span><span data-d>0:00</span></div>
     <div class="ctl" style="margin:8px 0 0;justify-content:center;gap:18px"><button data-act="prev" aria-label="Anterior"><svg class="sv fill" viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
      <button class="pp" data-act="play" aria-label="Tocar ou pausar"><svg class="sv fill" viewBox="0 0 24 24"><path data-pp d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
@@ -320,9 +333,21 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   <p id="destHint" style="color:var(--mut);margin:8px 0 16px">Rota calculada na própria central sobre as ruas do OpenStreetMap, sem internet.</p><div class="dests" data-dests></div></div>
  <div class="sheet" id="appsSheet" hidden><h2>Aplicativos</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="appsAll" id="appsAll"></div></div>
 <div id="updAv" class="glass" hidden><svg class="sv" viewBox="0 0 24 24" style="color:var(--ac)"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><div><b>Atualização <span id="uaV"></span> disponível</b><small id="uaN"></small></div><button class="pbtn" data-act="updLater">Depois</button><button class="btn" data-act="updGo">Atualizar</button></div>
+ <div class="sheet" id="musicSheet" hidden><h2>Música do Spotify na tela</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <p class="note" style="margin:-8px 0 16px;font-size:15px">Para mostrar o nome, a capa e o tempo da música, o Android precisa deixar o Cerato OS ler o player. Como o app foi instalado por APK, o Android 15 bloqueia isso até você liberar. São 2 passos, uma vez só:</p>
+  <div class="steps">
+   <div class="card step" id="st1"><i>1</i><div><b>Permitir configurações restritas</b><span>Abra as informações do app → toque no menu ⋮ (canto de cima, à direita) → <b style="display:inline;font-size:14px">Permitir configurações restritas</b> → confirme. Se não aparecer o ⋮, pule para o passo 2.</span></div><button class="btn" data-act="appInfo">Abrir informações do app</button></div>
+   <div class="card step" id="st2"><i>2</i><div><b>Ativar o Acesso a notificações</b><span>Na lista, toque em <b style="display:inline;font-size:14px">Cerato OS</b> → ative → Permitir. Depois volte para cá.</span></div><button class="btn" data-act="ntfAccess">Abrir acesso a notificações</button></div>
+   <div class="card step" id="st3"><i>3</i><div><b>Dê play no Spotify</b><span>O nome e a capa aparecem no cartão de música em até 3 segundos.</span></div><button class="btn" style="background:#ffffff14" data-act="music">Abrir Spotify</button></div>
+  </div>
+  <p id="mst">Verificando…</p>
+ </div>
+ <div id="kp" hidden><div class="kpBox glass"><p id="kpT">Km atual do carro</p><div id="kpV">0</div>
+  <div class="kpG" id="kpG"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button data-k=",">,</button><button>0</button><button data-k="del" aria-label="Apagar">⌫</button></div>
+  <div class="kpA"><button class="pbtn" data-act="kpCancel">Cancelar</button><button class="btn" data-act="kpOk">OK</button></div></div></div>
  <div class="sheet" id="carSheet" hidden><h2>Meu carro <span class="plate" id="cPlate">PFD3G95</span></h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="kpis">
-   <div class="kpi"><small>Odômetro</small><b id="kOdo">—</b><span>soma pelo GPS</span></div>
+   <div class="kpi" data-act="odoEdit" style="cursor:pointer"><small>Odômetro</small><b id="kOdo">—</b><span>toque para acertar</span></div>
    <div class="kpi"><small>Consumo médio</small><b id="kCons">—</b><span id="kConsS">registre 2 tanques cheios</span></div>
    <div class="kpi"><small id="kGasT">Gasto no mês</small><b id="kGas">R$ 0,00</b><span id="kGasS">—</span></div>
    <div class="kpi" id="kVenc"><small>Próximo vencimento</small><b id="kVen">—</b><span id="kVenS">informe as datas</span></div>
@@ -335,15 +360,15 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
   </div>
   <div class="pane" data-pane="ab" hidden>
    <div class="card"><div class="mh"><h3>Abastecer</h3></div><p class="note" style="margin:0 0 10px">Preencha dois entre litros, valor e preço por litro. O terceiro sai sozinho.</p>
-    <div class="mf"><label>Data<input id="fD" type="date"></label><label>Km do painel<input id="fKm" type="text" inputmode="numeric" autocomplete="off"></label>
-     <label>Litros<input id="fL" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 35,2"></label><label>Valor pago (R$)<input id="fV" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 210,00"></label>
-     <label>Preço por litro (R$)<input id="fP" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 5,99"></label><label class="chk"><input id="fFull" type="checkbox" checked>Completei o tanque</label></div>
+    <div class="mf"><label>Data<input id="fD" type="date"></label><label>Km do painel<input readonly data-kp id="fKm" type="text" inputmode="numeric" autocomplete="off"></label>
+     <label>Litros<input readonly data-kp id="fL" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 35,2"></label><label>Valor pago (R$)<input readonly data-kp id="fV" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 210,00"></label>
+     <label>Preço por litro (R$)<input readonly data-kp id="fP" type="text" inputmode="decimal" autocomplete="off" placeholder="ex.: 5,99"></label><label class="chk"><input id="fFull" type="checkbox" checked>Completei o tanque</label></div>
     <div class="mbtns"><button class="btn" data-act="fuelAdd">Registrar abastecimento</button></div></div>
    <div class="card"><div class="mh"><h3>Histórico</h3><b id="abTot" style="color:var(--mut)"></b></div><div id="abList"></div></div>
   </div>
   <div class="pane one" data-pane="mn" hidden>
    <div class="card"><div class="mh"><h3>Quilometragem</h3><b id="mDiaT" style="color:var(--mut)"></b></div><p class="note" style="margin:0 0 10px">Ajuste uma vez com o número do painel. Depois o Cerato OS soma sozinho pelo GPS da central (sem OBD).</p>
-    <div class="mf"><label>Km atual do carro<input id="mOdo" type="text" inputmode="numeric" autocomplete="off"></label><label>&nbsp;<span class="mbtns" style="margin:0"><button class="btn" data-act="odoSave">Salvar</button><button class="btn" style="background:#ffffff14" data-act="diaZero">Zerar hoje</button></span></label></div>
+    <div class="mf"><label>Km atual do carro<input id="mOdo" type="text" inputmode="numeric" autocomplete="off" readonly data-kp></label><label>&nbsp;<span class="mbtns" style="margin:0"><button class="btn" data-act="odoSave">Salvar</button><button class="btn" style="background:#ffffff14" data-act="diaZero">Zerar hoje</button></span></label></div>
     <p class="cap" style="margin-top:14px"><span>Km por dia</span></p><div id="kmHist"></div></div>
    <div id="mnList" style="display:contents"></div>
   </div>
@@ -358,8 +383,9 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
    <div class="card"><h3>Desempenho</h3><p>Básico: 3D simples a 30 qps, ideal para a York K1000 (2 GB). Leve: luz e sombras melhores. Alta: reflexos e tudo no máximo.</p><div class="seg" id="segQ"></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Mapa do RS</h3><p id="mapTxt">Carregando…</p>
     <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="pbar"><i></i></div></div>
-   <div class="card"><h3>Radares</h3><p id="radTxt">Radares fixos do OpenStreetMap. Aviso a 200 m com o limite e o tempo até o radar.</p>
-    <label class="tg"><input type="checkbox" id="radSnd" checked> Bipe no aviso</label></div>
+   <div class="card"><h3>Radares</h3><p id="radTxt">Carregando radares…</p>
+    <label class="tg"><input type="checkbox" id="radSnd" checked> Bipe no aviso</label><label class="tg"><input type="checkbox" id="rad3d" checked> Radar 3D no GPS</label></div>
+   <div class="card"><h3>Prédios 3D</h3><p>Prédios simples no centro das cidades, nunca em cima das ruas. Desligue se preferir só as ruas.</p><label class="tg"><input type="checkbox" id="bldOn" checked> Mostrar prédios no GPS 3D</label></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -429,7 +455,8 @@ function nextDue(){let best=null;for(const d of DOCS){const s=docSt(d);if(d.dt&&
  for(const m of MAN)if(m.evd&&m.dt){const due=addDays(m.dt,m.evd),r=daysTo(due);if(!best||r<best.r)best={n:m.n,dt:due,r}}return best}
 function renderRem(){$('#odoH').textContent=CAR.odo>0?kmTxt(CAR.odo)+' km':'acertar';
  const L=MAN.map(m=>[m,manSt(m)]).filter(x=>x[0].at||x[0].dt).sort((a,b)=>b[1].f-a[1].f),nd=nextDue();
- const rows=[L[0],L[1]].filter(Boolean).map(([m,st])=>[m.n.replace(' e filtro do motor','').replace(' dos pneus',' pneus'),st.t,st.c]);
+ const two=[L[0],L[1]].filter(Boolean);for(const id of['oleo','rodizio']){if(two.length>=2)break;const m=MAN.find(x=>x.id===id);if(!two.some(t=>t[0]===m))two.push([m,manSt(m)])}
+ const rows=two.map(([m,st])=>[m.n.replace(' e filtro do motor','').replace(' dos pneus',' pneus'),st.t,st.c]);
  rows.push(nd?[nd.n,nd.r<0?'venceu':nd.r+' dias',nd.r<0?'l':nd.r<=30?'w':'']:['Documentos','informe datas','']);
  rows.slice(0,3).forEach(([n,t,c],i)=>{$('#r'+(i+1)+'n').textContent=n;const b=$('#r'+(i+1));b.textContent=t;b.className=c==='l'?'late':c==='w'?'warn':''})}
 function renderCar(){if($('#carSheet').hidden)return;
@@ -455,8 +482,8 @@ function renderCar(){if($('#carSheet').hidden)return;
   $('#kmHist').innerHTML=H.map(([d,k])=>`<div><span>${d1(k)}</span><i style="height:${Math.max(2,k/mx*80)}px"></i><span>${d===DIA.d?'hoje':ddmm(d)}</span></div>`).join('');
   if(!$('#mnList').children.length||$('#mnList').dataset.n!=MAN.length){$('#mnList').dataset.n=MAN.length;
    $('#mnList').innerHTML=MAN.map((m,i)=>`<div class="card"><div class="mh"><h3>${esc(m.n)}</h3><b data-mst="${i}"></b></div><div class="mf mrow">
-    <label>Última (km)<input data-m="${i}" data-k="at" type="text" inputmode="numeric"></label><label>Data<input data-m="${i}" data-k="dt" type="date"></label>
-    <label>A cada (km)<input data-m="${i}" data-k="ev" type="text" inputmode="numeric"></label><label>A cada (dias)<input data-m="${i}" data-k="evd" type="text" inputmode="numeric"></label></div>
+    <label>Última (km)<input data-m="${i}" data-k="at" type="text" inputmode="numeric" readonly data-kp></label><label>Data<input data-m="${i}" data-k="dt" type="date"></label>
+    <label>A cada (km)<input data-m="${i}" data-k="ev" type="text" inputmode="numeric" readonly data-kp></label><label>A cada (dias)<input data-m="${i}" data-k="evd" type="text" inputmode="numeric" readonly data-kp></label></div>
     <div class="mbtns"><button class="btn" style="background:#ffffff14" data-act="manNow" data-i="${i}">Fiz agora</button></div></div>`).join('')}
   $$('#mnList [data-m]').forEach(el=>{if(el===document.activeElement)return;const m=MAN[el.dataset.m],k=el.dataset.k;el.value=k==='dt'?(m.dt||''):m[k]?kmTxt(m[k]):''});
   $$('#mnList [data-mst]').forEach(b=>{const st=manSt(MAN[b.dataset.mst]);b.textContent=st.t;b.className=st.c})}
@@ -597,7 +624,7 @@ function addRecent(p){const r=RECENT().filter(q=>!(q[0]===p[0]&&Math.abs(q[2]-p[
 
 // ---- radares fixos (web/radares.json, gerado por tools/mkradares.py) ----
 let RADARS=[];
-fetch('radares.json').then(r=>r.json()).then(d=>{RADARS=d.r;$('#radTxt').textContent=RADARS.length+' radares fixos no RS (OpenStreetMap). Aviso a 200 m com o limite e o tempo até o radar.';
+fetch('radares.json').then(r=>r.json()).then(d=>{RADARS=d.r;$('#radTxt').textContent=RADARS.length+' radares ativos no RS (fixos, de trecho e de avanço de sinal) da base Pardal: DNIT, ANTT, INMETRO, EPTC e OpenStreetMap. Aviso a 200 m; radar 3D na estrada a partir de 300 m.';
  if(RT){RT.radars=routeRadars(RT);renderTripDots()}}).catch(()=>{});
 // radares que ficam sobre a rota (até 30 m dela, no sentido certo quando o radar tem direção)
 function routeRadars(R){if(!RADARS.length)return[];const P=R.P,C=100,grid=new Map();let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
@@ -614,7 +641,7 @@ function routeRadars(R){if(!RADARS.length)return[];const P=R.P,C=100,grid=new Ma
   if(bi<0)continue;
   if(dir>=0){let df=Math.abs(((bh-dir)%360+540)%360-180);if(df>75)continue}
   if(out.some(o=>Math.abs(o.s-bs)<40))continue;
-  out.push({s:bs,lim:ms||R.lims[bi],x,y})}
+  out.push({s:bs,lim:ms||R.lims[bi],x,y,k:r[4]||0,i:bi})}
  return out.sort((a,b)=>a.s-b.s)}
 function renderTripDots(){const L=RT.radars||[];$('#tbDots').innerHTML=L.map(r=>`<i style="left:${(r.s/RT.total*100).toFixed(2)}%"></i>`).join('')}
 let AC=null;
@@ -626,13 +653,14 @@ const CONE=new Map();
 function coneRadar(x,y,hd,lim){let best=null,bd=201;for(let i=0;i<RADARS.length;i++){const r=RADARS[i],dx=r[0]-x,dy=r[1]-y,d=Math.hypot(dx,dy);if(d>bd)continue;
   let a=Math.atan2(dx,-dy)-hd;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(a>0.44)continue;
   if(r[3]>=0){let df=Math.abs(((hd*180/Math.PI-r[3])%360+540)%360-180);if(df>75)continue}
-  bd=d;if(!CONE.has(i))CONE.set(i,{lim:r[2]||lim,x:r[0],y:r[1]});best=CONE.get(i);best.d=d}
+  bd=d;if(!CONE.has(i))CONE.set(i,{lim:r[2]||lim,x:r[0],y:r[1],k:r[4]||0});best=CONE.get(i);best.d=d}
  return best}
 function updRadar(lim){const L=RT.radars||[];let nx=null,d=1e9;
  for(const r of L)if(r.s>S.s-12){nx=r;d=r.s-S.s;break}
  if(d>200&&real()&&G.fix){const c=coneRadar(G.x,G.y,S.hd,lim);if(c){nx=c;d=c.d}}
+ place3d(nx,d);
  const el=$('#radar'),show=nx&&d<=200&&d>-12&&!S.arrived;
- if(show){if(S.radarOn!==nx){S.radarOn=nx;beep(2)}el.classList.add('on');$('#radL').textContent=nx.lim||'?';
+ if(show){if(S.radarOn!==nx){S.radarOn=nx;beep(2);$('#radar b').textContent=['RADAR','RADAR DE TRECHO','AVANÇO DE SINAL'][nx.k||0]}el.classList.add('on');$('#radL').textContent=nx.lim||'?';
   $('#radD').textContent=d<=5?'agora':Math.round(d/5)*5+' m';const ms=S.speed/3.6;
   $('#radT').textContent=d<=5?'passando pelo radar':ms>1?'em '+Math.max(1,Math.round(d/ms))+' s · limite '+nx.lim+' km/h':'limite '+nx.lim+' km/h';
   const over=nx.lim&&S.speed>nx.lim+2;el.classList.toggle('over',!!over);if(over&&!nx.warned&&d<120){nx.warned=true;beep(4)}}
@@ -837,12 +865,16 @@ const bMat=new THREE.MeshBasicMaterial({vertexColors:true});
 let bMesh=null;const MAXB=BASIC?180:LITE?300:550;
 function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];const vb=[me.x-RAD,me.y-RAD,me.x+RAD,me.y+RAD],seen=new Set();
  const pos=[],col=[],cc=new THREE.Color(),cap=LITE?6:10,sm=LITE?1:2,ROADS=[];
- const CG=new Map(),DG=new Map(),gk=(x,y,z)=>Math.floor(x/z)+','+Math.floor(y/z);
- for(const key of tilesFor(vb,2)){const t=tile(key);if(!t)continue;
+ const CG=new Map(),DG=new Map(),gk=(x,y,z)=>Math.floor(x/z)+','+Math.floor(y/z);let missing=false;
+ // cada trecho de rua entra em TODAS as células de 40 m por onde passa (antes só na do ponto do meio: prédio caía em cima de rua comprida)
+ const addSeg=(ax,az,bx,bz,w)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/15)),done=new Set(),sg=[ax,az,bx,bz,w];for(let k=0;k<=n;k++){const key=gk(ax+(bx-ax)*k/n,az+(bz-az)*k/n,40);if(done.has(key))continue;done.add(key);(CG.get(key)||CG.set(key,[]).get(key)).push(sg)}};
+ for(const key of tilesFor(vb,2)){const t=tile(key);if(!t){missing=true;continue}
   for(const rd of t.r){const bb=rd.bb;if(bb[2]<vb[0]||bb[0]>vb[2]||bb[3]<vb[1]||bb[1]>vb[3])continue;const f0=rd.a,id=f0[0]+','+f0[1]+','+f0.length;if(seen.has(id))continue;seen.add(id);
    const f=chaikin(f0,sm);ROADS.push([rd.c,f]);
    for(let i=0;i+3<f.length;i+=2){const ax=f[i],az=f[i+1],bx=f[i+2],bz=f[i+3],mx=(ax+bx)/2,mz=(az+bz)/2,L=Math.hypot(bx-ax,bz-az);
-    const k1=gk(mx,mz,40);(CG.get(k1)||CG.set(k1,[]).get(k1)).push([ax,az,bx,bz,RW[rd.c]/2]);const k2=gk(mx,mz,160);DG.set(k2,(DG.get(k2)||0)+L)}}}
+    addSeg(ax,az,bx,bz,RW[rd.c]/2+0.45);const k2=gk(mx,mz,160);DG.set(k2,(DG.get(k2)||0)+L)}}}
+ // a própria rota também conta como rua (com folga para a faixa e as setas)
+ {const P=RT.P;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(Math.abs(a[0]-me.x)>RAD+60&&Math.abs(b[0]-me.x)>RAD+60)continue;if(Math.abs(a[1]-me.y)>RAD+60&&Math.abs(b[1]-me.y)>RAD+60)continue;addSeg(a[0],a[1],b[0],b[1],RW[RT.seg[Math.min(i,RT.seg.length-1)].c]/2+2)}}
  const strip=(f,w,y,color)=>{cc.set(color).convertSRGBToLinear();const r=cc.r,g=cc.g,b=cc.b;
   const tri=(ax,az,bx,bz,qx,qz)=>{pos.push(ax,y,az,bx,y,bz,qx,y,qz);col.push(r,g,b,r,g,b,r,g,b)};
   for(let i=0;i+3<f.length;i+=2){const ax=f[i],az=f[i+1],bx=f[i+2],bz=f[i+3],L=Math.hypot(bx-ax,bz-az)||1,nx=-(bz-az)/L*w,nz=(bx-ax)/L*w;
@@ -856,13 +888,13 @@ function buildRoads3D(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];con
  const clear=(x,z,r)=>{const cx=Math.floor(x/40),cz=Math.floor(z/40);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const L=CG.get((cx+i)+','+(cz+j));if(!L)continue;
    for(const[ax,az,bx,bz,w]of L){const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1;let t=((x-ax)*dx+(z-az)*dz)/l2;t=t<0?0:t>1?1:t;if(Math.hypot(x-ax-dx*t,z-az-dz*t)<w+r)return false}}return true};
  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V=new THREE.Vector3(),SC3=new THREE.Vector3(),B=[],placed=new Map();
- for(const[c,f]of ROADS){if(c<2||B.length>=MAXB*4)continue;
+ if(!missing&&store.get('bld',true))for(const[c,f]of ROADS){if(c<2||B.length>=MAXB*4)continue;
   for(let i=0;i+3<f.length&&B.length<MAXB*4;i+=2){const ax=f[i],az=f[i+1],bx=f[i+2],bz=f[i+3],L=Math.hypot(bx-ax,bz-az);if(L<1)continue;const ux=(bx-ax)/L,uz=(bz-az)/L;
    for(let d=6;d<L-4&&B.length<MAXB*4;d+=17){const px=ax+ux*d,pz=az+uz*d,den=DG.get(gk(px,pz,160))||0;if(den<260)continue;
     for(const sd of[-1,1]){const h0=hash(Math.round(px/7)*3+sd,Math.round(pz/7));if(h0<0.45)continue;
      const wd=8+hash(px|0,pz|0)*7,dp=8+h0*9,off=RW[c]/2+5+dp/2,cx=px-uz*off*sd,cz=pz+ux*off*sd,cell=Math.round(cx/12)+','+Math.round(cz/12);
      if(placed.has(cell)||Math.hypot(cx-me.x,cz-me.y)>RAD)continue;
-     if(!clear(cx,cz,Math.max(wd,dp)*0.62))continue;placed.set(cell,1);
+     if(!clear(cx,cz,Math.hypot(wd,dp)/2+2))continue;placed.set(cell,1);
      const urb=Math.min(1,(den-260)/600),tall=hash(cx|0,(cz|0)+7);
      const ht=4+tall*tall*(6+urb*24)+(tall>0.95&&urb>0.6?22:0);B.push([cx,cz,wd,dp,ht,Math.atan2(ux,uz)])}}}}
  B.sort((a,b)=>Math.hypot(a[0]-me.x,a[1]-me.y)-Math.hypot(b[0]-me.x,b[1]-me.y));B.length=Math.min(B.length,MAXB);
@@ -895,6 +927,32 @@ function rebuildAhead(){const d0=Math.max(0,S.s-8),d1=Math.min(RT.total,S.s+280)
    cp.push(ox+fx*1.3,0.06,oz+fz*1.3, ox-fx*0.5-rx*0.85,0.06,oz-fz*0.5-rz*0.85, ox-fx*0.5+rx*0.85,0.06,oz-fz*0.5+rz*0.85)}}
  chevMesh=swapMesh(chevMesh,geoOf(cp),chevMat);
  glowMesh=swapMesh(glowMesh,geoOf(gp,{uv:[gu,2]}),pathMat);lineMesh=swapMesh(lineMesh,geoOf(lp),lineMat);dashMesh=swapMesh(dashMesh,geoOf(dp),dashMat)}
+
+// ---- radar 3D: poste com câmera, placa do limite e luz piscando, na beira da pista quando o radar está a ≤300 m ----
+const SIGNS=new Map();
+function signTex(lim){if(SIGNS.has(lim))return SIGNS.get(lim);const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.beginPath();x.arc(128,128,124,0,7);x.fill();x.lineWidth=30;x.strokeStyle='#d81e27';x.beginPath();x.arc(128,128,108,0,7);x.stroke();
+ x.fillStyle='#111';x.font='700 '+(lim>=100?96:116)+'px "Barlow Semi Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(lim?String(lim):'!',128,136);
+ const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;SIGNS.set(lim,t);return t}
+const R3={g:new THREE.Group(),on:null};
+{const g=R3.g,B=o=>new THREE.MeshBasicMaterial(Object.assign({fog:false},o)),gray=B({color:0x9a9da6}),body=B({color:0xe4e6ea}),dark=B({color:0x15161a});
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,5.8,10),gray);pole.position.y=2.9;g.add(pole);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.14,0.14),gray);arm.position.set(1.05,5.6,0);g.add(arm);
+ const cam=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.42,0.9),body);cam.position.set(2.0,5.3,0);g.add(cam);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(0.6,0.06,1.05),gray);hood.position.set(2.0,5.54,-0.05);g.add(hood);
+ const lens=new THREE.Mesh(new THREE.CircleGeometry(0.14,20),dark);lens.position.set(2.0,5.3,-0.46);lens.rotation.y=Math.PI;g.add(lens);
+ R3.flash=new THREE.Mesh(new THREE.SphereGeometry(0.13,12,8),B({color:0xff2a2a,transparent:true}));R3.flash.position.set(2.0,5.62,-0.3);g.add(R3.flash);
+ R3.sign=new THREE.Mesh(new THREE.CircleGeometry(0.62,40),B({map:signTex(60),toneMapped:false}));R3.sign.position.set(0,3.3,-0.13);R3.sign.rotation.y=Math.PI;g.add(R3.sign);
+ const back=new THREE.Mesh(new THREE.CircleGeometry(0.64,40),gray);back.position.set(0,3.3,-0.12);g.add(back);
+ R3.ring=new THREE.Mesh(new THREE.RingGeometry(1.0,1.35,40),B({color:0xffb020,transparent:true,opacity:0.6,side:THREE.DoubleSide,depthWrite:false}));R3.ring.rotation.x=-Math.PI/2;R3.ring.position.y=0.08;g.add(R3.ring);
+ g.scale.setScalar(1.3);g.visible=false;road.add(g)}
+function place3d(nx,d){const ok=nx&&d<=300&&d>-15&&!S.arrived&&$('#rad3d').checked;if(!ok){R3.g.visible=false;R3.on=null;return}
+ if(R3.on!==nx){R3.on=nx;let x,z,h,w;
+  if(nx.s!=null){const f=frameAt(nx.s);x=f.x;z=f.y;h=f.h;w=RW[RT.seg[f.i].c]/2}else{x=nx.x;z=nx.y;h=S.hd;w=4}
+  const rx=Math.cos(h),rz=Math.sin(h),o=w+1.4;R3.g.position.set(x+rx*o,0,z+rz*o);R3.g.rotation.y=Math.PI-h;
+  R3.sign.material.map=signTex(nx.lim||0);R3.sign.material.needsUpdate=true}
+ R3.g.visible=true}
+function pulse3d(t){if(!R3.g.visible)return;const k=0.5+0.5*Math.sin(t*7);R3.flash.material.opacity=0.25+0.75*k;R3.ring.scale.setScalar(1+0.25*k);R3.ring.material.opacity=0.25+0.45*(1-k)}
 const chevMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,side:THREE.DoubleSide,toneMapped:false});let chevMesh=null;
 function startDrive(){buildRoads3D();rebuildAhead();S.ch=S.hd;renderTripDots()}
 function setCarColor(name){const c=CARS.find(c=>c[0]===name)||CARS[0];bodyMat.color.set(c[1]);bodyMat.metalness=name==='Branco'?0.05:0.5;$('#carCol').textContent=c[0]}
@@ -965,7 +1023,7 @@ $('#radSnd').checked=store.get('radSnd',true);$('#radSnd').onchange=e=>store.set
 $('#q').addEventListener('input',()=>{clearTimeout(S.qT);S.qT=setTimeout(renderDests,180)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&DL.length){e.target.blur();goTo(0)}});
 // ---- Ponte com o APK (window.CeratoNative). No navegador fica tudo simulado. ----
-const NB=window.CeratoNative||null;S.native=!!NB;S.volMax=30;
+const NB=window.CeratoNative||null;S.native=!!NB;if(NB)S.media={title:'Nada tocando',artist:'Dê play no Spotify',dur:0,pos:0,playing:false,app:'com.spotify.music',t:-1e9};S.volMax=30;
 const G={fix:false,t:0,x:0,y:0,spd:0,last:null};
 const KX=111320*Math.cos(-29.6*Math.PI/180),KY=110540,geo=(lat,lon)=>[(lon+50.8)*KX,-(lat+29.6)*KY];
 const real=()=>S.native&&!S.auto;
@@ -994,7 +1052,7 @@ function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S
  for(let i=a;i<b;i++){const p=R.P[i],q=R.P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],L2=dx*dx+dy*dy||1;let t=((G.x-p[0])*dx+(G.y-p[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
   const d=Math.hypot(G.x-p[0]-dx*t,G.y-p[1]-dy*t);if(d<best){best=d;bs=R.cum[i]+Math.sqrt(L2)*t}}
  if(best<45){offT=0;const tg=bs+G.spd/3.6*Math.min(2,(performance.now()-G.t)/1000),e=tg-S.s;S.s+=Math.abs(e)>60?e:e*Math.min(1,dt*1.3)}else{offT+=dt;if(offT>(S.s<1?0.5:4)){offT=0;reroute()}}}
-window.ceratoBack=()=>{if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
+window.ceratoBack=()=>{if(!$('#kp').hidden){$('#kp').hidden=true;return true}if($$('.sheet').some(x=>!x.hidden)){sheet(null);return true}if(S.mode!=='home'){setMode('home');return true}return false};
 function setVol(v,user){S.vol=Math.max(0,Math.min(S.volMax,v));$('#volv').textContent=S.vol;if(NB)try{NB.setVolume(S.vol)}catch(e){}if(user&&duck){clearTimeout(duck.t);duck=null;$('#volBox').classList.remove('duck')}}
 const NTF=[['WhatsApp','#25d366','W','Mãe','Chegou bem?'],['WhatsApp','#25d366','W','Grupo do futebol','Quinta às 20h, confirmado'],['Mensagens','#3b82f6','M','Banco','Compra aprovada no débito'],['Telefone','#2c2e36','T','Chamada perdida','Oficina Paranhana']];
 let duck=null,ntfT,ntfK=0,ntfAuto=55;
@@ -1006,6 +1064,10 @@ function notify(n){n=n||NTF[ntfK++%NTF.length];$('#ntfI').textContent=n[2];$('#n
  clearTimeout(ntfT);ntfT=setTimeout(()=>$('#ntf').classList.remove('on'),5000)}
 $('#ntf').addEventListener('click',()=>$('#ntf').classList.remove('on'));
 const ACT={
+ odoEdit:()=>kpOpen('Km atual do carro (painel)',CAR.odo>0?Math.round(CAR.odo):'',false,v=>{const n=kmNum(v);if(n==null)return;CAR.odo=n;saveKm();renderRem();renderCar();if($('#mOdo'))$('#mOdo').value=$('#mOdo').dataset.v=kmTxt(n);toast('Odômetro acertado: '+kmTxt(n)+' km')}),
+ kpOk:()=>{$('#kp').hidden=true;const f=KP.ok;KP.ok=null;f&&f(KP.v)},kpCancel:()=>{$('#kp').hidden=true;KP.ok=null},
+ musicHelp:()=>{sheet('musicSheet');notifCheck()},
+ appInfo:()=>{if(NB&&NB.openAppInfo)NB.openAppInfo();else toast('No APK: abre as informações do app')},
  car:()=>{const open=$('#carSheet').hidden;sheet(open?'carSheet':null);if(open)carTab('ov')},
  abastecer:()=>{if($('#carSheet').hidden)sheet('carSheet');carTab('ab');setTimeout(()=>$('#fL').focus(),50)},
  fuelAdd:()=>{const c=fuelCalc(),km=kmNum($('#fKm').value)||Math.round(CAR.odo),d=$('#fD').value||dayKey();
@@ -1062,7 +1124,31 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='
 // atualização automática: procura versão nova no GitHub (dist/version.json) ao abrir e a cada 3 h; o aviso tem Atualizar / Depois
 if(NB&&NB.peekUpdate){setTimeout(()=>NB.peekUpdate(),15000);setInterval(()=>NB.peekUpdate(),3*3600e3)}
 if(NB&&NB.appVersion){try{const v=NB.appVersion(),lv=store.get('lastVer',null);if(lv&&lv!==v)setTimeout(()=>toast('Cerato OS atualizado para a v'+v),3000);store.set('lastVer',v)}catch(e){}}
-window.ceratoDebug={S,get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
+
+// ---- teclado numérico próprio (não depende do teclado do Android da central) ----
+const KP={v:'',dec:false,ok:null};
+function kpOpen(title,val,dec,ok){KP.v=val?String(val):'';KP.dec=dec;KP.ok=ok;$('#kpT').textContent=title;$('#kpG [data-k=","]').style.visibility=dec?'visible':'hidden';kpShow();$('#kp').hidden=false}
+function kpShow(){const v=KP.v;let t=v;if(!KP.dec&&v){t=(+v).toLocaleString('pt-BR')}$('#kpV').textContent=t||'0'}
+$('#kpG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k||b.textContent;
+ if(k==='del')KP.v=KP.v.slice(0,-1);else if(k===','){if(KP.dec&&!KP.v.includes(','))KP.v=(KP.v||'0')+','}else if(KP.v.replace(',','').length<9)KP.v=(KP.v==='0'?'':KP.v)+k;kpShow()});
+// campos numéricos do Meu carro abrem o teclado próprio
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#carSheet input[inputmode=numeric],#carSheet input[inputmode=decimal]');if(!el)return;e.preventDefault();el.blur();
+ const lab=(el.closest('label')||{}).childNodes,title=lab&&lab[0]&&lab[0].textContent?lab[0].textContent.trim():'Valor',dec=el.inputMode==='decimal';
+ const cur=dec?el.value:String(kmNum(el.value)??'');
+ kpOpen(title,cur,dec,v=>{el.value=dec?v:(v?(+v).toLocaleString('pt-BR'):'');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.id==='mOdo')ACT.odoSave()})},true);
+// ---- música: precisa do Acesso a notificações; aviso + passo a passo + leitura de reserva ----
+let NST=null;
+function notifCheck(){if(!NB||!NB.notifStatus)return;let st;try{st=JSON.parse(NB.notifStatus())}catch(e){return}const was=NST;NST=st;
+ stage.classList.toggle('noaccess',!st.granted);
+ if(was&&!was.granted&&st.granted){toast('Acesso liberado: a música aparece no cartão');try{NB.mediaRefresh()}catch(e){}}
+ if(st.granted&&NB.mediaRefresh&&(!S.media||performance.now()-S.media.t>6000))try{NB.mediaRefresh()}catch(e){}
+ if(!$('#musicSheet').hidden){$('#st2').classList.toggle('ok',st.granted);$('#st1').classList.toggle('ok',st.granted);$('#st3').classList.toggle('ok',!!st.title);
+  $('#mst').innerHTML='Acesso a notificações: <b>'+(st.granted?'liberado':'não liberado')+'</b> · serviço: <b>'+(st.connected?'conectado':st.granted?'conectando…':'parado')+'</b>'+(st.title?' · tocando: <b>'+esc(st.title)+'</b> ('+esc(APPN[st.app]||st.app)+')':'')}}
+setTimeout(notifCheck,1500);setInterval(notifCheck,3000);
+
+{const b=$('#bldOn'),r=$('#rad3d');b.checked=store.get('bld',true);r.checked=store.get('rad3d',true);
+ b.addEventListener('change',()=>{store.set('bld',b.checked);S.r3dDirty=true});r.addEventListener('change',()=>store.set('rad3d',r.checked))}
+window.ceratoDebug={S,R3,get RT(){return RT},get MAPA(){return MAPA},get FULL(){return FULL},get DL(){return DL},get PLACES(){return PLACES},get bN(){return bMesh?bMesh.count:-1},goTo,renderDests,makeRoute,drawMap};setAccent(S.accent);setCarColor(S.car);renderTrack();setMode('home');
 
 const ICON={left:'M15 20v-8a3 3 0 0 0-3-3H6M9 5L5 9l4 4',right:'M9 20v-8a3 3 0 0 1 3-3h6M15 5l4 4-4 4',straight:'M12 20V5M7 10l5-5 5 5',
  uleft:'M16 20V9a4 4 0 0 0-8 0v5M5 11l3 3 3-3',uright:'M8 20V9a4 4 0 0 1 8 0v5M13 11l3 3 3-3',end:'M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10zM12 9v.01'};
@@ -1093,7 +1179,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   let dc=S.hd-S.ch;dc=Math.atan2(Math.sin(dc),Math.cos(dc));S.ch+=dc*Math.min(1,dt*2.2);
   const fx=Math.sin(S.ch),fz=-Math.cos(S.ch),kc=Math.min(1,dt*6);if(!S.cp||Math.hypot(S.cp[0]-cx,S.cp[1]-cz)>40)S.cp=[cx,cz];S.cp[0]+=(cx-S.cp[0])*kc;S.cp[1]+=(cz-S.cp[1])*kc;
   cam.position.set(S.cp[0]-fx*12.5,5.2,S.cp[1]-fz*12.5);cam.lookAt(S.cp[0]+fx*14,0.3,S.cp[1]+fz*14);
-  aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
+  pulse3d(S.tt);aheadT+=dt;if(aheadT>(LITE?0.25:0.12)){aheadT=0;rebuildAhead();if(S.r3dDirty||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600){S.r3dDirty=false;buildRoads3D()}}
   pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true})}
  }else{if(!drag)S.yaw+=dt*0.12;cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}

@@ -188,6 +188,28 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
   - Atualizar baixa o APK e abre o instalador do Android. Depois de atualizar, aparece o toast "Cerato OS atualizado para a vX".
   - **Para publicar**: aumentar `versionCode`/`versionName`, compilar com a mesma chave, copiar para `dist/cerato-os.apk`, atualizar `dist/version.json` (`version` e `notes`) e fazer push no `main`.
 
+## 5g. v0.4.1: radares da Pardal, radar 3D, prédios fora das ruas, música e odômetro
+
+- **Radares**:
+  - `web/radares.json` agora vem da base aberta **Pardal** (github.com/murkiriel/pardal, pacote `pardal-RS.zip`), gerada com `tools/mkradares_pardal.py`. São 795 radares **ativos** no RS: 706 fixos, 85 de trecho e 4 de avanço de sinal. Fontes: DNIT, ANTT, INMETRO, EPTC e OSM.
+  - Os desativados ficam de fora. Os radares do OSM antigo que a Pardal não conhece continuam.
+  - Formato: `[x, y, limite, direção, tipo]`, com tipo 0 = fixo, 1 = trecho, 2 = avanço de sinal.
+  - Licença ODbL 1.0: atribuição em `attr` e `tools/data/pardal-LICENCA.txt`.
+- **Radar 3D** (`R3`, `place3d`, `pulse3d`): poste com câmera, braço, placa redonda com o limite (CanvasTexture) e anel âmbar piscando no chão. Fica na beira direita da pista quando o próximo radar está a 300 m ou menos, sem neblina para ser visto de longe. Liga/desliga em Ajustes > Radares.
+- **Prédios fora das ruas**:
+  - O índice de ruas (células de 40 m) recebe cada trecho em todas as células por onde ele passa; antes entrava só na célula do ponto do meio, e por isso caíam prédios sobre ruas compridas.
+  - A rota também entra no índice. A margem é meia diagonal do prédio + 2 m (mais 0,45 m do contorno da rua).
+  - Enquanto há tiles do mapa carregando, os prédios não são gerados.
+  - Teste automático em 4 pontos da rota: nenhum canto encosta em rua (folga mínima de 2,7 m).
+  - Liga/desliga em Ajustes > Prédios 3D (`store 'bld'`).
+- **Música (Spotify)**:
+  - Sem "Acesso a notificações" o play funciona, porque vira tecla de mídia, mas o nome e a capa não chegam.
+  - No Android 13 ou mais novo, um app instalado por APK precisa antes de "Permitir configurações restritas" (Informações do app > menu ⋮).
+  - O cartão de música mostra o aviso "Liberar nome e capa da música", que abre a tela `#musicSheet` com os 2 passos: `CeratoNative.openAppInfo()` e `openNotifAccess()`. Mostra também a situação ao vivo (`notifStatus()`: liberado/conectado/tocando).
+  - Se o acesso estiver liberado e o serviço desligado, chama `requestRebind`. A cada 3 s, se não chegou música nova, relê a sessão (`mediaRefresh()`). Depois de um play sem sessão, relê as sessões em 0,8 s.
+  - No APK, sem música, o cartão mostra "Nada tocando" no lugar da faixa de exemplo.
+- **Teclado numérico próprio** (`#kp`, `kpOpen`): todos os campos numéricos do Meu carro (somente leitura) abrem esse teclado, em vez do teclado do Android, que falhava na central. Tocar em "Odômetro" na tela inicial ou no indicador do Meu carro abre o acerto do km direto.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid

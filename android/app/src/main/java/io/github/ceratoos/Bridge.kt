@@ -29,6 +29,16 @@ class Bridge(private val act: MainActivity) {
     }
 
     // ---------- Música (Spotify do celular pelo Bluetooth) ----------
+    @JavascriptInterface fun notifStatus(): String = PhoneListenerService.status(act).toString()
+    @JavascriptInterface fun mediaRefresh() = PhoneListenerService.refresh()
+    @JavascriptInterface fun openAppInfo() {
+        act.runOnUiThread {
+            try {
+                act.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + act.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+    }
+
     @JavascriptInterface fun mediaSeek(sec: Double) {
         act.runOnUiThread { PhoneListenerService.seek(sec) }
     }

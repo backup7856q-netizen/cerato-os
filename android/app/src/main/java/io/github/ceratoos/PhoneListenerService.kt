@@ -34,7 +34,7 @@ class PhoneListenerService : NotificationListenerService() {
     private var ctl: MediaController? = null
     private var lastArtKey = ""
     private var lastArt: String? = null
-    private val handler = Handler(Looper.getMainLooper())
+    val handler = Handler(Looper.getMainLooper())
     private val recent = HashMap<String, Long>()
     /** Capa (ícone grande) da última notificação de mídia de cada app. */
     private val notifArt = HashMap<String, Bitmap>()
@@ -89,6 +89,13 @@ class PhoneListenerService : NotificationListenerService() {
         ctl?.unregisterCallback(cb)
         ctl = best
         best?.registerCallback(cb)
+        publish()
+    }
+
+    /** Relê as sessões de mídia agora (caso o aviso de "sessão nova" tenha se perdido). */
+    fun refresh() {
+        try { pick(msm?.getActiveSessions(component())) } catch (_: Exception) {}
+        try { activeNotifications?.forEach { fromMediaNotif(it) } } catch (_: Exception) {}
         publish()
     }
 
@@ -189,6 +196,21 @@ class PhoneListenerService : NotificationListenerService() {
         @Volatile var instance: PhoneListenerService? = null
         const val SPOTIFY = "com.spotify.music"
 
+        /** Situação para a tela: acesso liberado, serviço ligado, app tocando. */
+        fun status(ctx: Context): JSONObject {
+            val flat = android.provider.Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: ""
+            val me = ComponentName(ctx, PhoneListenerService::class.java).flattenToString()
+            val granted = flat.split(":").any { it == me }
+            val i = instance
+            if (granted && i == null && android.os.Build.VERSION.SDK_INT >= 24) {
+                try { NotificationListenerService.requestRebind(ComponentName(ctx, PhoneListenerService::class.java)) } catch (_: Exception) {}
+            }
+            return JSONObject().put("granted", granted).put("connected", i != null)
+                .put("app", i?.ctl?.packageName ?: "").put("title", i?.ctl?.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "")
+        }
+
+        fun refresh() { instance?.let { s -> s.handler.post { s.refresh() } } }
+
         fun seek(sec: Double) { instance?.ctl?.transportControls?.seekTo((sec * 1000).toLong()) }
 
         /** play/pausa/próxima/anterior. Sem sessão ativa, manda tecla de mídia (o Bluetooth repassa ao celular). */
@@ -213,6 +235,7 @@ class PhoneListenerService : NotificationListenerService() {
             val am = ctx.getSystemService(AudioManager::class.java)
             am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
             am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+            instance?.let { s -> s.handler.postDelayed({ s.refresh() }, 800) }
         }
     }
 }

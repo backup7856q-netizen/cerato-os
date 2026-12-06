@@ -36,3 +36,10 @@ adaptada para este carro. Visual escuro com detalhes em vermelho, inspirado no p
 ## Celular (Spotify, notificações, volume)
 
 Veja [docs/celular.md](docs/celular.md).
+
+
+## Dados de terceiros
+
+- Mapa: © colaboradores do OpenStreetMap (ODbL).
+- Radares: base [Pardal](https://github.com/murkiriel/pardal) (DNIT, ANTT, INMETRO, EPTC, OSM), ODbL 1.0. Não é fonte oficial: a sinalização da via sempre prevalece.
+- Skill de design: [Impeccable](https://github.com/pbakaus/impeccable), Apache 2.0.

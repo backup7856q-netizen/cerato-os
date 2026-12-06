@@ -1,1 +1,1 @@
-{"version": "0.4.0", "apk": "dist/cerato-os.apk", "notes": "Meu carro (abastecimentos, consumo, manutenção, documentos), visual minimalista, GPS 3D mais suave com prédios", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.4.1", "apk": "dist/cerato-os.apk", "notes": "795 radares (DNIT, ANTT, INMETRO, EPTC, OSM) e radar 3D no GPS, prédios fora das ruas, teclado próprio para o odômetro, ajuda para liberar a música do Spotify", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
