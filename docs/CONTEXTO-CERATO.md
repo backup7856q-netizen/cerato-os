@@ -227,6 +227,12 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - Pedido do dono: o sistema fica sempre no tema escuro (cinza, branco e vermelho). Saíram o tema Dia e a opção "Visual do GPS 3D"; `applyTheme()` usa só `TH.night` (o CSS `.day` continua no arquivo, sem uso).
 - A rota volta a usar a cor de destaque (vermelho por padrão), no 3D e no mini-mapa. O resto do visual estilo Tesla da v0.5.0 continua igual.
 
+## 5j. v0.5.2: endereço com número, campos do Meu carro no toque, radar no modo livre
+
+- **Busca com número:** `web/enderecos.json` (gerado por `tools/mkenderecos.py` do mesmo .pbf do RS: 166 mil endereços `addr:street` + `addr:housenumber` em 8.798 ruas, 3,3 MB, vai no APK). Aceita "Júlio de Castilhos 2580", "Rua Tal, 120" e "Rua Tal 120, Taquara". O número é exato quando o OSM tem; senão é estimado entre os números vizinhos da mesma rua (até 6 km do ponto da rua); sem dados, vai até a rua. Resultados: exato > aproximado > só a rua, depois o mais perto. As ruas agora são comparadas sem o "Rua/Avenida" na frente e a distância pesa mais. "BR 116", "RS 239" não viram número.
+- **Meu carro:** os campos abrem o teclado próprio já no `pointerdown` (não dependem do clique em campo somente leitura nem do teclado do Android); as datas também usam o teclado próprio (DD/MM/AAAA, valida a data). O primeiro número digitado substitui o valor anterior; toques nos primeiros 450 ms depois de abrir o teclado são ignorados (clique fantasma da tela de toque caía no botão embaixo).
+- **Radar no modo livre:** já funcionava pela rota virtual (testado: placa a 185 m, radar 3D a ~300 m, aviso de velocidade acima). Reforços: cada radar tem `id` e não bipa de novo quando a rua do modo livre é refeita; o áudio do bipe é destravado no primeiro toque na tela (`AudioContext.resume`).
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid

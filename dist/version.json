@@ -1,1 +1,1 @@
-{"version": "0.5.1", "apk": "dist/cerato-os.apk", "notes": "GPS 3D estilo Tesla sempre no tema escuro, com rota vermelha; abre na posição real do GPS e segue o carro em modo livre", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.5.2", "apk": "dist/cerato-os.apk", "notes": "Busca de endereço com número (ex.: Júlio de Castilhos 2580), campos do Meu carro funcionando no toque (teclado próprio também para datas), alerta de radar reforçado no modo livre", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

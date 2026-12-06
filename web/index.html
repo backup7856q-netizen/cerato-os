@@ -206,6 +206,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .kpG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpG button{height:60px;border-radius:12px;background:#ffffff0d;font:500 28px "Barlow Semi Condensed"}.kpG button:active{background:#ffffff22}
 .kpA{display:flex;gap:8px;margin-top:12px}.kpA button{flex:1;height:54px}
 .mf input[readonly][data-kp]{cursor:pointer}
+#carSheet input[type=date]{cursor:pointer}#carSheet input[type=date]::-webkit-calendar-picker-indicator{display:none}
 /* MEU CARRO */
 .plate{display:inline-block;vertical-align:middle;margin-left:14px;font:600 15px/1 "Barlow Semi Condensed";letter-spacing:.14em;color:#111;background:#f2f2f2;border-radius:4px;padding:5px 10px 4px;border-top:5px solid #1f4fbf}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
@@ -356,7 +357,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
  </div>
 
  <div class="sheet" id="destSheet" hidden><h2>Para onde?</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <input id="q" class="search" type="search" placeholder="Cidade, bairro ou rua (ex.: Rua Tal, Gramado)" autocomplete="off" spellcheck="false" enterkeyhint="search">
+  <input id="q" class="search" type="search" placeholder="Cidade, bairro, rua e número (ex.: Júlio de Castilhos 2580)" autocomplete="off" spellcheck="false" enterkeyhint="search">
   <p id="destHint" style="color:var(--mut);margin:8px 0 16px">Rota calculada na própria central sobre as ruas do OpenStreetMap, sem internet.</p><div class="dests" data-dests></div></div>
  <div class="sheet" id="appsSheet" hidden><h2>Aplicativos</h2><button class="x" data-act="closeSheet" aria-label="Fechar"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="appsAll" id="appsAll"></div></div>
 <div id="updAv" class="glass" hidden><svg class="sv" viewBox="0 0 24 24" style="color:var(--ac)"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><div><b>Atualização <span id="uaV"></span> disponível</b><small id="uaN"></small></div><button class="pbtn" data-act="updLater">Depois</button><button class="btn" data-act="updGo">Atualizar</button></div>
@@ -702,13 +703,33 @@ const PTYPE=['cidade','cidade','vila','bairro','localidade','bairro','localidade
 let PN=null;
 function loadStreets(){if(STREETS)return;STREETS=[];jget(MAPA+'streets.json').then(d=>{STREETS=d.s.map(s=>[s[0],9,s[2],s[3],d.towns[s[1]]||'',norm(s[0])]);
  STREETS.tn=d.towns.map(norm);const q=$('#q');if(q&&q.value)renderDests()}).catch(()=>{})}
-function searchPlaces(q,here){q=norm(q.trim());if(q.length<2)return[];let[qa,qc]=q.split(',').map(s=>s.trim());qc=qc||'';
- if(!PN)PN=PLACES.map(p=>norm(p[0]));const out=[];
+const core=s=>norm(s).replace(/^(rua|r\.|avenida|av\.?|travessa|tv\.?|estrada|rodovia|praca|alameda|beco|largo|servidao|acesso|via)\s+/,'').trim();
+function findPlaces(qa,qc,here){if(!PN)PN=PLACES.map(p=>norm(p[0]));const out=[],qk=core(qa);
  const dist=p=>Math.hypot(p[2]-here.x,p[3]-here.y);
  const score=(nm,base)=>nm.startsWith(qa)?base:nm.includes(' '+qa)?base+20:nm.includes(qa)?base+40:-1;
  for(let i=0;i<PLACES.length;i++){const p=PLACES[i];if(qc&&!norm(p[4]||p[0]).startsWith(qc)&&p[1]>1)continue;const s=score(PN[i],p[1]*3);if(s>=0)out.push([s+dist(p)/40000,p])}
- if(STREETS&&STREETS.length)for(const st of STREETS){if(qc&&!norm(st[4]).startsWith(qc))continue;const s=score(st[5],12);if(s>=0)out.push([s+dist(st)/8000,st])}
- out.sort((a,b)=>a[0]-b[0]);return out.slice(0,30).map(o=>o[1])}
+ if(STREETS&&STREETS.length)for(const st of STREETS){if(qc&&!norm(st[4]).startsWith(qc))continue;if(st[6]==null)st[6]=core(st[0]);
+  const s=st[6].startsWith(qk)?12:score(st[5],12);if(s>=0)out.push([s+dist(st)/5000,st])}
+ out.sort((a,b)=>a[0]-b[0]);return out.map(o=>o[1])}
+// endereços com número (web/enderecos.json, tools/mkenderecos.py): número exato quando o OSM tem, senão estimado entre os vizinhos
+let ADDRI=null,addrLoading=false;
+function loadAddr(){if(ADDRI||addrLoading)return;addrLoading=true;jget('enderecos.json').then(d=>{const M=new Map();d.s.forEach((nm,i)=>{const k=core(nm);(M.get(k)||M.set(k,[]).get(k)).push(d.a[i])});ADDRI=M;const q=$('#q');if(q&&q.value)renderDests()}).catch(()=>{addrLoading=false})}
+function addrAt(st,num){const L=ADDRI&&ADDRI.get(core(st[0]));let lo=null,hi=null;
+ if(L)for(const f of L)for(let i=0;i<f.length;i+=3){const n=f[i],x=f[i+1],y=f[i+2];if(Math.hypot(x-st[2],y-st[3])>6000)continue;
+  if(n===num)return{x,y,k:'exato'};if(n<num&&(!lo||n>lo[0]))lo=[n,x,y];if(n>num&&(!hi||n<hi[0]))hi=[n,x,y]}
+ if(lo&&hi&&hi[0]-lo[0]<=3000){const u=(num-lo[0])/(hi[0]-lo[0]);return{x:lo[1]+(hi[1]-lo[1])*u,y:lo[2]+(hi[2]-lo[2])*u,k:'aprox'}}
+ const n=lo&&hi?(num-lo[0]<hi[0]-num?lo:hi):lo||hi;if(n&&Math.abs(n[0]-num)<=400)return{x:n[1],y:n[2],k:'aprox'};
+ return{x:st[2],y:st[3],k:'rua'}}
+function searchPlaces(q,here){q=norm(q.trim());if(q.length<2)return[];
+ const parts=q.split(',').map(s=>s.trim()).filter(Boolean),NUMR=/^(?:n\s*[o°º.]?\s*)?(\d{1,5})\s*[a-z]?$/;let qa=parts[0]||'',qc='',num=null;
+ for(const p of parts.slice(1)){const m=p.match(NUMR);if(m&&num==null)num=+m[1];else if(!qc)qc=p}
+ let qs=qa;if(num==null){const m=qa.match(/^(.*[a-z].*?)[\s,]+(?:n\s*[o°º.]?\s*)?(\d{1,5})\s*[a-z]?$/);
+  if(m&&m[1].replace(/[^a-z]/g,'').length>=3&&!/^(br|rs|ers|rsc|vrs|rua|avenida|av)$/.test(m[1].trim())){qs=m[1].trim();num=+m[2]}}
+ const base=findPlaces(qa,qc,here);if(!num)return base.slice(0,30);
+ loadAddr();const st=(qs===qa?base:findPlaces(qs,qc,here)).filter(p=>p[1]===9).slice(0,6);
+ const ad=st.map(t=>{const a=ADDRI?addrAt(t,num):{x:t[2],y:t[3],k:'busca'};const r=[t[0]+', '+num,9,a.x,a.y,t[4],norm(t[0])];r.addr=a.k;return r});
+ const KR={exato:0,aprox:1,busca:1,rua:2},dd=t=>Math.hypot(t[2]-here.x,t[3]-here.y);ad.sort((a,b)=>KR[a.addr]-KR[b.addr]||dd(a)-dd(b));
+ return ad.concat(base.filter(p=>!ad.some(x=>x[0]===p[0]))).slice(0,30)}
 const RECENT=()=>store.get('recent',[]);
 function addRecent(p){const r=RECENT().filter(q=>!(q[0]===p[0]&&Math.abs(q[2]-p[2])<50&&Math.abs(q[3]-p[3])<50));r.unshift(p.slice(0,5));store.set('recent',r.slice(0,8))}
 
@@ -723,7 +744,7 @@ function routeRadars(R){if(!RADARS.length)return[];const P=R.P,C=100,grid=new Ma
   for(let k=0;k<=n;k++)put(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,i);
   x1=Math.min(x1,a[0],b[0]);x2=Math.max(x2,a[0],b[0]);y1=Math.min(y1,a[1],b[1]);y2=Math.max(y2,a[1],b[1])}
  const out=[];
- for(const r of RADARS){const[x,y,ms,dir]=r;if(x<x1-60||x>x2+60||y<y1-60||y>y2+60)continue;let best=31,bs=0,bi=-1,bh=0;
+ for(let ri=0;ri<RADARS.length;ri++){const r=RADARS[ri],[x,y,ms,dir]=r;if(x<x1-60||x>x2+60||y<y1-60||y>y2+60)continue;let best=31,bs=0,bi=-1,bh=0;
   const cx=Math.floor(x/C),cy=Math.floor(y/C);
   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=grid.get((cx+a)*1e6+cy+b);if(!L)continue;
    for(const i of L){const p=P[i],q=P[i+1],dx=q[0]-p[0],dy=q[1]-p[1],l2=dx*dx+dy*dy||1;let t=((x-p[0])*dx+(y-p[1])*dy)/l2;t=Math.max(0,Math.min(1,t));
@@ -731,11 +752,13 @@ function routeRadars(R){if(!RADARS.length)return[];const P=R.P,C=100,grid=new Ma
   if(bi<0)continue;
   if(dir>=0){let df=Math.abs(((bh-dir)%360+540)%360-180);if(df>75)continue}
   if(out.some(o=>Math.abs(o.s-bs)<40))continue;
-  out.push({s:bs,lim:ms||R.lims[bi],x,y,k:r[4]||0,i:bi})}
+  out.push({s:bs,lim:ms||R.lims[bi],x,y,k:r[4]||0,i:bi,id:ri})}
  return out.sort((a,b)=>a.s-b.s)}
 function renderTripDots(){const L=RT.radars||[];$('#tbDots').innerHTML=L.map(r=>`<i style="left:${(r.s/RT.total*100).toFixed(2)}%"></i>`).join('')}
 let AC=null;
-function beep(n){if(!$('#radSnd').checked)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+const acOn=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+document.addEventListener('pointerdown',acOn,{capture:true,passive:true});
+function beep(n){if(!$('#radSnd').checked)return;try{acOn();
  for(let k=0;k<n;k++){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+k*0.2;o.type='sine';o.frequency.value=k%2?880:1175;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.22,t+0.02);g.gain.linearRampToValueAtTime(0,t+0.15);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+0.17)}}catch(e){}}
 // fora da rota (GPS real): radar à frente num cone de 25° em até 200 m
@@ -743,17 +766,17 @@ const CONE=new Map();
 function coneRadar(x,y,hd,lim){let best=null,bd=201;for(let i=0;i<RADARS.length;i++){const r=RADARS[i],dx=r[0]-x,dy=r[1]-y,d=Math.hypot(dx,dy);if(d>bd)continue;
   let a=Math.atan2(dx,-dy)-hd;a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));if(a>0.44)continue;
   if(r[3]>=0){let df=Math.abs(((hd*180/Math.PI-r[3])%360+540)%360-180);if(df>75)continue}
-  bd=d;if(!CONE.has(i))CONE.set(i,{lim:r[2]||lim,x:r[0],y:r[1],k:r[4]||0});best=CONE.get(i);best.d=d}
+  bd=d;if(!CONE.has(i))CONE.set(i,{lim:r[2]||lim,x:r[0],y:r[1],k:r[4]||0,id:i});best=CONE.get(i);best.d=d}
  return best}
 function updRadar(lim){const L=RT.radars||[];let nx=null,d=1e9;
  for(const r of L)if(r.s>S.s-12){nx=r;d=r.s-S.s;break}
  if(d>200&&real()&&G.fix){const c=coneRadar(G.x,G.y,S.hd,lim);if(c){nx=c;d=c.d}}
  place3d(nx,d);
  const el=$('#radar'),show=nx&&d<=200&&d>-12&&!S.arrived;
- if(show){if(S.radarOn!==nx){S.radarOn=nx;beep(2);$('#radar b').textContent=['RADAR','RADAR DE TRECHO','AVANÇO DE SINAL'][nx.k||0]}el.classList.add('on');$('#radL').textContent=nx.lim||'?';
+ if(show){if(!S.radarOn||S.radarOn.id!==nx.id){beep(2);S.rWarn=-1}S.radarOn=nx;{$('#radar b').textContent=['RADAR','RADAR DE TRECHO','AVANÇO DE SINAL'][nx.k||0]}el.classList.add('on');$('#radL').textContent=nx.lim||'?';
   $('#radD').textContent=d<=5?'agora':Math.round(d/5)*5+' m';const ms=S.speed/3.6;
   $('#radT').textContent=d<=5?'passando pelo radar':ms>1?'em '+Math.max(1,Math.round(d/ms))+' s · limite '+nx.lim+' km/h':'limite '+nx.lim+' km/h';
-  const over=nx.lim&&S.speed>nx.lim+2;el.classList.toggle('over',!!over);if(over&&!nx.warned&&d<120){nx.warned=true;beep(4)}}
+  const over=nx.lim&&S.speed>nx.lim+2;el.classList.toggle('over',!!over);if(over&&S.rWarn!==nx.id&&d<120){S.rWarn=nx.id;beep(4)}}
  else if(S.radarOn){S.radarOn=null;el.classList.remove('on','over')}
  // barra de progresso da viagem
  const pct=Math.max(0,Math.min(1,S.s/(RT.total||1)));$('#tbF').style.width=(pct*100).toFixed(1)+'%';$('#tbCar').style.left=(pct*100).toFixed(1)+'%';
@@ -1115,7 +1138,8 @@ function renderDests(){const here=here_(),q=($('#q')||{}).value||'';let list;
  DL=list;
  const html=list.length?list.map((t,i)=>{const d=Math.hypot(t[2]-here.x,t[3]-here.y)*1.25;
   const kind=t[1]===9?'rua':PTYPE[t[1]]||'',where=t[4]&&t[4]!==t[0]?t[4]:'';
-  const sub=d<600?'você está aqui':[t.rec?'recente':kind,where,'~'+fmtD(d)].filter(Boolean).join(' · ');
+  const ak={exato:'endereço',aprox:'número aproximado',rua:'número sem dados, vai até a rua',busca:'buscando o número…'}[t.addr];
+  const sub=d<600&&!t.addr?'você está aqui':[t.rec?'recente':ak||kind,where,'~'+fmtD(d)].filter(Boolean).join(' · ');
   return`<button class="dest" data-dest="${i}"><i>${esc(t[0][0])}</i><div><b>${esc(t[0])}</b><span>${esc(sub)}</span></div></button>`}).join('')
   :`<p style="color:var(--mut)">Nada encontrado. Tente "Rua Tal, Cidade".</p>`;
  $$('[data-dests]').forEach(e=>e.innerHTML=html)}
@@ -1184,7 +1208,7 @@ const ACT={
  endRoute:()=>goFree('Rota encerrada · o mapa segue você'),
  gpsFix:()=>{if(NB&&NB.openLocationSettings)NB.openLocationSettings()},
  odoEdit:()=>kpOpen('Km atual do carro (painel)',CAR.odo>0?Math.round(CAR.odo):'',false,v=>{const n=kmNum(v);if(n==null)return;CAR.odo=n;saveKm();renderRem();renderCar();if($('#mOdo'))$('#mOdo').value=$('#mOdo').dataset.v=kmTxt(n);toast('Odômetro acertado: '+kmTxt(n)+' km')}),
- kpOk:()=>{$('#kp').hidden=true;const f=KP.ok;KP.ok=null;f&&f(KP.v)},kpCancel:()=>{$('#kp').hidden=true;KP.ok=null},
+ kpOk:()=>{if(performance.now()-(KP.t||0)<450)return;$('#kp').hidden=true;const f=KP.ok;KP.ok=null;f&&f(KP.v)},kpCancel:()=>{if(performance.now()-(KP.t||0)<450)return;$('#kp').hidden=true;KP.ok=null},
  musicHelp:()=>{sheet('musicSheet');notifCheck()},
  appInfo:()=>{if(NB&&NB.openAppInfo)NB.openAppInfo();else toast('No APK: abre as informações do app')},
  car:()=>{const open=$('#carSheet').hidden;sheet(open?'carSheet':null);if(open)carTab('ov')},
@@ -1252,15 +1276,23 @@ if(NB&&NB.appVersion){try{const v=NB.appVersion(),lv=store.get('lastVer',null);i
 
 // ---- teclado numérico próprio (não depende do teclado do Android da central) ----
 const KP={v:'',dec:false,ok:null};
-function kpOpen(title,val,dec,ok){KP.v=val?String(val):'';KP.dec=dec;KP.ok=ok;$('#kpT').textContent=title;$('#kpG [data-k=","]').style.visibility=dec?'visible':'hidden';kpShow();$('#kp').hidden=false}
-function kpShow(){const v=KP.v;let t=v;if(!KP.dec&&v){t=(+v).toLocaleString('pt-BR')}$('#kpV').textContent=t||'0'}
-$('#kpG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k||b.textContent;
- if(k==='del')KP.v=KP.v.slice(0,-1);else if(k===','){if(KP.dec&&!KP.v.includes(','))KP.v=(KP.v||'0')+','}else if(KP.v.replace(',','').length<9)KP.v=(KP.v==='0'?'':KP.v)+k;kpShow()});
-// campos numéricos do Meu carro abrem o teclado próprio
-document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('#carSheet input[inputmode=numeric],#carSheet input[inputmode=decimal]');if(!el)return;e.preventDefault();el.blur();
- const lab=(el.closest('label')||{}).childNodes,title=lab&&lab[0]&&lab[0].textContent?lab[0].textContent.trim():'Valor',dec=el.inputMode==='decimal';
- const cur=dec?el.value:String(kmNum(el.value)??'');
- kpOpen(title,cur,dec,v=>{el.value=dec?v:(v?(+v).toLocaleString('pt-BR'):'');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.id==='mOdo')ACT.odoSave()})},true);
+function kpOpen(title,val,dec,ok){KP.v=val?String(val):'';KP.fresh=true;KP.t=performance.now();KP.date=dec==='date';KP.dec=dec===true;KP.ok=ok;$('#kpT').textContent=title;$('#kpG [data-k=","]').style.visibility=KP.dec?'visible':'hidden';kpShow();$('#kp').hidden=false}
+function kpShow(){const v=KP.v;let t=v;if(KP.date){const d=(v+'DDMMAAAA'.slice(v.length));$('#kpV').textContent=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4);return}if(!KP.dec&&v){t=(+v).toLocaleString('pt-BR')}$('#kpV').textContent=t||'0'}
+$('#kpG').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(performance.now()-(KP.t||0)<450)return;const k=b.dataset.k||b.textContent;
+ if(KP.fresh&&k!=='del'){KP.v='';}KP.fresh=false;
+ if(k==='del')KP.v=KP.v.slice(0,-1);else if(k===','){if(KP.dec&&!KP.v.includes(','))KP.v=(KP.v||'0')+','}else if(KP.date){if(KP.v.length<8)KP.v+=k}else if(KP.v.replace(',','').length<9)KP.v=(KP.v==='0'?'':KP.v)+k;kpShow()});
+// campos do Meu carro abrem o teclado próprio já no toque (pointerdown): não dependem do teclado nem do seletor de data do Android
+const KPSEL='#carSheet input[inputmode=numeric],#carSheet input[inputmode=decimal],#carSheet input[type=date]';
+const isoTxt=v=>v?v.slice(8,10)+v.slice(5,7)+v.slice(0,4):'';
+function kpField(el){const lab=(el.closest('label')||{}).childNodes,title=lab&&lab[0]&&lab[0].textContent?lab[0].textContent.trim():'Valor';
+ if(el.type==='date'){kpOpen(title,isoTxt(el.value||dayKey()),'date',v=>{if(!v){el.value='';}else{if(v.length!==8)return toast('Data incompleta: dia, mês e ano');const d=+v.slice(0,2),m=+v.slice(2,4),y=+v.slice(4);
+   const t=new Date(y,m-1,d);if(t.getDate()!==d||t.getMonth()!==m-1||y<1990||y>2100)return toast('Data inválida');el.value=y+'-'+v.slice(2,4)+'-'+v.slice(0,2)}
+   el.dispatchEvent(new Event('change',{bubbles:true}))});return}
+ const dec=el.inputMode==='decimal',cur=dec?el.value:String(kmNum(el.value)??'');
+ kpOpen(title,cur,dec,v=>{el.value=dec?v:(v?(+v).toLocaleString('pt-BR'):'');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(el.id==='mOdo')ACT.odoSave()})}
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest(KPSEL);if(!el||!$('#kp').hidden)return;e.preventDefault();el.blur();KP.t=performance.now();kpField(el)},true);
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest(KPSEL);if(!el)return;e.preventDefault();el.blur();if(performance.now()-(KP.t||0)>700&&$('#kp').hidden){KP.t=performance.now();kpField(el)}},true);
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(KPSEL))e.target.blur()},true);
 // ---- música: precisa do Acesso a notificações; aviso + passo a passo + leitura de reserva ----
 let NST=null;
 function notifCheck(){if(!NB||!NB.notifStatus)return;let st;try{st=JSON.parse(NB.notifStatus())}catch(e){return}const was=NST;NST=st;
