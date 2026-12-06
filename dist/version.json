@@ -1,1 +1,1 @@
-{"version": "0.3.2", "apk": "dist/cerato-os.apk", "notes": "Projeto no repositório próprio cerato-os: atualizações e mapa vêm daqui", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "0.4.0", "apk": "dist/cerato-os.apk", "notes": "Meu carro (abastecimentos, consumo, manutenção, documentos), visual minimalista, GPS 3D mais suave com prédios", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}

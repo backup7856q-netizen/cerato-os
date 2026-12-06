@@ -85,4 +85,6 @@ class Bridge(private val act: MainActivity) {
 
     // ---------- Atualização pelo GitHub ----------
     @JavascriptInterface fun checkUpdate() = updater.check()
+    @JavascriptInterface fun peekUpdate() = updater.peek()
+    @JavascriptInterface fun appVersion(): String = BuildConfig.VERSION_NAME
 }

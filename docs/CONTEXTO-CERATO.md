@@ -165,6 +165,29 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - Ordem da capa: bitmap da sessão, depois `ALBUM_ART_URI`/`ART_URI` (content:// ou https, via `Covers.fromUri`), depois o ícone grande da notificação (quando bate título e artista) e, por último, iTunes/Deezer.
 - Controles: play/pausa/próxima/anterior pelo `transportControls`. Tocar na barra de progresso avança a música (`CeratoNative.mediaSeek(seg)`, só quando o app aceita ACTION_SEEK_TO). O cartão mostra o nome do app que está tocando. O botão Música abre o Spotify da central.
 
+## 5f. v0.4.0: Meu carro, visual minimalista, GPS 3D suave, prédios, atualização automática
+
+- **Visual minimalista**: um bloco CSS `/* MINIMAL */` por cima do estilo antigo. Tira bordas e caixas, usa tipografia leve e rótulos em caixa-alta pequena, e deixa a cor de destaque só no que importa.
+- **GPS 3D mais suave**:
+  - `frameAt` usa média móvel de ±8 m ao longo da rota (`smAt`), o que tira os "bicos" do traçado do OSM. O carro, a faixa da rota e as setas seguem a mesma curva suave.
+  - No modo real, o carro avança pela velocidade entre um sinal de GPS e o seguinte e corrige devagar (`followGPS`). Teste com sinais a cada 1 s: avanço constante, sem para-e-anda.
+  - A câmera também é suavizada (`S.cp`).
+- **Ruas**: cada rua passa por um arredondamento Chaikin (1x no modo básico/leve, 2x no alta). Ganham contorno claro por baixo, juntas redondas e cores corrigidas para sRGB (`convertSRGBToLinear`).
+- **Prédios 3D procedurais** (`buildRoads3D`):
+  - Caixas com degradê num único `InstancedMesh`, colocadas ao lado de ruas de classe ≥2.
+  - Só aparecem onde há muita rua (≥260 m de rua por quadrado de 160 m, ou seja, centro de cidade) e sem invadir nenhuma rua.
+  - A altura cresce com a densidade de ruas. Ficam sempre iguais no mesmo lugar (hash da posição) e entram só os mais próximos do carro: 180 no básico, 300 no leve, 550 no alta.
+- **Meu carro** (`#carSheet`, botão na barra inferior e nos lembretes da tela inicial):
+  - Placa e 4 indicadores no topo: odômetro, consumo médio, gasto no mês e próximo vencimento (borda amarela quando faltam 30 dias ou menos, vermelha quando já venceu).
+  - Abas: Visão geral (manutenção com barras e gráfico de km/L por tanque), Abastecimentos (formulário que calcula o terceiro valor a partir de dois entre litros, valor e preço; histórico com apagar), Manutenção (odômetro, km por dia e 9 itens com km e/ou data e intervalo, botão "Fiz agora"), Documentos (licenciamento, IPVA, seguro e CNH).
+  - Dados guardados em `store`: `abast` `[{id,d,km,L,v,full}]`, `manut` `[{id,n,at,dt,ev,evd}]` e `docs` `[{id,n,dt}]`. Os dados antigos de óleo e rodízio da v0.3 são migrados.
+  - Consumo calculado de tanque cheio a tanque cheio. Tanque do Cerato: 52 L (`TANK`). A autonomia usa o consumo real.
+  - Aviso uma vez por dia (toast) de manutenção vencida ou documento a 30 dias ou menos do vencimento.
+- **Atualização automática**:
+  - `Updater.peek()` lê `dist/version.json` do `cerato-os` 15 s depois de abrir e a cada 3 h. Se houver versão nova, mostra o aviso "Atualização vX disponível" com Atualizar e Depois ("Depois" esconde até o dia seguinte).
+  - Atualizar baixa o APK e abre o instalador do Android. Depois de atualizar, aparece o toast "Cerato OS atualizado para a vX".
+  - **Para publicar**: aumentar `versionCode`/`versionName`, compilar com a mesma chave, copiar para `dist/cerato-os.apk`, atualizar `dist/version.json` (`version` e `notes`) e fazer push no `main`.
+
 ## 6. O que ainda falta
 
 1. Carro 3D mais detalhado (opcional): "Kia Forte 2008" no Sketchfab (CC BY, uid

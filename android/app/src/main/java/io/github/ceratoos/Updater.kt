@@ -24,6 +24,24 @@ class Updater(private val act: MainActivity) {
         act.push("update", o)
     }
 
+    /** Só consulta o GitHub (sem baixar). Se houver versão nova, avisa a tela com o evento "updAvail". */
+    fun peek() {
+        Thread {
+            try {
+                val base = "https://raw.githubusercontent.com/${BuildConfig.UPDATE_REPO}/${BuildConfig.UPDATE_BRANCH}/"
+                val c = URL(base + "dist/version.json?t=" + System.currentTimeMillis() / 60000).openConnection() as HttpURLConnection
+                c.setRequestProperty("User-Agent", "CeratoOS-Updater")
+                c.setRequestProperty("Cache-Control", "no-cache")
+                c.connectTimeout = 8000; c.readTimeout = 10000
+                if (c.responseCode != 200) return@Thread
+                val j = JSONObject(c.inputStream.bufferedReader().readText())
+                val tag = j.optString("version").trimStart('v', 'V')
+                if (newer(tag, BuildConfig.VERSION_NAME))
+                    act.push("updAvail", JSONObject().put("version", tag).put("notes", j.optString("notes")).put("current", BuildConfig.VERSION_NAME))
+            } catch (_: Exception) {}
+        }.start()
+    }
+
     fun check() {
         if (busy) return
         busy = true
