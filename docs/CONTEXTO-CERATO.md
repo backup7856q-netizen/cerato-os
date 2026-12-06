@@ -356,3 +356,10 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Mais leve:** as ~25 escritas no DOM a cada 0,1 s agora só acontecem quando o texto muda (`tx()`), barra/tempo da música idem; o modelo do carro em base64 (620 KB) é liberado depois de decodificado.
 - Perfil no simulador: JS usa < 1 % do tempo no GPS (o custo é a GPU); heap JS ~13 MB.
 - `ceratoDebug.V3` expõe tema/materiais para testes de estilo. Página de referências visuais (Tesla, Google Immersive Navigation, Apple, BMW/Mapbox, Mercedes) com 3 estilos protótipo: aguardando escolha do dono.
+
+## 5z. v1.1.7: visual "A · Grafite claro" no GPS 3D (escolha do dono)
+
+- `TH.night`: chão `0x272a30`, ruas `0x474a52…0x3f4249` (mais escuras que o chão, invertendo o tema antigo), contorno `0x5a5d65`, faixas `0xe2e3e6`/`0xb4b6bc`, prédios claros e foscos `b:[0.80,0.42,0.62]`, névoa 160–650 m.
+- Céu em degradê (`SKYT`, canvas 2×256: `#16181d` → `#2f333a` no horizonte); a névoa usa a cor do horizonte, então o chão some suave nele. `applyTheme` também atualiza `lineMat`/`dashMat`.
+- Textos soltos sobre o 3D (km/h, MÁX DA VIA, velocidade, nome da rua) com sombra e cinza mais claro.
+- Próximo passo proposto (visual "imersivo" sem custo): prédios reais do OpenStreetMap (1,5 milhão no RS, ~36 mil no Vale do Paranhana; quase sem altura, estimar por área/tipo) no pacote do mapa, relevo do SRTM/Copernicus DEM, faixas de pedestre (`highway=crossing`).

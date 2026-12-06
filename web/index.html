@@ -404,6 +404,9 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .olA{display:flex;justify-content:flex-end;margin-top:14px}.olA button{margin-left:10px}
 .ctl button{flex:none}.medc .ctl button{width:56px;height:56px}.medc .ctl .pp{width:72px;height:72px}.medc .ctl .pp .sv{width:34px;height:34px}.medc .ctl button+button{margin-left:18px}
 #mini .ctl button{width:52px;height:52px}#mini .ctl .pp{width:60px;height:60px}#mini .ctl .pp .sv{width:30px;height:30px}#mini .ctl button+button{margin-left:6px}
+
+/* estilo A (chão grafite claro): textos soltos sobre o 3D ganham sombra e cinza mais claro para ler bem */
+.drv #spdBox .u,.drv #limRow .lt b{color:#d4d6db;text-shadow:0 1px 6px #000c}.drv #spd,.drv #stName{text-shadow:0 2px 12px #0009}
 </style>
 </head>
 <body>
@@ -1069,7 +1072,7 @@ const gnd=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshBasicM
 const RW=[13,11,9,7.5,6.5];
 // temas do GPS 3D. Dia: chão cinza claro, asfalto cinza médio, faixas brancas, prédios brancos (como o da Tesla). Noite: escuro.
 const TH={day:{bg:0xd2d4d8,fog:[120,600],road:[0x9a9ca2,0x9ea0a6,0xa2a4aa,0xa7a9ae,0xacaeb3],edge:0xc2c4c8,line:0xffffff,dash:0xffffff,b:[0.95,0.70,0.84],tint:1.02},
- night:{bg:0x0b0c0f,fog:[90,440],road:[0x34353b,0x313238,0x2e2f35,0x2b2c31,0x28292e],edge:0x3d3f46,line:0x9c9ea6,dash:0x7c7e86,b:[0.36,0.12,0.25],tint:1.12}};
+ night:{bg:0x272a30,fog:[160,650],road:[0x474a52,0x45484f,0x43464d,0x41444b,0x3f4249],edge:0x5a5d65,line:0xe2e3e6,dash:0xb4b6bc,b:[0.80,0.42,0.62],tint:1.0,sky:['#16181d','#2f333a']}};
 let T=TH.night;const ROUTE=0x2a64f0;
 let roadMesh=null;
 function swapMesh(old,geo,mat){if(old){road.remove(old);old.geometry.dispose()}const m=new THREE.Mesh(geo,mat);road.add(m);return m}
@@ -1214,15 +1217,17 @@ function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout
 function sheet(id){if(id!=='appsSheet'&&S.pick!=null){S.pick=null;$('#appsSheet').classList.remove('pick')}S.sheetOpen=!!id;$$('.sheet').forEach(s=>s.hidden=s.id!==id)}
 // Névoa sempre ligada (só muda a distância): ligar/desligar recompila todos os shaders e trava a troca de tela.
 const FOG=new THREE.Fog(0x060607,600,1200),BGD=new THREE.Color(0x060607);scene.fog=FOG;
+// céu do GPS: degradê escuro em cima, cinza no horizonte (a névoa usa a mesma cor e o chão some nele)
+const SKYT=(()=>{const c=document.createElement('canvas');c.width=2;c.height=256;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.paint=sk=>{const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,sk[0]);g.addColorStop(0.62,sk[1]);g.addColorStop(1,sk[1]);x.fillStyle=g;x.fillRect(0,0,2,256);t.needsUpdate=true};return t})();
 function setMode(m){if(m==='drive'&&S.mode!=='drive')S.fly=1;S.mode=m;stage.dataset.mode=m;sheet(null);
  $$('.dock .ic').forEach(b=>b.classList.toggle('on',b.dataset.act===(m==='home'?'home':'drive')));
  road.visible=m==='drive';show.visible=m==='home';
- scene.background=m==='drive'?BGD:null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?T.fog[0]:600;FOG.far=m==='drive'?T.fog[1]:1200;FOG.color.set(m==='drive'?T.bg:0x060607)}
+ scene.background=m==='drive'?(T.sky?SKYT:BGD):null;if(!scene.fog)scene.fog=FOG;FOG.near=m==='drive'?T.fog[0]:600;FOG.far=m==='drive'?T.fog[1]:1200;FOG.color.set(m==='drive'?(T.sky?T.sky[1]:T.bg):0x060607)}
 // tema do GPS 3D: Automático (dia 6h–18h30), Dia ou Noite
 // sistema sempre escuro: cinza, branco e vermelho
 const thDay=false;
 function applyTheme(){const day=false;
- T=day?TH.day:TH.night;stage.classList.toggle('day',day);BGD.set(T.bg);gnd.material.color.set(T.bg);bldColors();if(S.mode==='drive'){FOG.near=T.fog[0];FOG.far=T.fog[1];FOG.color.set(T.bg)}S.r3dDirty=true}
+ T=day?TH.day:TH.night;stage.classList.toggle('day',day);BGD.set(T.sky?T.sky[1]:T.bg);if(T.sky)SKYT.paint(T.sky);gnd.material.color.set(T.bg);lineMat.color.set(T.line);dashMat.color.set(T.dash);bldColors();if(S.mode==='drive'){FOG.near=T.fog[0];FOG.far=T.fog[1];FOG.color.set(T.sky?T.sky[1]:T.bg);scene.background=T.sky?SKYT:BGD}S.r3dDirty=true}
 applyTheme();
 const fmtT=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const fmtD=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1).replace('.',',')+' km';
@@ -1669,7 +1674,7 @@ const TURNTXT={left:'Vire à esquerda na ',right:'Vire à direita na ',straight:
 function precompile(){if(!RT)return;const a=road.visible,b=show.visible,bg=scene.background,n=FOG.near,f=FOG.far,p=cam.position.clone(),q=cam.quaternion.clone();
  try{road.visible=show.visible=true;R.compile(scene,cam);
  // desenha uma vez a cena da estrada escondida, para a primeira troca de tela não travar (envia geometrias à GPU)
- show.visible=false;scene.background=BGD;
+ show.visible=false;scene.background=T.sky?SKYT:BGD;
  const fc=frameAt(S.s);cam.position.set(fc.x,5,fc.y+12);cam.lookAt(fc.x,0,fc.y);R.render(scene,cam);
  road.visible=false;show.visible=true;scene.background=null;cam.position.copy(p);cam.quaternion.copy(q);R.render(scene,cam)}catch(e){}
  finally{road.visible=a;show.visible=b;scene.background=bg;FOG.near=n;FOG.far=f;cam.position.copy(p);cam.quaternion.copy(q)}}

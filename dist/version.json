@@ -1,1 +1,1 @@
-{"version": "1.1.6", "apk": "dist/cerato-os.apk", "notes": "Tela não fica mais presa no preto: o app percebe quando a tela trava e reabre sozinho, e retoma a rota; mais leve", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
+{"version": "1.1.7", "apk": "dist/cerato-os.apk", "notes": "Novo visual do GPS 3D: grafite claro (ruas bem marcadas, prédios claros, céu em degradê)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206"}
