@@ -389,3 +389,9 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - **Roteador (Worker):** a busca A* virou `run(PEN)`. Com `terra` ligado, o custo de um trecho de terra é multiplicado por 4: ele ainda é usado no fim do caminho, mas evitado quando há asfalto. A rota devolve `dirt` (metros de terra).
 - **Caminho diferente** (modo `alt`): calcula a mais rápida e depois busca de novo com as ruas dela 80% mais caras. Se o resultado for igual, a tela mostra "não há outro caminho bom".
 - **Tela "Escolha a rota":** 5 opções; cada uma mostra "x km de terra" quando tem 300 m ou mais. Há uma chave **Evitar estrada de chão** (store `semTerra`) que vale também para os recálculos e para a retomada. Com o mapa antigo (sem `terra`), o app pede para baixar o mapa de novo.
+
+## 6e. v1.4.1: tela escura na central
+- O dono reclamou que a tela ficava escura. Havia duas causas no app: (1) o brilho noturno caía para 0,55 no anoitecer e 0,3 à noite, somando com o escurecer da própria York quando o farol liga; (2) a tela de descanso entrava após 3 min parado no Início, com fundo preto e brilho 0,08.
+- Ajustes → Tela:
+  - **Brilho à noite**: Não escurecer / Pouco (0,9/0,75, padrão) / Médio (0,75/0,55) / Bastante (0,55/0,35). Fica no store `brNivel`; a chave antiga `brOn` saiu.
+  - **Tela de descanso**: Desligada (padrão) / 5 min / 15 min (store `pkMin`). Tocar no relógio ainda liga a tela de descanso na hora. O brilho dela passou a ser 0,2, ou o do sistema se o brilho à noite estiver em "Não escurecer".

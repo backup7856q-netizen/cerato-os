@@ -1,1 +1,1 @@
-{"version": "1.4.0", "apk": "dist/cerato-os.apk", "notes": "Nova opção \"Caminho diferente\" na escolha da rota e chave \"Evitar estrada de chão\" (baixe o mapa do RS de novo em Ajustes para ela funcionar no estado todo)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}
+{"version": "1.4.1", "apk": "dist/cerato-os.apk", "notes": "Tela menos escura à noite, com nível de brilho ajustável, e tela de descanso desligada por padrão (Ajustes → Tela)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}
