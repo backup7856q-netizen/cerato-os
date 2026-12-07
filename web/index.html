@@ -376,9 +376,6 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 #apps4 button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
 .aic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font:600 18px Barlow,sans-serif;color:#fff;background:#2c2e36;flex:none}img.aic{background:none;object-fit:contain}
 #appsSheet.pick h2::after{content:' · escolha o app do atalho';color:var(--mut);font-weight:400;font-size:18px}
-#park{position:absolute;top:0;right:0;bottom:0;left:0;z-index:30;background:#000;display:grid;place-items:center;color:#8d8f97;animation:fin .6s}#park[hidden]{display:none}
-#pkIn{text-align:center;transition:transform 2s}#pkClock{font:200 190px/1 "Barlow Semi Condensed";letter-spacing:-4px;color:#b9bbc2}
-#pkDate{font:400 24px "Barlow Semi Condensed";margin-top:6px}#pkInfo{font-size:17px;margin-top:18px;color:#6d6f78}#park small{display:block;margin-top:40px;font-size:13px;color:#3e4048}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 8px}.sum div{padding:6px 0}.sum b{display:block;font:500 28px "Barlow Semi Condensed";color:var(--ink)}.sum span{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6d6f78}
 #arrive .dests{max-height:230px;overflow:auto}#arrWk{display:block;color:var(--mut);font-size:14px;margin-bottom:14px}#arrWk:empty,.sum:empty{display:none}
 /* v1.1 (versão 3): GPS */
@@ -543,8 +540,6 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
     <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="pbar"><i></i></div></div>
    <div class="card"><h3>Radares</h3><p id="radTxt">Carregando radares…</p>
     <label class="tg"><input type="checkbox" id="radSnd" checked> Bipe no aviso</label><label class="tg"><input type="checkbox" id="rad3d" checked> Radar 3D no GPS</label><label class="tg"><input type="checkbox" id="alOn" checked> Alertas de lombada, curva, pedágio e limite</label></div>
-   <div class="card"><h3>Tela</h3><p>Brilho à noite: quanto o Cerato OS escurece a tela depois do pôr do sol (a central também escurece sozinha quando o farol liga). De dia vale o brilho do Android.</p><div class="seg" id="segBr"><button data-b="0">Não escurecer</button><button data-b="1">Pouco</button><button data-b="2">Médio</button><button data-b="3">Bastante</button></div>
-    <p style="margin-top:14px">Tela de descanso: relógio grande quando o carro fica parado no Início.</p><div class="seg" id="segPk"><button data-p="0">Desligada</button><button data-p="5">Após 5 min</button><button data-p="15">Após 15 min</button></div></div>
    <div class="card"><h3>Atualizações pelo GitHub</h3><p id="updTxt">Instalada: v0.2.0 · canal estável</p>
     <div class="upd"><button class="btn" data-act="upd">Verificar agora</button><span id="updS" style="color:var(--mut);font-size:14px"></span></div><div id="updBar"><i></i></div></div>
    <div class="card" style="grid-column:1/-1"><h3>Celular</h3><p>A música e os dados da faixa chegam pelo Bluetooth. As notificações chegam pelo app companheiro no celular. Quando uma notificação chega, a central abaixa o volume e depois devolve.</p>
@@ -562,7 +557,6 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   </div></div>
  <div id="radar" class="glass" role="alert"><div class="rs" id="radL">60</div><div><b>RADAR</b><div class="rd" id="radD">200 m</div><small id="radT">—</small></div></div>
 <div id="ntf" class="glass" role="status"><i id="ntfI"></i><div style="flex:1;min-width:0"><b id="ntfT"></b><span id="ntfB"></span><small id="ntfS"></small></div></div>
- <div id="park" hidden><div id="pkIn"><div id="pkClock">--:--</div><div id="pkDate"></div><div id="pkInfo"></div><small>Toque para voltar</small></div></div>
  <div id="toast"></div>
 </div></div></div>
 
@@ -1691,23 +1685,9 @@ ACT.fuel=()=>{if(!ALR){toast('Carregando postos…');return}const here=here_();l
  else{let bd=40000;const f=ALR.f;for(let j=0;j<f.length;j+=3){const d=Math.hypot(f[j]-here.x,f[j+1]-here.y);if(d<bd&&d>60){bd=d;best={x:f[j],y:f[j+1],n:ALR.n[f[j+2]]||'Posto',d}}}}
  if(!best){toast('Nenhum posto a menos de 40 km');return}
  planTo([best.n||'Posto',10,best.x,best.y,(best.rt?'na rota, ':'')+'posto de combustível a '+fmtD(best.d)])};
-// brilho que acompanha a hora (nascer/pôr do sol calculados para o RS)
-function sunTimes(){const d=new Date(),N=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),lat=-29.6*Math.PI/180,lng=-50.8;
- const decl=23.44*Math.PI/180*Math.sin(2*Math.PI*(284+N)/365);
- const ha=Math.acos(Math.max(-1,Math.min(1,(Math.sin(-0.833*Math.PI/180)-Math.sin(lat)*Math.sin(decl))/(Math.cos(lat)*Math.cos(decl)))))*180/Math.PI;
- const B=2*Math.PI*(N-81)/364,eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),noon=12-lng/15-eot/60-d.getTimezoneOffset()/60;
- return[noon-ha/15,noon+ha/15]}
-const BR={v:null};
-// níveis de brilho à noite [anoitecer, noite]; padrão "Pouco" (antes era 0,55/0,3 e somava com o escurecer da própria central)
-const BRL=[null,[0.9,0.75],[0.75,0.55],[0.55,0.35]];var BRN=store.get('brNivel',1),PKMIN=store.get('pkMin',0);
-function autoBright(){if(S.park)return;let v=-1;const L=BRL[BRN];
- if(L){const[r,s]=sunTimes(),d=new Date(),hh=d.getHours()+d.getMinutes()/60;v=hh>=r+0.3&&hh<=s-0.3?-1:(hh>s-0.3&&hh<s+0.7)||(hh<r+0.3&&hh>r-0.7)?L[0]:L[1]}
- if(v!==BR.v){BR.v=v;try{NB&&NB.setBrightness&&NB.setBrightness(v)}catch(e){}}}
-{const a=$('#alOn');a.checked=store.get('alOn',true);a.onchange=()=>store.set('alOn',a.checked);
- const sb=()=>$$('#segBr button').forEach(b=>b.classList.toggle('on',+b.dataset.b===BRN)),sp=()=>$$('#segPk button').forEach(b=>b.classList.toggle('on',+b.dataset.p===PKMIN));sb();sp();
- $('#segBr').onclick=e=>{const b=e.target.closest('button');if(!b)return;BRN=+b.dataset.b;store.set('brNivel',BRN);sb();BR.v=null;autoBright()};
- $('#segPk').onclick=e=>{const b=e.target.closest('button');if(!b)return;PKMIN=+b.dataset.p;store.set('pkMin',PKMIN);sp();PK.idle=performance.now()}}
-setInterval(autoBright,60000);setTimeout(autoBright,3000);
+// brilho: a janela do app fica sempre no máximo do painel (MainActivity); nada aqui escurece a tela
+{const a=$('#alOn');a.checked=store.get('alOn',true);a.onchange=()=>store.set('alOn',a.checked)}
+try{NB&&NB.setBrightness&&NB.setBrightness(1)}catch(e){}
 // ======== histórico de viagens: grava todo trajeto (com ou sem rota) a cada 2 s; termina após 3 min parado ========
 var TRK=store.get('trkCur',null);let trkN=0;
 function placeTxt(){let st='';try{if(RT)st=RT.seg[Math.min(at(S.s).i,RT.seg.length-1)].nm||''}catch(e){}const h=here_(),tw=nearTown(h.x,h.y);return st&&tw&&st!==tw?st+', '+tw:st||tw||''}
@@ -1801,20 +1781,7 @@ function startRoute(r,t){RT=r;S.s=0;S.hd=at(0).h;S.arrived=false;startDrive();st
 ACT.sugg=()=>{const f=SG.f;if(!f)return;const t=favDest(f),here=here_();
  if(SG.r&&SG.at&&Math.hypot(SG.at[0]-here.x,SG.at[1]-here.y)<150){startRoute(SG.r,t);return}
  toast('Calculando rota para '+f.n+'…');makeRoute([here.x,here.y],t,(r,err)=>{if(!r||r.total<50){toast(err==='fora'?'Fora da área do mapa':!r?'Não achei caminho até '+f.n:'Você já está em '+f.n);return}startRoute(r,t)},'fast')};
-// modo estacionado: relógio grande e tela escura (3 min parado sem tocar no Início, ou toque no relógio)
-const PK={idle:performance.now(),drift:0};
-document.addEventListener('pointerdown',()=>{PK.idle=performance.now()},{capture:true,passive:true});
-function parkOn(){if(S.park)return;S.park=true;$('#park').hidden=false;parkTick();try{NB&&NB.setBrightness&&NB.setBrightness(BRN?0.2:-1)}catch(e){}}
-function parkOff(){if(!S.park)return;S.park=false;$('#park').hidden=true;PK.idle=performance.now();BR.v=null;autoBright()}
-function parkTick(){const d=new Date();$('#pkClock').textContent=hm(d);{const ds=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});$('#pkDate').textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}
- const st=oilSt();$('#pkInfo').textContent=[cliShort(),st?(st.rem>0?'óleo: faltam '+kmTxt(st.rem)+' km':'troca de óleo vencida'):''].filter(Boolean).join(' · ');
- PK.drift=(PK.drift+1)%8;const a=PK.drift*Math.PI/4;$('#pkIn').style.transform='translate('+Math.round(Math.cos(a)*28)+'px,'+Math.round(Math.sin(a)*18)+'px)'}
-$('#park').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();parkOff()});
-$('#clock').addEventListener('click',()=>{if(S.mode==='home')parkOn()});$('#clock').style.cursor='pointer';$('#clock').style.pointerEvents='auto';
-setInterval(()=>{if(S.park){if(S.speed>8)parkOff();else parkTick();return}
- const busy=S.sheetOpen||!$('#oilDlg').hidden||!$('#kp').hidden||!$('#favDlg').hidden;
- if(PKMIN&&S.mode==='home'&&S.speed<2&&!busy&&performance.now()-PK.idle>PKMIN*60000)parkOn();
- if(S.mode==='home')suggest()},20000);
+setInterval(()=>{if(S.mode==='home')suggest()},20000);
 // resumo ao chegar + histórico da semana
 var TRIP=null;
 function tripStart(){TRIP=RT&&!RT.free?{tm:0,vmax:0,km:RT.total/1000,dest:RT.dest?RT.dest[0]:'',rad:(RT.radars||[]).length}:null}
@@ -1906,7 +1873,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;S.tt+=dt;
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;{const pw=(du?Math.round(cu/du*1000)/10:0)+'%',pc=fmtT(cu);if(pw!==TXV.get('@p')){TXV.set('@p',pw);$$('[data-p]').forEach(p=>p.style.width=pw)}if(pc!==TXV.get('@c')){TXV.set('@c',pc);$$('[data-c]').forEach(e=>e.textContent=pc)}}
   tx('#clock',hm(new Date()));tx('#date',new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'}));
  }
- rf++;if(S.park){requestAnimationFrame(frame);return}const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
+ rf++;const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));if(!skip)R.render(scene,cam);
  requestAnimationFrame(frame)}
 
 loadMapPack().then(()=>new Promise((ok,no)=>{

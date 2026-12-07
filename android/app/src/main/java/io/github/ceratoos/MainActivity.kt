@@ -115,11 +115,17 @@ class MainActivity : ComponentActivity() {
         } else null
     }
 
+    /** Janela do app sempre no brilho máximo do painel (o dono reclamou que dentro do app ficava mais escuro que fora). */
+    fun fullBright() {
+        val lp = window.attributes; lp.screenBrightness = 1f; window.attributes = lp
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         audio = getSystemService(AUDIO_SERVICE) as AudioManager
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        fullBright()
         immersive()
 
         // erro fatal do app: guarda o motivo para mostrar na próxima abertura (em vez de só tela preta)
@@ -452,6 +458,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        fullBright()
         ContextCompat.registerReceiver(
             this, volReceiver, IntentFilter("android.media.VOLUME_CHANGED_ACTION"),
             ContextCompat.RECEIVER_EXPORTED

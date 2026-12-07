@@ -1,1 +1,1 @@
-{"version": "1.4.1", "apk": "dist/cerato-os.apk", "notes": "Tela menos escura à noite, com nível de brilho ajustável, e tela de descanso desligada por padrão (Ajustes → Tela)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}
+{"version": "1.4.2", "apk": "dist/cerato-os.apk", "notes": "Tela sempre no brilho máximo dentro do app e tela de descanso removida", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}

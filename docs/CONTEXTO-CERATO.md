@@ -395,3 +395,8 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - Ajustes → Tela:
   - **Brilho à noite**: Não escurecer / Pouco (0,9/0,75, padrão) / Médio (0,75/0,55) / Bastante (0,55/0,35). Fica no store `brNivel`; a chave antiga `brOn` saiu.
   - **Tela de descanso**: Desligada (padrão) / 5 min / 15 min (store `pkMin`). Tocar no relógio ainda liga a tela de descanso na hora. O brilho dela passou a ser 0,2, ou o do sistema se o brilho à noite estiver em "Não escurecer".
+
+## 6f. v1.4.2: brilho máximo e sem tela de descanso
+- O dono deixa o brilho da central no máximo e mesmo assim achava a tela escura dentro do app (fora dele, clareava). A causa era o brilho próprio da janela (`screenBrightness`), que o app baixava.
+- Agora `MainActivity.fullBright()` trava a janela em 1.0 no `onCreate` e no `onResume`, e a página não escurece mais nada. Saíram o brilho por horário, os níveis, `sunTimes` e o card "Tela" dos Ajustes.
+- A tela de descanso (relógio, `#park`) foi removida inteira, a pedido do dono.
