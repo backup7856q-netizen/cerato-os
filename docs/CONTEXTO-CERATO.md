@@ -400,3 +400,26 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
 - O dono deixa o brilho da central no máximo e mesmo assim achava a tela escura dentro do app (fora dele, clareava). A causa era o brilho próprio da janela (`screenBrightness`), que o app baixava.
 - Agora `MainActivity.fullBright()` trava a janela em 1.0 no `onCreate` e no `onResume`, e a página não escurece mais nada. Saíram o brilho por horário, os níveis, `sunTimes` e o card "Tela" dos Ajustes.
 - A tela de descanso (relógio, `#park`) foi removida inteira, a pedido do dono.
+
+## 6g. v1.5.0: GPS 3D estilo 4 com seta flutuante e mais fluidez (escolhas do dono)
+Antes, o dono avaliou imagens de teste no artefato "GPS 3D: proposta rua larga" e escolheu o estilo 4 (noite), com rota vermelha e a seta flutuante da opção A.
+
+**Fluidez** (medida no simulador com a CPU 4x mais lenta; NH → POA):
+- Antes da mudança, o pior quadro de JS chegava a 125–176 ms e a montagem de ruas e prédios levava 100–136 ms de uma vez.
+- **Montagem em pedaços:** a montagem de ruas e prédios virou o gerador `r3dGen()`. No frame, `r3dStart()` + `r3dStep(5–7 ms)` montam aos poucos, e as malhas só são trocadas no fim. `buildRoads3D()` síncrono ficou só para o início da rota e para o primeiro "modo livre".
+- **Linha da rota:** `rebuildAhead()` só refaz quando o carro andou 15 m (antes refazia a cada 0,12 s, umas 8 vezes por segundo). A faixa começa 30 m atrás do carro.
+- **Blocos de mapa:** os que chegam em sequência agora causam uma só remontagem, no máximo a cada 2,5 s. Antes, cada bloco refazia tudo.
+- **Resultado:** o pior quadro de JS ficou em ~30–45 ms, e a montagem de ruas gasta no máximo ~22–30 ms por quadro. As pausas que sobram no simulador vêm do desenho por software (SwiftShader).
+- **Medidor** (`PERF`, `ceratoDebug.PERF`): em Ajustes → Avançado → Diagnóstico aparece um resumo por minuto dirigindo (store `perf`, as últimas 6 linhas): quadros/s, travadas acima de 70 ms, maior pausa, montagem e velocidade.
+
+**Visual:**
+- **Correção de cor:** o chão (`gnd`) era pintado sem `convertSRGBToLinear` e aparecia cinza claro. Era o "cinza" das versões anteriores.
+- **Tema `TH.night`:** chão 0x1d2025, asfalto ~0x383b42, calçada 0x464a52 (2,2 m de cada lado), prédios escuros com contorno claro. O contorno é feito no shader pelo uv da caixa (`uEdge`).
+- **Larguras e faixas:** `RW=[16,14,11.5,9.5,8]`. O eixo é amarelo, duplo contínuo nas classes 0–2 e tracejado nas outras. As avenidas (classes 0–1) têm divisória branca tracejada a ±W/4.
+- **Faixa do carro:** nas avenidas, o carro anda na faixa de dentro (W/8). `laneAt(d,i)` passa para a faixa da direita nos últimos ~90 m antes de virar à direita, e a rota acompanha.
+- **Rota:** pinta a faixa inteira (±1,45 m), com as setas brancas correndo (±0,85 m).
+- **Setas no chão:** as setas pintadas foram desligadas (o `if(false)` em `buildMarks`).
+- **Seta flutuante (`FA`, `faFrame`):** seta 3D vermelha extrudada com contorno branco, brilho, feixe até o chão e anel pulsando.
+  - Aparece a 170 m da conversão, cresce até a esquina, flutua e some 6 m depois.
+  - Fica do lado da conversão, sobre a entrada da rua. Na rotatória fica no centro da entrada, com o número da saída.
+- **Câmera:** um pouco mais baixa e mais perto (`zd=14.5`, `zh=7.2`, olha 16 m à frente).
