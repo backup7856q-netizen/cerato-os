@@ -11,7 +11,7 @@ continuar o trabalho em qualquer sessão nova sem perder o histórico.
 | Carro | Fiat Argo 2022 1.0 Firefly, manual, branco | **Kia Cerato 2012 SX3, preto** |
 | Placa | RNH0F33 (Mercosul) | **PFD3G95** (Mercosul) |
 | Câmbio | manual 5 marchas | **automático** |
-| Central | Essgoo 9"/10", Android, **1 GB de RAM** (fraca) | **York K1000, Android 15, octa-core, 2 GB de RAM** |
+| Central | Essgoo 9"/10", Android, **1 GB de RAM** (fraca) | **York K1000, Android 15, octa-core, 4 GB de RAM** (confirmado pelo dono em 07/12/2026; antes estava anotado 2 GB) |
 | Região do mapa | Vale do Paranhana (Taquara, Parobé, Igrejinha, Três Coroas) | **Rio Grande do Sul inteiro**, base em Três Coroas |
 | Pacote Android | `io.github.argoos` | `io.github.ceratoos` (instala ao lado, não substitui) |
 | Onde fica o código | `argo-launcher`, branch `main` | repositório próprio **`cerato-os`**, branch `main` (público) |
@@ -128,7 +128,7 @@ APK ainda é **Básico**; depois de testar no carro dá para subir o padrão par
     `files/mapa/` e a página lê em `/mapa/` (`MapPack.kt`, `WebViewAssetLoader`).
   - Simulador: crie `web/mapa/` com o pacote descompactado (fica fora do git).
 - APK v0.1.0 (pacote `io.github.ceratoos`), assinado com chave nova (`android/keystore/`, fora do git).
-- Modo de desempenho padrão: **Básico** (bom para 2 GB). Dá para testar Leve em Ajustes → Desempenho.
+- Modo de desempenho padrão: **Básico**. A central tem 4 GB (não 2 GB): dá para testar Leve em Ajustes → Desempenho e comparar pelo medidor de fluidez do Diagnóstico.
 
 ## 5c. Terceira rodada (v0.2.0)
 
