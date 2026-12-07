@@ -1,1 +1,1 @@
-{"version": "1.5.0", "apk": "dist/cerato-os.apk", "notes": "GPS 3D novo (estilo 4): rua larga, rota vermelha na faixa certa, seta flutuante nas conversões e GPS mais fluido", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}
+{"version": "1.5.1", "apk": "dist/cerato-os.apk", "notes": "Aviso de conversão em popup no topo: aparece perto da entrada e some depois; lombada, curva, limite e pedágio no mesmo lugar", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}

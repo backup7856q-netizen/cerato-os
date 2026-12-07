@@ -87,7 +87,7 @@ h1{font-size:clamp(24px,3vw,34px);line-height:1.05;margin:0 0 4px;font-weight:60
 #navD{font:600 32px/1 "Barlow Semi Condensed";display:block}
 #navS{font-size:18px;color:#d7d8dd;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #navN{font-size:14px;color:var(--mut);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nav{transition:width .35s,padding .35s,top .35s}#navI,#navI .sv,#navD,#navS{transition:all .35s}
+#nav{transition:width .35s,padding .35s,top .35s,opacity .3s,transform .4s cubic-bezier(.2,.9,.3,1.2)}#navI,#navI .sv,#navD,#navS{transition:all .35s}
 #navBar{position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:3px;background:#ffffff14;overflow:hidden;opacity:0;transition:opacity .3s}#navBar i{display:block;height:100%;background:var(--ac);width:0}
 #nav.far{width:380px;padding:7px 18px 7px 7px;gap:12px;top:54px}
 #nav.far #navI{width:40px;height:40px;border-radius:11px;background:#ffffff14}#nav.far #navI .sv{width:24px;height:24px}
@@ -379,8 +379,11 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 8px}.sum div{padding:6px 0}.sum b{display:block;font:500 28px "Barlow Semi Condensed";color:var(--ink)}.sum span{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6d6f78}
 #arrive .dests{max-height:230px;overflow:auto}#arrWk{display:block;color:var(--mut);font-size:14px;margin-bottom:14px}#arrWk:empty,.sum:empty{display:none}
 /* v1.1 (versão 3): GPS */
-#alrt{position:absolute;left:36px;top:300px;display:flex;align-items:center;padding:10px 18px 10px 10px;min-width:250px;max-width:360px;opacity:0;transform:translateX(-30px);transition:opacity .2s,transform .2s;pointer-events:none}
-#alrt.on{opacity:1;transform:none}#alrt.warn{box-shadow:inset 0 0 0 2px var(--ac)}
+#alrt{position:absolute;left:50%;top:58px;z-index:6;display:flex;align-items:center;padding:10px 22px 10px 10px;min-width:300px;max-width:470px;opacity:0;transform:translate(-50%,-34px) scale(.94);transition:transform .4s cubic-bezier(.2,.9,.3,1.2),opacity .3s;pointer-events:none}
+#alrt.on{opacity:1;transform:translate(-50%,0)}
+#stage.tnear #alrt,#stage.radon #alrt{opacity:0;transform:translate(-50%,-34px) scale(.94)}
+#nav{opacity:1;transform:translate(-50%,0)}#nav.far{opacity:0;transform:translate(-50%,-34px) scale(.94);pointer-events:none}
+#stage[data-mode=drive] #radar{top:58px}#stage[data-mode=drive].tnear #radar{top:186px}#alrt.warn{box-shadow:inset 0 0 0 2px var(--ac)}
 #alI{width:54px;height:54px;flex:none;margin-right:14px;border-radius:14px;background:#ffb020;color:#111;display:grid;place-items:center}#alI .sv{width:32px;height:32px;stroke-width:2.2}
 #alI.lim{background:#fff;border:5px solid #e3262f;border-radius:50%;font:700 22px "Barlow Semi Condensed";box-sizing:border-box}#alI.sec{background:#2a7fff;color:#fff}
 #alrt b{display:block;font-size:15px;line-height:1.2}#alD{display:block;font:600 28px/1.05 "Barlow Semi Condensed"}#alrt small{display:block;color:var(--mut);font-size:13px}#alrt small:empty{display:none}
@@ -1686,7 +1689,7 @@ const ALI={bump:'M3 18h18M5.5 18c1.5-6 11.5-6 13 0M12 6v4M9 7.5l1 2M15 7.5l-1 2'
  toll:'M4 20V9l8-5 8 5v11M9 20v-6h6v6M4 12h16',sec:'M4 16a8 8 0 1 1 16 0M12 16l4-5M8 20h8'};
 var SEC=null;const SECD=new Set(),ALB=new Set();
 function nextOn(L,ahead){if(!L)return null;for(const o of L)if(o.s>S.s-5)return o.s-S.s<=ahead?o:null;return null}
-function updAlert(lim,me,nx,tt){const el=$('#alrt');if(!RT||S.arrived||!$('#alOn').checked){el.classList.remove('on');return}
+function updAlert(lim,me,nx,tt){const el=$('#alrt');S.al=null;if(!RT||S.arrived||!$('#alOn').checked){el.classList.remove('on');return}
  // radar de trecho: começa ao passar um radar "de trecho" e vai até o próximo da rota (ou 5 km)
  if(!SEC)for(const r of RT.radars||[]){if(r.k!==1||SECD.has(r.id))continue;if(r.s<=S.s&&r.s>S.s-40){SECD.add(r.id);const e=(RT.radars||[]).find(q=>q.k===1&&q.s>r.s+300&&q.s<r.s+30000);
    if(e)SECD.add(e.id);SEC={s0:r.s,tm:0,lim:r.lim,end:e?e.s:r.s+5000};break}}
@@ -1699,7 +1702,7 @@ function updAlert(lim,me,nx,tt){const el=$('#alrt');if(!RT||S.arrived||!$('#alOn
  if(!a){const p=nextOn(RT.tolls,2500);if(p)a={k:'p'+p.j,ic:'toll',t:'Pedágio adiante',d:fmtD(p.s-S.s)}}
  if(!a){el.classList.remove('on','warn');return}
  const I=$('#alI');if(I.dataset.ic!==a.ic+(a.lim||'')){I.dataset.ic=a.ic+(a.lim||'');I.className=a.ic==='lim'?'lim':a.ic==='sec'?'sec':'';I.innerHTML=a.ic==='lim'?a.lim:`<svg class="sv" viewBox="0 0 24 24"><path d="${ALI[a.ic]}"/></svg>`}
- $('#alT').textContent=a.t;$('#alD').textContent=a.d;$('#alS').textContent=a.sub||'';el.classList.add('on');el.classList.toggle('warn',!!a.warn);
+ S.al=a;$('#alT').textContent=a.t;$('#alD').textContent=a.d;$('#alS').textContent=a.sub||'';el.classList.add('on');el.classList.toggle('warn',!!a.warn);
  if(!ALB.has(a.k)){ALB.add(a.k);if(ALB.size>300)ALB.clear();beep(1)}}
 // faixas no cartão da manobra
 const LNP={left:'M15 20v-6a5 5 0 0 0-5-5H6M9 6L6 9l3 3',right:'M9 20v-6a5 5 0 0 1 5-5h4M15 6l3 3-3 3',through:'M12 20V5M8 9l4-4 4 4',
@@ -1910,7 +1913,8 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000),pf0=performance.now(
   const real=!nxt||td!=='straight',near=real&&toTurn<400&&!S.arrived;const nav=$('#nav');
   nav.classList.toggle('far',!near);nav.classList.toggle('near',near);nav.classList.toggle('now',near&&toTurn<120);
   renderLanes(nxt,near);$('#navBar i').style.width=near?Math.round((1-toTurn/400)*100)+'%':'0';
-  tx('#navN','Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h');
+  {const st=$('#stage');st.classList.toggle('tnear',near);st.classList.toggle('radon',!!S.radarOn)}
+  tx('#navN',near&&S.al?'⚠ '+S.al.t+(S.al.d?' · '+S.al.d:''):'Em '+RT.seg[me.i].nm+' · limite '+lim+' km/h');
   tx('#pipSt',RT.seg[me.i].nm);
   const rem=RT.total-S.s,mins=S.arrived?0:Math.max(1,Math.round(RT.eta?RT.eta*rem/RT.total/60:rem/1000/42*60)),dd=new Date(Date.now()+mins*60000);
   if(!RT.free){tx('#etaT',hm(dd));tx('#etaR',S.arrived?'Chegou':mins+' min · '+fmtD(rem));tx('#etaDest','Destino: '+RT.dest[0]+rainTxt())}

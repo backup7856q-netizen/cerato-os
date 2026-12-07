@@ -423,3 +423,9 @@ Antes, o dono avaliou imagens de teste no artefato "GPS 3D: proposta rua larga" 
   - Aparece a 170 m da conversão, cresce até a esquina, flutua e some 6 m depois.
   - Fica do lado da conversão, sobre a entrada da rua. Na rotatória fica no centro da entrada, com o número da saída.
 - **Câmera:** um pouco mais baixa e mais perto (`zd=14.5`, `zh=7.2`, olha 16 m à frente).
+
+## 6h. Versão 1.5.1 — aviso único em popup no topo
+- `#nav` (cartão da manobra) só aparece perto da conversão (<400 m), entrando e saindo como popup; longe dela some.
+- `#alrt` (lombada, curva, limite que cai, pedágio, trecho fiscalizado) saiu da lateral e virou popup no mesmo lugar do topo.
+- Prioridade: conversão > radar > alerta. Com conversão perto, o alerta vai na linha de baixo do cartão ("⚠ Lombada · 50 m").
+- O radar sobe para o topo (58px) e desce para 186px só quando há conversão perto (classes `#stage.tnear` / `.radon`).
