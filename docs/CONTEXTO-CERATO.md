@@ -429,3 +429,12 @@ Antes, o dono avaliou imagens de teste no artefato "GPS 3D: proposta rua larga" 
 - `#alrt` (lombada, curva, limite que cai, pedágio, trecho fiscalizado) saiu da lateral e virou popup no mesmo lugar do topo.
 - Prioridade: conversão > radar > alerta. Com conversão perto, o alerta vai na linha de baixo do cartão ("⚠ Lombada · 50 m").
 - O radar sobe para o topo (58px) e desce para 186px só quando há conversão perto (classes `#stage.tnear` / `.radon`).
+
+## 6i. Versão 1.5.2 — fluidez real na central (vídeo do dono)
+- Vídeo da central mostrou: sem faixa vermelha (estava sem destino), linhas brancas riscando a tela e trancos a ~13 km/h.
+- Trancos: o filtro do odômetro descartava a posição quando o carro andava <4 m entre leituras e zerava `G.t` → a previsão voltava para trás. Agora o odômetro tem âncora própria (`G.odo`) e só segura a posição parado de verdade (vel. <0,8 m/s).
+- Posição repetida (GPS + passivo) é usada uma vez; com GPS bom nos últimos 6 s, posições de rede/Wi-Fi são ignoradas (faziam o carro pular). Previsão vai até 2 s após o último GPS.
+- Origem local nas geometrias (`geoOf`/`swapMesh` e prédios): vértices perto de 0 e a posição grande no objeto (precisão dupla no JS). Evita linhas riscando em GPUs de menor precisão.
+- Básico agora desenha todo quadro no modo GPS (antes 1 de cada 2); minimapa a 20 qps no Básico (antes 10).
+- Modo livre (sem destino) mostra a faixa vermelha nos próximos 160 m da rua atual.
+- Android: A-GPS (`force_time_injection`, `force_psds_injection`/`force_xtra_injection`, permissão ACCESS_LOCATION_EXTRA_COMMANDS) ao ligar o GPS, no máximo a cada 30 min ou quando a página pede reinício.

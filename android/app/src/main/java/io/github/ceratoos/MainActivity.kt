@@ -558,6 +558,7 @@ class MainActivity : ComponentActivity() {
         val lm = getSystemService(LOCATION_SERVICE) as LocationManager
         if (force) try { lm.removeUpdates(locListener) } catch (_: Exception) {}
         var any = false
+        assistGps(lm, force)
         val provs = try { lm.getProviders(true) } catch (_: Exception) { emptyList<String>() }
         for (p in provs) {
             if (p == LocationManager.PASSIVE_PROVIDER) continue
@@ -569,6 +570,22 @@ class MainActivity : ComponentActivity() {
         try { if (Build.VERSION.SDK_INT >= 24) gnssCallback?.let { lm.registerGnssStatusCallback(it, main) } } catch (_: Exception) {}
         bestLastKnown()?.let { locListener.onLocationChanged(it) }
         locStarted = any
+    }
+
+    private var assistT = 0L
+    /**
+     * Ajuda o GPS da central a achar os satélites mais rápido (A-GPS): pede ao Android para baixar
+     * pela internet (4G da central) a hora certa e a posição prevista dos satélites. O celular faz isso
+     * sozinho; muitas centrais não, e por isso demoram minutos no primeiro sinal.
+     */
+    private fun assistGps(lm: LocationManager, force: Boolean) {
+        val now = System.currentTimeMillis()
+        if (!force && now - assistT < 30 * 60_000L) return
+        assistT = now
+        try { lm.sendExtraCommand(LocationManager.GPS_PROVIDER, "force_time_injection", null) } catch (_: Exception) {}
+        for (c in listOf("force_psds_injection", "force_xtra_injection")) {
+            try { lm.sendExtraCommand(LocationManager.GPS_PROVIDER, c, null) } catch (_: Exception) {}
+        }
     }
 
     private fun stopLocation() {

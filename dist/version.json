@@ -1,1 +1,1 @@
-{"version": "1.5.1", "apk": "dist/cerato-os.apk", "notes": "Aviso de conversão em popup no topo: aparece perto da entrada e some depois; lombada, curva, limite e pedágio no mesmo lugar", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}
+{"version": "1.5.2", "apk": "dist/cerato-os.apk", "notes": "GPS mais fluido (sem trancos em baixa velocidade), faixa vermelha também sem destino, correção das linhas riscando a tela, minimapa mais suave e GPS pegando sinal mais rápido", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}

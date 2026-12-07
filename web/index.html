@@ -1097,8 +1097,10 @@ const TH={day:{bg:0xd2d4d8,fog:[120,600],road:[0x9a9ca2,0x9ea0a6,0xa2a4aa,0xa7a9
  night:{ground:0x1d2025,bg:0x14161a,fog:[130,460],road:[0x393c43,0x383b42,0x373a41,0x363940,0x35383f],edge:0x464a52,line:0xdfe0e3,dash:0xdfe0e3,yel:0xc9a02a,b:[0.27,0.18,0.23],tint:1.03,bedge:0x7a808c,sky:['#0b0c0f','#262930']}};
 let T=TH.night;const ROUTE=0x2a64f0;
 let roadMesh=null;
-function swapMesh(old,geo,mat){if(old){road.remove(old);old.geometry.dispose()}const m=new THREE.Mesh(geo,mat);road.add(m);return m}
-function geoOf(pos,extra){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));for(const k in extra)g.setAttribute(k,new THREE.Float32BufferAttribute(extra[k][0],extra[k][1]));return g}
+// origem local: os vértices ficam pequenos (perto de 0) e a posição grande vai no objeto, calculada em precisão dupla no JS.
+// GPUs de central costumam fazer conta com menos precisão; com coordenadas de dezenas de km as linhas "pulam" e riscam a tela.
+function swapMesh(old,geo,mat){if(old){road.remove(old);old.geometry.dispose()}const m=new THREE.Mesh(geo,mat);const o=geo.userData.o;if(o)m.position.set(o[0],0,o[1]);road.add(m);return m}
+function geoOf(pos,extra){const g=new THREE.BufferGeometry();let ox=0,oz=0;if(pos.length>=3){ox=Math.round(pos[0]/256)*256;oz=Math.round(pos[2]/256)*256;if(ox||oz){pos=pos.slice();for(let i=0;i<pos.length;i+=3){pos[i]-=ox;pos[i+2]-=oz}}}g.userData.o=[ox,oz];g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));for(const k in extra)g.setAttribute(k,new THREE.Float32BufferAttribute(extra[k][0],extra[k][1]));return g}
 // ruas reais (OSM) ao redor da rota, como faixas de asfalto em 3D
 // ruas em 3D ao redor do carro, a partir dos tiles de 8 km (refeito a cada ~600 m)
 let r3dAt=null,whT=0;onTile=k=>{if(k[1]==='2')S.r3dDirty=true;if(!$('#where').hidden){clearTimeout(whT);whT=setTimeout(drawWhere,120)}};
@@ -1174,7 +1176,8 @@ function* r3dGen(){const me=at(S.s),RAD=LITE?900:1300;r3dAt=[me.x,me.y];const vb
  B.sort((a,b)=>Math.hypot(a[0]-me.x,a[1]-me.y)-Math.hypot(b[0]-me.x,b[1]-me.y));B.length=Math.min(B.length,MAXB);
  if(bMesh){road.remove(bMesh);bMesh.dispose&&bMesh.dispose()}
  bMesh=new THREE.InstancedMesh(bGeo,bMat,Math.max(1,B.length));bMesh.count=B.length;
- B.forEach(([x,z,w,d,h,a],k)=>{E.set(0,a,0);Q.setFromEuler(E);V.set(x,0,z);SC3.set(w,h,d);M.compose(V,Q,SC3);bMesh.setMatrixAt(k,M)});
+ const bo=[Math.round(me.x/256)*256,Math.round(me.y/256)*256];bMesh.position.set(bo[0],0,bo[1]);
+ B.forEach(([x,z,w,d,h,a],k)=>{E.set(0,a,0);Q.setFromEuler(E);V.set(x-bo[0],0,z-bo[1]);SC3.set(w,h,d);M.compose(V,Q,SC3);bMesh.setMatrixAt(k,M)});
  bMesh.instanceMatrix.needsUpdate=true;bMesh.frustumCulled=false;road.add(bMesh)}
 // faixa da rota à frente (como o caminho azul da Tesla), tracejado central e linhas de borda
 const pathTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=128;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,128);
@@ -1270,8 +1273,8 @@ function rebuildAhead_(){aheadS=S.s;aheadRT=RT;const d0=Math.max(0,S.s-30),d1=Ma
   arr.push(A[0],y,A[1],B[0],y,B[1],C[0],y,C[1],B[0],y,B[1],D[0],y,D[1],C[0],y,C[1])};
  let prev=frameAt(d0);
  for(let d=d0+2;d<=d1+0.01;d+=2){const cur=frameAt(d),w=RW[RT.seg[cur.i].c]/2-0.35;
-  if(!RT.free){const lw=laneAt(d,cur.i);quad(gp,prev,cur,lw-1.45,lw+1.45,0.06);const v1=(d-2-S.s)/280,v2=(d-S.s)/280;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2);
-   if(d>S.s+3&&d<S.s+170){quad(fp,prev,cur,lw-0.85,lw+0.85,0.068);const a=(d-2)/7,b=d/7;fu.push(0,a,1,a,0,b,1,a,1,b,0,b)}}prev=cur}
+  if(!RT.free||d<S.s+160){const lw=laneAt(d,cur.i),FL=RT.free?160:280;quad(gp,prev,cur,lw-1.45,lw+1.45,0.06);const v1=(d-2-S.s)/FL,v2=(d-S.s)/FL;gu.push(0,1-v1,1,1-v1,0,1-v2,1,1-v1,1,1-v2,0,1-v2);
+   if(d>S.s+3&&d<S.s+(RT.free?110:170)){quad(fp,prev,cur,lw-0.85,lw+0.85,0.068);const a=(d-2)/7,b=d/7;fu.push(0,a,1,a,0,b,1,a,1,b,0,b)}}prev=cur}
  const cp=[],k0=stepAt(at(S.s).i);
  flowMesh=swapMesh(flowMesh,geoOf(fp,{uv:[fu,2]}),flowMat);flowMesh.renderOrder=2;buildMarks();
  if(false)for(let k=k0+1;k<RT.steps.length;k++){const st=RT.steps[k],td=RT.cum[st.i];if(td>S.s+280)break;if(st.turn==='straight')continue;
@@ -1487,11 +1490,18 @@ const NCOL={'com.whatsapp':'#25d366','com.whatsapp.w4b':'#25d366','org.telegram.
 let offT=0,outWarned=false;
 window.ceratoNativeEvent=(type,d)=>{try{
  if(type==='loc'){const[x,y]=geo(d.lat,d.lon),now=performance.now(),ac=d.acc||99;
+  // a mesma posição chega pelo GPS e pelo passivo: usa uma vez só; com GPS bom, ignora a posição por rede/Wi-Fi (fazia o carro pular)
+  if(G.lk===d.lat+','+d.lon&&now-(G.lkT||0)<1500)return;G.lk=d.lat+','+d.lon;G.lkT=now;
+  if(d.prov==='gps'&&ac<40)G.gpsT=now;else if(d.prov!=='gps'&&G.gpsT&&now-G.gpsT<6000)return;
   if(ac>60&&G.good&&now-G.good<10000)return;if(ac<35)G.good=now;
   if(d.brg!=null&&(d.spd||0)>1.5)G.h=d.brg*Math.PI/180;else if(G.pv&&Math.hypot(x-G.pv[0],y-G.pv[1])>10&&ac<35)G.h=Math.atan2(x-G.pv[0],-(y-G.pv[1]));
   if(!G.pv||Math.hypot(x-G.pv[0],y-G.pv[1])>10)G.pv=[x,y];
   if(now-(G.st||0)>8000){G.st=now;store.set('lastPos',{x,y,h:G.h==null?null:G.h})}
-  if(G.last&&(d.acc||99)<35){const m=Math.hypot(x-G.last[0],y-G.last[1]),dts=Math.max(.5,(performance.now()-G.t)/1000),v=d.spd!=null?d.spd:m/dts;if(m>4&&m<400&&v>1.2&&m/dts<70){S.trip+=m/1000;addKm(m/1000)}else if(m<=4||v<=1.2){G.t=performance.now();if(m<=4){Object.assign(G,{fix:true,spd:Math.max(0,(d.spd||0)*3.6)});return}}}
+  // odômetro com âncora própria (antes ele zerava o relógio da previsão e o carro dava tranco abaixo de ~15 km/h)
+  if(ac<35){if(!G.odo)G.odo=[x,y,now];else{const m=Math.hypot(x-G.odo[0],y-G.odo[1]),dts=Math.max(.5,(now-G.odo[2])/1000),v=d.spd!=null?d.spd:m/dts;
+   if(m>4&&m<400&&v>1.2&&m/dts<70){S.trip+=m/1000;addKm(m/1000);G.odo=[x,y,now]}else if(m>=400||m/dts>=70)G.odo=[x,y,now]}}
+  // parado de verdade: segura a posição (evita o carro tremer)
+  if(G.last&&ac<35&&(d.spd||0)<0.8&&Math.hypot(x-G.last[0],y-G.last[1])<=4){Object.assign(G,{fix:true,spd:0,t:now});return}
   G.last=[x,y];Object.assign(G,{fix:true,t:performance.now(),x,y,spd:Math.max(0,(d.spd||0)*3.6)});
   if(d.alt!=null)$('#alt').textContent=Math.round(d.alt)+' m'}
  else if(type==='sats'){$('.gps').lastChild.textContent='GPS · '+d.used+' sat.'}
@@ -1514,7 +1524,7 @@ function followGPS(dt){const R=RT;let best=1e9,bs=S.s;const a=idxAt(Math.max(0,S
  const hdOff=G.spd>8&&G.h!=null&&(()=>{let a=G.h-at(Math.max(S.s,bs)).h;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))>(RT.free?0.7:0.9)})();
  if(best<(RT.free?22:45)&&!hdOff){offT=0;
   // o carro não "adivinha": prevê no máximo 1 s depois do último GPS, e para no cruzamento até o GPS mostrar o lado
-  let tg=bs+G.spd/3.6*Math.min(1,(performance.now()-G.t)/1000);
+  let tg=bs+G.spd/3.6*Math.min(2,(performance.now()-G.t)/1000);
   {const k=stepAt(idxAt(bs)),nx=RT.steps[k+1];if(nx&&nx.turn&&nx.turn!=='straight'){const ts=RT.cum[nx.i];if(ts>bs-4&&ts-bs<30)tg=Math.min(tg,Math.max(bs,ts-1))}}
   tg=Math.min(RT.total,tg);const e=tg-S.s;
   if(e<-25||e>60)S.s=tg;else if(e<0)S.s=Math.max(tg,S.s-Math.min(-e,dt*4));else S.s+=Math.min(e,Math.max(S.speed/3.6*dt*1.3,e*Math.min(1,dt*2)))}else{offT+=dt;if(RT.free){if(offT>0.8&&performance.now()-snapT>900){offT=0;freeAt(G.x,G.y,G.spd>4?G.h:null,best>300?3000:60,r=>{if(r)useFree(r,false)})}}else if(offT>(S.s<1?0.5:2.5)){offT=0;reroute()}}}
@@ -1900,7 +1910,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000),pf0=performance.now(
   pulse3d(S.tt);faFrame(nxt,toTurn);aheadT+=dt;if(aheadT>0.12){aheadT=0;if(aheadRT!==RT||Math.abs(S.s-aheadS)>15)rebuildAhead();
    if(!R3J&&((S.r3dDirty&&performance.now()-r3dT>2500)||!r3dAt||Math.hypot(fc.x-r3dAt[0],fc.y-r3dAt[1])>600)){S.r3dDirty=false;r3dStart()}}
   r3dStep(LITE?5:7);
-  pipT+=dt;if(S.pip&&pipT>(LITE?0.1:0.033)){pipT=0;const pt=performance.now();drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true});const d=performance.now()-pt;PERF.pip=(PERF.pip||0)+d;PERF.pipN=(PERF.pipN||0)+1;if(d>(PERF.pipMax||0))PERF.pipMax=d}
+  pipT+=dt;if(S.pip&&pipT>(BASIC?0.05:0.033)){pipT=0;const pt=performance.now();drawMap($('#pipC'),{zoom:S.big?S.zoom*1.15:S.zoom,cy:0.68,rot:true});const d=performance.now()-pt;PERF.pip=(PERF.pip||0)+d;PERF.pipN=(PERF.pipN||0)+1;if(d>(PERF.pipMax||0))PERF.pipMax=d}
  }else{if(cam.fov!==36){cam.fov=36;cam.updateProjectionMatrix()}if(!drag)S.yaw+=dt*(S.speed<2?0.05:0.12);cam.position.set(Math.sin(S.yaw)*7.4,2.3,Math.cos(S.yaw)*7.4);cam.lookAt(0,0.15,0);car.rotation.y=0;car.position.set(0,0,0)}
  if(S.ign!=null&&S.ign<1.6){S.ign+=dt;const g=S.ign;headMat.emissiveIntensity=g<0.25?g*6:g<0.45?0.3:g<1.2?0.3+(g-0.45)*1.6:0.9+Math.max(0,1.6-g)*0.8;if(S.ign>=1.6)headMat.emissiveIntensity=0.9}
  if(S.playing){S.pos+=dt;if(S.pos>=TR[S.track][2]){S.track=(S.track+1)%TR.length;S.pos=0;renderTrack()}}
@@ -1927,7 +1937,7 @@ function frame(now){const dt=Math.min(0.05,(now-last)/1000),pf0=performance.now(
   const m=S.media,du=m?(m.dur||0):TR[S.track][2],cu=m?Math.min(du,(m.pos||0)+(m.playing?(performance.now()-m.t)/1000:0)):S.pos;{const pw=(du?Math.round(cu/du*1000)/10:0)+'%',pc=fmtT(cu);if(pw!==TXV.get('@p')){TXV.set('@p',pw);$$('[data-p]').forEach(p=>p.style.width=pw)}if(pc!==TXV.get('@c')){TXV.set('@c',pc);$$('[data-c]').forEach(e=>e.textContent=pc)}}
   tx('#clock',hm(new Date()));tx('#date',new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'numeric'}));
  }
- rf++;const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(BASIC?(S.mode==='home'?rf%3:rf%2):(S.mode==='home'&&rf%2)));const pf1=performance.now();if(!skip)R.render(scene,cam);const pf2=performance.now();
+ rf++;const park=S.speed<2&&!drag&&!(S.fly>0);const skip=S.mode==='home'&&park?rf%4:LITE&&(S.sheetOpen||(S.mode==='home'&&(BASIC?rf%3:rf%2)));const pf1=performance.now();if(!skip)R.render(scene,cam);const pf2=performance.now();
  PERF.n++;PERF.js+=pf1-pf0;PERF.rn+=pf2-pf1;if(pf2-pf0>PERF.worst)PERF.worst=pf2-pf0;
  requestAnimationFrame(frame)}
 
