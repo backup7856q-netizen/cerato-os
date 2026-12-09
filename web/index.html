@@ -537,7 +537,11 @@ input,select,textarea{-webkit-user-select:text;user-select:text}
   <div class="set">
    <div class="card"><h3>Cor de destaque</h3><p>Dock, rota, alertas e anel do carro.</p><div class="sw" id="swAc"></div></div>
    <div class="card"><h3>Cor do Cerato</h3><p>O modelo 3D muda na hora.</p><div class="sw" id="swCar"></div></div>
-   <div class="card"><h3>Mapa no PiP</h3><p>O mapa próprio roda dentro da launcher. Waze e Google Maps abrem em tela dividida.</p><div class="seg" id="segPip"></div></div>
+   <div class="card" style="grid-column:1/-1"><h3>Waze / Google Maps na tela inicial (teste)</h3><p>Teste qual jeito a central aceita. Depois escolha se abre sozinho ao ligar o carro.</p>
+    <div class="seg" id="segPip"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="pbtn" data-act="winTest" data-m="janela">Abrir em janela</button><button class="pbtn" data-act="winTest" data-m="lado">Abrir lado a lado</button><button class="pbtn" data-act="winTest" data-m="cheia">Tela cheia</button></div>
+    <p style="margin-top:10px">Ao ligar a central:</p><div class="seg" id="segBoot"></div>
+    <p id="winTxt" style="margin-top:8px;font-size:13px"></p></div>
 
    <div class="card" style="grid-column:1/-1"><h3>Mapa do RS</h3><p id="mapTxt">Carregando…</p>
     <div class="upd"><button class="btn" data-act="mapImp">Importar arquivo mapa-rs.zip</button><button class="btn" data-act="mapDl">Baixar pela internet</button><span id="mapS" style="color:var(--mut);font-size:14px"></span></div><div id="mapBar" class="pbar"><i></i></div></div>
@@ -1591,9 +1595,22 @@ sw($('#swAc'),ACC,S.accent,n=>{const h=ACC.find(a=>a[0]===n)[1];setAccent(h);sto
 sw($('#swCar'),CARS,S.car,n=>{S.car=n;setCarColor(n);store.set('car2',n)});
 $('#segQ').innerHTML=[['basico','Básico'],['leve','Leve'],['alta','Alta qualidade']].map(([k,n])=>`<button data-q="${k}" class="${k===Q?'on':''}">${n}</button>`).join('');
 $('#segQ').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.q===Q)return;store.set('quality',b.dataset.q);toast('Aplicando…');setTimeout(()=>location.reload(),300)};
-$('#segPip').innerHTML=['Mapa próprio','Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
+$('#segPip').innerHTML=['Waze','Google Maps'].map(n=>`<button data-v="${n}" class="${n===S.pipApp?'on':''}">${n}</button>`).join('');
 $('#segPip').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.pipApp=b.dataset.v;store.set('pipApp2',S.pipApp);$$('#segPip button').forEach(x=>x.classList.toggle('on',x===b));
- if(S.pipApp!=='Mapa próprio')toast('No APK: '+S.pipApp+' abre em tela dividida; no simulador segue o mapa próprio')};
+ winInfoTxt()};
+// Waze/Maps em janela: a central decide se aceita (janela livre, tela dividida); o teste mostra o que ela faz
+const WPKG={Waze:'com.waze','Google Maps':'com.google.android.apps.maps'},WBOX=[0,0.075,0.66,0.9];
+if(!WPKG[S.pipApp])S.pipApp='Waze';$$('#segPip button').forEach(x=>x.classList.toggle('on',x.dataset.v===S.pipApp));
+function winInfoTxt(extra){const el=$('#winTxt');if(!NB||!NB.winInfo){el.textContent='Disponível só na central (APK).';return}
+ try{const w=JSON.parse(NB.winInfo());el.textContent=(extra?extra+' · ':'')+'Janela livre: '+(w.freeform?'sim':'não')+(w.ffSetting>0?' (ligada)':'')+' · PiP: '+(w.pip?'sim':'não')+' · Waze '+(w.waze?'instalado':'não instalado')+' · Maps '+(w.gmaps?'instalado':'não instalado')+' · tela '+w.w+'×'+w.h}catch(e){el.textContent='erro: '+e.message}}
+function openNavApp(mode){if(!NB||!NB.openWin){toast('Só funciona na central');return}const b=WBOX;
+ const r=NB.openWin(WPKG[S.pipApp],mode,'',b[0],b[1],b[2],b[3]);setTimeout(()=>winInfoTxt(S.pipApp+' '+mode+': '+r),2500)}
+ACT.winTest=e=>openNavApp(e.dataset.m);
+{const BO=['Nada','Em janela','Lado a lado','Tela cheia'],BM={'Em janela':'janela','Lado a lado':'lado','Tela cheia':'cheia'};let v=store.get('bootNav','Nada');
+ $('#segBoot').innerHTML=BO.map(n=>`<button data-v="${n}" class="${n===v?'on':''}">${n}</button>`).join('');
+ $('#segBoot').onclick=e=>{const b=e.target.closest('button');if(!b)return;v=b.dataset.v;store.set('bootNav',v);$$('#segBoot button').forEach(x=>x.classList.toggle('on',x===b))};
+ winInfoTxt();
+ try{if(BM[v]&&NB&&NB.takeBoot&&NB.takeBoot())setTimeout(()=>openNavApp(BM[v]),4000)}catch(e){}}
 $('#auto').onchange=e=>{S.auto=e.target.checked;$('#spdR').disabled=S.auto||S.native;$('#spdRv').textContent=S.auto?'auto':S.native?'GPS real':S.manual+' km/h';if(!S.auto&&S.native&&G.fix&&!RT.free)reroute()};
 if(NB){S.auto=false;$('#auto').checked=false;$('#spdRv').textContent='GPS real';$('.gps').lastChild.textContent='GPS · buscando';try{S.volMax=NB.getMaxVolume();S.vol=NB.getVolume();$('#volv').textContent=S.vol;$('#updTxt').textContent='Instalada: v'+NB.version()+' · GitHub'}catch(e){}}
 $('#spdR').oninput=e=>{S.manual=+e.target.value;$('#spdRv').textContent=S.manual+' km/h'};

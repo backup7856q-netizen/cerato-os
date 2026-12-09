@@ -438,3 +438,9 @@ Antes, o dono avaliou imagens de teste no artefato "GPS 3D: proposta rua larga" 
 - Básico agora desenha todo quadro no modo GPS (antes 1 de cada 2); minimapa a 20 qps no Básico (antes 10).
 - Modo livre (sem destino) mostra a faixa vermelha nos próximos 160 m da rua atual.
 - Android: A-GPS (`force_time_injection`, `force_psds_injection`/`force_xtra_injection`, permissão ACCESS_LOCATION_EXTRA_COMMANDS) ao ligar o GPS, no máximo a cada 30 min ou quando a página pede reinício.
+
+## 6j. Versão 1.5.3 — Waze/Google Maps na tela inicial (teste)
+- Pedido do dono: "igual ao Dudu launcher", Waze na tela inicial ao ligar o carro. O Dudu é o sistema da própria central (Mekede/DUDU) com permissões de sistema; app instalado não consegue embutir outro app (ActivityView/TaskView exigem chave da plataforma).
+- O que dá para tentar sem ser sistema: `ActivityOptions.setLaunchBounds` + `setLaunchWindowingMode(5)` por reflexão (janela livre) e `FLAG_ACTIVITY_LAUNCH_ADJACENT` (tela dividida). Só funciona se a central tiver janela livre / multi-janela.
+- Bridge: `winInfo()` (freeform, pip, enable_freeform_support, force_resizable_activities, apps instalados, tamanho da tela), `openWin(pkg, modo, uri, l,t,r,b)` e `takeBoot()` (uma vez por processo).
+- Ajustes: cartão "Waze / Google Maps na tela inicial (teste)" substitui o antigo "Mapa no PiP" (que só mostrava toast). Janela padrão: 66% da largura à esquerda (WBOX). "Ao ligar a central": Nada / Em janela / Lado a lado / Tela cheia (store `bootNav`), abre 4 s depois do primeiro carregamento.

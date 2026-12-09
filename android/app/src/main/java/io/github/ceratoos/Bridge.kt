@@ -131,6 +131,59 @@ class Bridge(private val act: MainActivity) {
         return true
     }
 
+    // ---------- Waze / Google Maps em janela na tela inicial ----------
+    /** O que a central oferece de janelas (para saber se dá para pôr o Waze ao lado da nossa tela). */
+    @JavascriptInterface fun winInfo(): String {
+        val pm = act.packageManager
+        val cr = act.contentResolver
+        val m = act.resources.displayMetrics
+        return JSONObject()
+            .put("freeform", pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_FREEFORM_WINDOW_MANAGEMENT))
+            .put("pip", pm.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE))
+            .put("ffSetting", try { Settings.Global.getInt(cr, "enable_freeform_support", 0) } catch (_: Exception) { -1 })
+            .put("forceRes", try { Settings.Global.getInt(cr, "force_resizable_activities", 0) } catch (_: Exception) { -1 })
+            .put("multi", act.isInMultiWindowMode)
+            .put("waze", pm.getLaunchIntentForPackage("com.waze") != null)
+            .put("gmaps", pm.getLaunchIntentForPackage("com.google.android.apps.maps") != null)
+            .put("w", m.widthPixels).put("h", m.heightPixels)
+            .toString()
+    }
+
+    /**
+     * Abre um app (ex.: Waze) em "janela" (limites em frações da tela), "lado" (tela dividida)
+     * ou "cheia". uri opcional (ex.: waze://?ll=..&navigate=yes) para já abrir navegando.
+     */
+    @JavascriptInterface fun openWin(pkg: String, mode: String, uri: String, l: Double, t: Double, r: Double, b: Double): String {
+        val pm = act.packageManager
+        val i = if (uri.isNotEmpty()) Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage(pkg)
+                else pm.getLaunchIntentForPackage(pkg) ?: return "app não instalado"
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        var opts: android.os.Bundle? = null
+        var note = ""
+        when (mode) {
+            "lado" -> i.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+            "janela" -> {
+                val m = act.resources.displayMetrics
+                val rect = android.graphics.Rect((l * m.widthPixels).toInt(), (t * m.heightPixels).toInt(), (r * m.widthPixels).toInt(), (b * m.heightPixels).toInt())
+                val o = android.app.ActivityOptions.makeBasic()
+                o.setLaunchBounds(rect)
+                // modo janela livre (escondido no Android; muitas centrais aceitam, outras ignoram)
+                try { android.app.ActivityOptions::class.java.getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType).invoke(o, 5) } catch (e: Throwable) { note = " (sem modo livre)" }
+                opts = o.toBundle()
+            }
+        }
+        act.runOnUiThread {
+            try { act.startActivity(i, opts) } catch (e: Exception) {
+                try { act.startActivity(i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            }
+        }
+        return "ok$note"
+    }
+
+    /** Verdadeiro só na primeira vez depois que a central liga o app (não ao recarregar a tela). */
+    @JavascriptInterface fun takeBoot(): Boolean { if (bootTaken) return false; bootTaken = true; return true }
+    companion object { @Volatile var bootTaken = false }
+
     @JavascriptInterface fun openSettings() {
         act.runOnUiThread { act.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
