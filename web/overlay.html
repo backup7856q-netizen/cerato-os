@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Cartões da Cerato OS por cima do Waze/Google Maps (janela "sobrepor a outros apps").
+     A janela tem 360 px de largura (escala da tela de 1280) no modo cartões e vira uma aba pequena quando escondida.
+     Os dados vêm da tela principal pela ponte nativa: window.ovl({...}). -->
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(fonts/barlow-400.woff2)}
+@font-face{font-family:Barlow;font-weight:500;src:url(fonts/barlow-500.woff2)}
+@font-face{font-family:Barlow;font-weight:600;src:url(fonts/barlow-600.woff2)}
+@font-face{font-family:Barlow;font-weight:700;src:url(fonts/barlow-700.woff2)}
+@font-face{font-family:BSC;font-weight:300;src:url(fonts/barlow-sc-300.woff2)}
+@font-face{font-family:BSC;font-weight:600;src:url(fonts/barlow-sc-600.woff2)}
+:root{--ac:#e3262f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{background:transparent;overflow:hidden;font-family:Barlow,sans-serif;color:#f2f3f5}
+body{width:360px;height:720px;position:relative}
+button{font:inherit;color:inherit;background:none;border:0}
+.glass{background:#0b0c10e0;border:1px solid #ffffff14;border-radius:20px;box-shadow:0 10px 30px #0009}
+svg{display:block}
+.sv{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+#cards{position:absolute;left:16px;top:16px;width:328px;height:688px}
+/* velocidade */
+#spd{position:absolute;left:0;top:0;width:328px;height:104px;padding:0 18px;display:flex;align-items:center;gap:14px}
+#spdV{font:300 68px/0.85 BSC;min-width:76px}#spd .u{font-size:11px;letter-spacing:.16em;color:#9a9ca6;margin-top:6px}
+#lim{width:58px;height:58px;border-radius:50%;background:#fff;border:6px solid #e3262f;color:#111;display:grid;place-items:center;font:700 22px Barlow;flex:none}
+#lim.no{visibility:hidden}
+#spd small{display:block;font-size:11px;letter-spacing:.12em;color:#9a9ca6}
+#st{display:block;font-size:16px;font-weight:600;line-height:1.2;max-height:40px;overflow:hidden}
+#spd.over #spdV{color:#ff5a5f}
+
+/* música (maior, com a capa desfocada de fundo) */
+#mus{position:absolute;left:0;top:116px;width:328px;height:288px;overflow:hidden;padding:18px}
+#musBg{position:absolute;inset:-30px;background:#2b0507 center/cover;filter:blur(28px) saturate(1.4);opacity:.75;transform:scale(1.1)}
+#mus::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0006 0%,#000c 70%,#000e 100%)}
+#mus>*:not(#musBg){position:relative;z-index:1}
+#musTop{display:flex;gap:16px;align-items:center}
+#art{width:118px;height:118px;border-radius:16px;background:linear-gradient(135deg,#5a0b10,#120203) center/cover;box-shadow:0 10px 26px #000a;flex:none}
+#src{display:flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.14em;color:#cfd0d6;text-transform:uppercase}
+#src i{width:8px;height:8px;border-radius:50%;background:#1ed760}
+#tt{font-size:20px;font-weight:700;line-height:1.15;margin-top:8px;max-height:46px;overflow:hidden}
+#ta{font-size:14px;color:#c9cad1;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pr{height:5px;border-radius:5px;background:#ffffff26;margin-top:18px;overflow:hidden}#pr i{display:block;height:100%;width:0;background:var(--ac);border-radius:5px}
+#tm{display:flex;justify-content:space-between;font-size:12px;color:#b8b9c0;margin-top:6px;font-variant-numeric:tabular-nums}
+#ctl{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:8px}
+#ctl button{width:52px;height:52px;display:grid;place-items:center;border-radius:50%}
+#ctl button:active{background:#ffffff1a}
+#ctl svg{width:28px;height:28px;fill:#fff}
+#ctl #pp{width:72px;height:72px;background:#fff;box-shadow:0 6px 20px #0008}#ctl #pp svg{width:32px;height:32px;fill:#111}
+
+/* mini cartões */
+#mini{position:absolute;left:0;top:416px;width:328px;display:flex;gap:8px}
+#mini div{flex:1;height:70px;padding:12px 12px}
+#mini small{display:block;font-size:10.5px;letter-spacing:.13em;color:#9a9ca6}
+#mini b{font:600 23px BSC;display:block;margin-top:2px;white-space:nowrap}
+#oilB.warn{color:#ffb020}
+
+#hide{position:absolute;left:0;top:498px;width:328px;height:54px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:600}
+#hide svg{width:22px;height:22px}
+
+#dock{position:absolute;left:0;bottom:0;width:328px;height:62px;display:flex;align-items:center;justify-content:space-around;padding:0 6px}
+#dock button{height:50px;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;font-size:14px;font-weight:600}
+#dock button:active{background:#ffffff14}
+#dock svg{width:24px;height:24px}
+#dock .x{color:#ff7a7f}
+
+/* aba quando escondido (a janela encolhe para 72x150) */
+#tab{display:none;position:absolute;left:0;top:0;width:72px;height:150px;border-radius:0 20px 20px 0;border-left:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:600}
+#tabV{font:600 28px BSC;line-height:1}
+#tab svg{width:24px;height:24px}
+body.hid{width:72px;height:150px}
+body.hid #cards{display:none}body.hid #tab{display:flex}
+</style></head>
+<body>
+<div id="cards">
+ <div id="spd" class="glass"><div><div id="spdV">0</div><div class="u">KM/H</div></div><div id="lim" class="no">--</div><div style="min-width:0"><small>MÁX DA VIA</small><span id="st">—</span></div></div>
+
+ <div id="mus" class="glass"><div id="musBg"></div>
+  <div id="musTop"><div id="art"></div><div style="min-width:0;flex:1"><div id="src"><i></i><span id="srcN">Música</span></div><div id="tt">Nada tocando</div><div id="ta"></div></div></div>
+  <div id="pr"><i></i></div><div id="tm"><span id="tc">0:00</span><span id="td">0:00</span></div>
+  <div id="ctl">
+   <button data-c="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M18 5l-9 7 9 7zM6 5h2v14H6z"/></svg></button>
+   <button data-c="playpause" id="pp" aria-label="Tocar ou pausar"><svg viewBox="0 0 24 24"><path id="ppP" d="M8 5v14l11-7z"/></svg></button>
+   <button data-c="next" aria-label="Próxima"><svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM16 5h2v14h-2z"/></svg></button>
+  </div>
+ </div>
+
+ <div id="mini"><div class="glass"><small>ÓLEO</small><b id="oilB">—</b></div><div class="glass"><small>HOJE</small><b id="kmB">0 km</b></div><div class="glass"><small>CLIMA</small><b id="tmpB">—</b></div></div>
+
+ <button id="hide" class="glass" data-a="hide"><svg class="sv" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a13 13 0 0 1-2.6 3.4M6.5 7.6C4.6 8.9 3.2 10.7 2.5 12c1 2 4.5 6 9.5 6 1.7 0 3.2-.5 4.5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>Esconder (só mapa)</button>
+
+ <div id="dock" class="glass">
+  <button data-a="home"><svg class="sv" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Cerato</button>
+  <button data-a="stop" class="x"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Sair do modo</button>
+ </div>
+</div>
+
+<button id="tab" class="glass" data-a="show"><span id="tabV">0</span><svg class="sv" viewBox="0 0 24 24"><path d="M2.5 12c1-2 4.5-6 9.5-6s8.5 4 9.5 6c-1 2-4.5 6-9.5 6s-8.5-4-9.5-6z"/><circle cx="12" cy="12" r="3"/></svg>Mostrar</button>
+
+<script>
+const N=window.CeratoOvl||null,$=s=>document.querySelector(s);
+const D={pos:0,dur:0,pl:false,at:0};let last={};
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function set(id,v){const e=$(id);if(e&&e.textContent!==String(v))e.textContent=v}
+window.ovl=o=>{try{
+ if(o.hid!=null)document.body.classList.toggle('hid',!!o.hid);
+ if(o.acc)document.documentElement.style.setProperty('--ac',o.acc);
+ set('#spdV',o.spd|0);set('#tabV',o.spd|0);
+ const L=$('#lim');if(o.lim){L.classList.remove('no');set('#lim',o.lim)}else L.classList.add('no');
+ $('#spd').classList.toggle('over',!!(o.lim&&o.spd>o.lim+3));
+ set('#st',o.st||'—');
+ set('#srcN',o.app||'Música');set('#tt',o.t||'Nada tocando');set('#ta',o.a||'');
+ if(o.art!=null){const bg=o.art?`center/cover url("${o.art}")`:'';$('#art').style.background=bg||'linear-gradient(135deg,#5a0b10,#120203)';$('#musBg').style.background=bg||'#2b0507'}
+ D.pos=(o.pos||0)+(o.pl?(o.age||0)/1000:0);D.dur=o.dur||0;D.pl=!!o.pl;D.at=performance.now();
+ $('#ppP').setAttribute('d',o.pl?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z');
+ const ob=$('#oilB');if(o.oil==null)set('#oilB','—');else{set('#oilB',o.oil>0?o.oil+'%':'Trocar!');ob.classList.toggle('warn',o.oil<15)}
+ set('#kmB',(o.km||0).toFixed(1).replace('.',',')+' km');set('#tmpB',o.temp==null?'—':o.temp+'°');
+ last=o}catch(e){}};
+// barra da música anda sozinha entre um dado e outro
+setInterval(()=>{const p=Math.min(D.dur||0,D.pos+(D.pl?(performance.now()-D.at)/1000:0));set('#tc',fmt(p));set('#td',fmt(D.dur));$('#pr i').style.width=(D.dur?p/D.dur*100:0)+'%'},500);
+document.addEventListener('click',e=>{const c=e.target.closest('[data-c]'),a=e.target.closest('[data-a]');if(!N)return;
+ if(c){N.cmd(c.dataset.c);if(c.dataset.c==='playpause'){D.pl=!D.pl;$('#ppP').setAttribute('d',D.pl?'M7 5h4v14H7zM13 5h4v14h-4z':'M8 5v14l11-7z')}}
+ else if(a){const k=a.dataset.a;if(k==='hide'){document.body.classList.add('hid');N.setHidden(true)}else if(k==='show'){document.body.classList.remove('hid');N.setHidden(false)}else if(k==='home')N.home();else if(k==='stop')N.stop()}});
+if(N)N.ready();
+</script>
+</body></html>

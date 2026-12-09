@@ -180,6 +180,20 @@ class Bridge(private val act: MainActivity) {
         return "ok$note"
     }
 
+    // ---------- Waze de fundo com cartões por cima ----------
+    @JavascriptInterface fun ovlCanDraw(): Boolean = act.ovl.canDraw()
+    @JavascriptInterface fun ovlAsk() { act.runOnUiThread { act.ovl.askPermission() } }
+    @JavascriptInterface fun ovlStart(pkg: String): String {
+        if (!act.ovl.canDraw()) { act.runOnUiThread { act.ovl.askPermission() }; return "perm" }
+        if (act.packageManager.getLaunchIntentForPackage(pkg) == null) return "sem app"
+        act.runOnUiThread { act.ovl.start(pkg) }
+        return "ok"
+    }
+    @JavascriptInterface fun ovlStop() { act.runOnUiThread { act.ovl.stop() } }
+    @JavascriptInterface fun ovlMode(): Boolean = act.ovl.mode
+    @JavascriptInterface fun ovlToMap() { act.runOnUiThread { act.ovl.toMap() } }
+    @JavascriptInterface fun ovlData(json: String) { act.ovl.push(json) }
+
     /** Verdadeiro só na primeira vez depois que a central liga o app (não ao recarregar a tela). */
     @JavascriptInterface fun takeBoot(): Boolean { if (bootTaken) return false; bootTaken = true; return true }
     companion object { @Volatile var bootTaken = false }

@@ -49,6 +49,13 @@ import java.io.File
 class MainActivity : ComponentActivity() {
 
     private var webOrNull: WebView? = null
+    /** Waze de fundo com os cartões por cima (Ovl.kt) */
+    val ovl by lazy { Ovl(this) }
+
+    /** Traz a Cerato OS para a frente (botão "Cerato" dos cartões, "Sair do modo"). */
+    fun bringFront() {
+        try { startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) } catch (_: Exception) {}
+    }
     private val web: WebView get() = webOrNull!!
     private lateinit var root: FrameLayout
     private var diag: View? = null
@@ -467,6 +474,8 @@ class MainActivity : ComponentActivity() {
         startLocation()
         webOrNull?.onResume()
         webOrNull?.resumeTimers()
+        // de volta na frente: tira os cartões de cima do Waze e a tela principal volta a desenhar
+        ovl.hide(); push("bg", JSONObject().put("on", false).put("mode", ovl.mode))
         resumed = true; beatT = 0L  // dá tempo para a página voltar a mandar sinal
         main.removeCallbacks(watchdog); main.postDelayed(watchdog, 3000)
     }
@@ -474,9 +483,14 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         super.onPause()
         resumed = false; main.removeCallbacks(watchdog)
-        // Em segundo plano a tela 3D para de desenhar (economiza a central).
-        webOrNull?.onPause()
-        webOrNull?.pauseTimers()
+        if (ovl.mode) {
+            // Waze de fundo: a página continua viva (sem 3D) calculando velocidade/limite e mandando aos cartões
+            ovl.show(); push("bg", JSONObject().put("on", true).put("mode", true))
+        } else {
+            // Em segundo plano a tela 3D para de desenhar (economiza a central).
+            webOrNull?.onPause()
+            webOrNull?.pauseTimers()
+        }
         try { unregisterReceiver(volReceiver) } catch (_: Exception) {}
     }
 
@@ -496,6 +510,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         Bus.sink = null
+        ovl.hide()
         stopLocation()
         webOrNull?.destroy()
         super.onDestroy()

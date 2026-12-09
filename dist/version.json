@@ -1,1 +1,1 @@
-{"version": "1.5.3", "apk": "dist/cerato-os.apk", "notes": "Teste do Waze/Google Maps na tela inicial: em janela, lado a lado ou tela cheia, e opção de abrir sozinho ao ligar o carro (Ajustes)", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}
+{"version": "1.6.0", "apk": "dist/cerato-os.apk", "notes": "Waze de fundo: o Waze (ou Google Maps) em tela cheia com os cartões da Cerato por cima (velocidade, limite, música maior, óleo, clima), degradê preto e botão para esconder", "mapa": "dist/mapa-rs.zip", "mapaVersao": "20261206.2"}

@@ -444,3 +444,13 @@ Antes, o dono avaliou imagens de teste no artefato "GPS 3D: proposta rua larga" 
 - O que dá para tentar sem ser sistema: `ActivityOptions.setLaunchBounds` + `setLaunchWindowingMode(5)` por reflexão (janela livre) e `FLAG_ACTIVITY_LAUNCH_ADJACENT` (tela dividida). Só funciona se a central tiver janela livre / multi-janela.
 - Bridge: `winInfo()` (freeform, pip, enable_freeform_support, force_resizable_activities, apps instalados, tamanho da tela), `openWin(pkg, modo, uri, l,t,r,b)` e `takeBoot()` (uma vez por processo).
 - Ajustes: cartão "Waze / Google Maps na tela inicial (teste)" substitui o antigo "Mapa no PiP" (que só mostrava toast). Janela padrão: 66% da largura à esquerda (WBOX). "Ao ligar a central": Nada / Em janela / Lado a lado / Tela cheia (store `bootNav`), abre 4 s depois do primeiro carregamento.
+
+## 6k. Versão 1.6.0 — Waze de fundo com cartões por cima
+- Ideia do dono: manter a tela inicial, abrir o Waze em tela cheia e mostrar os cartões da Cerato por cima, com botão de esconder (só mapa). O teste de janela da 1.5.3 saiu da tela de Ajustes (as funções `winInfo`/`openWin` continuam na ponte).
+- Android: `Ovl.kt` usa a permissão "sobrepor a outros apps" (SYSTEM_ALERT_WINDOW) e cria duas janelas TYPE_APPLICATION_OVERLAY:
+  - degradê preto na esquerda (60% da largura), NOT_TOUCHABLE e alpha 0.8 (no Android 12+ o toque só atravessa janelas ≤80% opacas);
+  - coluna de cartões (`web/overlay.html`, 360 px na escala 1280, `setInitialScale`), que vira uma aba 72×150 no meio da borda esquerda quando escondida.
+- Ponte `CeratoOvl` (cmd música, setHidden, home, stop, ready). `MainActivity`: no `onPause` com o modo ligado a página NÃO é pausada (manda evento `bg`), as janelas aparecem; no `onResume` somem.
+- Página principal: com `S.bg`, um relógio de 250 ms segue o GPS (`followGPS`) sem 3D e manda `ovlData` (velocidade, limite e rua, música com capa só quando muda, óleo, km do dia, clima).
+- Tela inicial: botão "Waze de fundo" (vira "Voltar ao Waze" com o modo ligado). Ajustes: cartão "Waze de fundo" (Waze/Google Maps, permitir sobrepor, abrir agora, abrir sozinho ao ligar a central).
+- Cartão da música maior: capa de 118 px, fundo com a capa desfocada, barra com tempo e botões grandes.
